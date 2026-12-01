@@ -1,5 +1,4 @@
 import 'package:dart_twitter_api/twitter_api.dart';
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/utils/link_gesture_recognizer.dart';
 
@@ -29,7 +28,7 @@ class HashtagEntity extends Entity {
   InlineSpan getContent() {
     return TextSpan(
         text: '#${hashtag.text}',
-        recognizer: TapGestureRecognizer()
+        recognizer: LinkGestureRecognizer()
           ..onTap = () {
             onTap();
           });
@@ -46,7 +45,7 @@ class UserMentionEntity extends Entity {
   InlineSpan getContent() {
     return TextSpan(
         text: '@${mention.screenName}',
-        recognizer: TapGestureRecognizer()
+        recognizer: LinkGestureRecognizer()
           ..onTap = () {
             onTap();
           });

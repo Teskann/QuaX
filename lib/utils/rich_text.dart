@@ -1,15 +1,19 @@
 import 'package:dart_twitter_api/twitter_api.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/search/search.dart';
+import 'package:quax/ui/link_style.dart';
 import 'package:quax/utils/clipboard.dart';
 import 'package:quax/utils/urls.dart';
 import 'package:quax/utils/iterables.dart';
+import 'package:quax/utils/link_gesture_recognizer.dart';
+import 'package:quax/utils/pressed_link_model.dart';
 import 'package:quax/utils/_entities.dart';
 
 // RichText (not sure if it has an official name) is the way urls, mentions, hashtags... are integrated on
@@ -29,15 +33,29 @@ class RichTextPart {
 }
 
 // The spans to draw, with the links in the color of the theme in use when drawn
-List<InlineSpan> displayRichText(List<RichTextPart> richText, TextStyle linkStyle) {
+List<InlineSpan> displayRichText(List<RichTextPart> richText, TextStyle linkStyle, {GestureRecognizer? pressed}) {
   return richText.map((e) {
     if (e.plainText != null) {
       return TextSpan(text: e.plainText);
     } else {
-      return TextSpan(style: linkStyle, children: [e.entity!]);
+      return TextSpan(style: _isPressed(e, pressed) ? _highlighted(linkStyle) : linkStyle, children: [e.entity!]);
     }
   }).toList();
 }
+
+bool _isPressed(RichTextPart part, GestureRecognizer? pressed) {
+  final entity = part.entity;
+  return pressed != null && entity is TextSpan && identical(entity.recognizer, pressed);
+}
+
+TextStyle _highlighted(TextStyle linkStyle) => linkStyle.copyWith(backgroundColor: linkStyle.color?.withAlpha(50));
+
+/// The widget [builder] makes of the spans of [richText], built again with the pressed link highlighted.
+Widget buildHighlightedRichText(List<RichTextPart> richText, Widget Function(List<InlineSpan> spans) builder) =>
+    ScopedBuilder<PressedLinkModel, ({GestureRecognizer? link})>(
+      store: pressedLink,
+      onState: (context, pressed) => builder(displayRichText(richText, linkStyle(context), pressed: pressed.link)),
+    );
 
 // Generate all the tweet entities (mentions, hashtags, etc.) from the tweet text
 // [cardUrl], the link a card was made from, is dropped when the card shows what it leads to, such as a Grok
@@ -149,7 +167,7 @@ List _parseMentionsAndHashtags(BuildContext context, String content) {
     }
     contentWidgets.add(TextSpan(
         text: full,
-        recognizer: TapGestureRecognizer()..onTap = onTap));
+        recognizer: LinkGestureRecognizer()..onTap = onTap));
     return type;
   }, onNonMatch: (text) {
     contentWidgets.add(text);
