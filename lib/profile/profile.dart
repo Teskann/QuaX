@@ -17,8 +17,6 @@ import 'package:quax/tweet/_media.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/user.dart';
 import 'package:quax/utils/urls.dart';
-import 'package:quax/utils/clipboard.dart';
-import 'package:quax/utils/pressed_link_model.dart';
 import 'package:quax/utils/rich_text.dart';
 import 'package:intl/intl.dart';
 import 'package:quax/ui/locale_fallback.dart';
@@ -128,7 +126,6 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
   late TabController _tabController;
 
   final _mediaKind = MediaKindModel();
-  final _pressedLink = PressedLinkModel();
   final GlobalKey _mediaTabKey = GlobalKey();
 
   bool _showBackToTopButton = false;
@@ -166,7 +163,6 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
   void dispose() {
     nestedScrollViewKey.currentState?.innerController.removeListener(_listen);
     _mediaKind.destroy();
-    _pressedLink.destroy();
 
     super.dispose();
   }
@@ -306,7 +302,7 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
 
     List<RichTextPart> descParts = [];
     if (user.description != null && user.description!.isNotEmpty) {
-      descParts = buildRichText(context, user.description!, user.entities!.description!, pressedLink: _pressedLink);
+      descParts = buildRichText(context, user.description!, user.entities!.description!);
     }
 
     return Scaffold(
@@ -399,7 +395,6 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                                         Container(
                                               margin: const EdgeInsets.only(bottom: 8),
                                               child: buildHighlightedRichText(
-                                                  _pressedLink,
                                                   descParts,
                                                   (spans) => SelectableText.rich(
                                                       minLines: 1,
@@ -479,8 +474,6 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                                                                                       .colorScheme
                                                                                       .primary)),
                                                                           onTap: () => openUri(context, expandedUrl),
-                                                                          onLongPress: () => copyToClipboard(
-                                                                              context, expandedUrl, L10n.of(context).link_copied),
                                                                         );
                                                                       }),
                                                                       const SizedBox(

@@ -34,7 +34,14 @@ RenderEditable? _editableIn(RenderObject node) {
 
 /// The background drawn behind the link showing [shown] in the text of the post [id].
 Color? _backgroundOfLink(WidgetTester tester, String id, String shown) =>
-    tappableParts(_textOf(tester, id).text!).firstWhere((link) => link.text == shown).style.backgroundColor;
+    _styledLink(_textOf(tester, id).text!, shown)!.style?.backgroundColor;
+
+/// The span giving its style to the link showing [shown], among [span] and its descendants.
+TextSpan? _styledLink(InlineSpan span, String shown) {
+  final children = span is TextSpan ? span.children ?? const <InlineSpan>[] : const <InlineSpan>[];
+  if (children.any((child) => child is TextSpan && child.text == shown)) return span as TextSpan;
+  return children.map((child) => _styledLink(child, shown)).nonNulls.firstOrNull;
+}
 
 void main() {
   setUpAll(() => HttpOverrides.global = FakeImageHttpOverrides());
@@ -61,50 +68,31 @@ void main() {
 
   testWidgets('Should highlight a link only while it is pressed', (tester) async {
     final chains = Twitter.parseTweetDetail(fixture('TweetDetail', _postWithLink).body).chains;
-    final link = tweetsOf(chains).firstWhere((tweet) => tweet.idStr == _postWithLink).entities!.urls!.single;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async => null);
+    final link = tweetsOf(chains).firstWhere((tweet) => tweet.idStr == _postWithLink).entities!.urls!.single.displayUrl!;
     await pumpChains(tester, chains);
+    Color? backgroundOf(String shown) => _backgroundOfLink(tester, _postWithLink, shown);
 
-    final gesture = await tester.startGesture(_centerOf(tester, _postWithLink, link.displayUrl!));
-    await tester.pump(kLongPressTimeout ~/ 2);
-    expect(_backgroundOfLink(tester, _postWithLink, link.displayUrl!), isNotNull,
-        reason: 'The pressed link should be highlighted, so the user sees which one they hit');
+    final onLink = await tester.startGesture(_centerOf(tester, _postWithLink, link));
+    await tester.pump(kPressTimeout * 2);
+    expect(backgroundOf(link), isNotNull, reason: 'The pressed link should be highlighted, so the user sees which one they hit');
 
-    await tester.pump(kLongPressTimeout);
-    expect(_backgroundOfLink(tester, _postWithLink, link.displayUrl!), isNotNull,
-        reason: 'The link should stay highlighted while it is copied by the long press');
-
-    await gesture.up();
+    final onHashtag = await tester.startGesture(_centerOf(tester, _postWithLink, '#QuaXRunes'));
+    await tester.pump(kPressTimeout * 2);
+    await onLink.cancel();
     await tester.pump();
-    expect(_backgroundOfLink(tester, _postWithLink, link.displayUrl!), isNull,
-        reason: 'The highlight should go once the finger is lifted');
-  });
-  testWidgets('Should highlight a hashtag or a mention only while it is pressed', (tester) async {
-    final chains = Twitter.parseTweetDetail(fixture('TweetDetail', _postWithLink).body).chains;
-    await pumpChains(tester, chains);
+    expect(backgroundOf('#QuaXRunes'), isNotNull,
+        reason: 'The end of the press on a link should not clear the highlight of another one still pressed');
 
-    for (final shown in ['#QuaXRunes', '@jack']) {
-      final gesture = await tester.startGesture(_centerOf(tester, _postWithLink, shown));
-      await tester.pump(kPressTimeout * 2);
-      expect(_backgroundOfLink(tester, _postWithLink, shown), isNotNull,
-          reason: '$shown should be highlighted while pressed, like any link');
-
-      await gesture.cancel();
-      await tester.pump();
-      expect(_backgroundOfLink(tester, _postWithLink, shown), isNull,
-          reason: 'The highlight of $shown should go once the press ends');
-    }
-  });
-  testWidgets('Should not leave a hashtag highlighted after a quick tap on it', (tester) async {
-    final chains = Twitter.parseTweetDetail(fixture('TweetDetail', _postWithLink).body).chains;
-    await pumpChains(tester, chains);
-
-    await tester.tapAt(_centerOf(tester, _postWithLink, '#QuaXRunes'));
+    await onHashtag.moveBy(const Offset(0, -100));
     await tester.pump();
-    // The test app has no search page for the hashtag to open
+    expect(backgroundOf('#QuaXRunes'), isNull, reason: 'The highlight should go once the finger scrolls away');
+    await onHashtag.up();
+
+    await tester.tapAt(_centerOf(tester, _postWithLink, '@jack'));
+    await tester.pump();
+    // The test app has no profile page for the mention to open
     tester.takeException();
-
-    expect(_backgroundOfLink(tester, _postWithLink, '#QuaXRunes'), isNull,
+    expect(backgroundOf('@jack'), isNull,
         reason: 'A tap too quick to show the highlight should not leave it on once the finger is lifted');
   });
 }

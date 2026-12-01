@@ -14,3 +14,5 @@ class PressedLinkModel extends Store<({GestureRecognizer? link})> {
     if (identical(state.link, link)) update((link: null));
   }
 }
+
+final pressedLink = PressedLinkModel();
