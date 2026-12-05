@@ -800,7 +800,7 @@ Future<T?> showPlayerSheet<T>(
     useRootNavigator: true,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.black54,
+    barrierColor: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.32),
     transitionDuration: const Duration(milliseconds: 200),
     pageBuilder: (sheetContext, _, _) => RotatedBox(
       quarterTurns: 1,
