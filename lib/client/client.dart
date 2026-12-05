@@ -35,8 +35,11 @@ class _QuackerTwitterClient extends TwitterClient {
   _QuackerTwitterClient() : super(consumerKey: '', consumerSecret: '', token: '', secret: '');
 
   @override
-  Future<http.Response> get(Uri uri, {Map<String, String>? headers, Duration? timeout}) {
-    return fetch(uri, headers: headers).timeout(timeout ?? _defaultTimeout).then((response) {
+  Future<http.Response> get(Uri uri, {Map<String, String>? headers, Duration? timeout}) =>
+      _checked(fetch(uri, headers: headers), timeout: timeout);
+
+  static Future<http.Response> _checked(Future<http.Response> request, {Duration? timeout}) {
+    return request.timeout(timeout ?? _defaultTimeout).then((response) {
       if (response.statusCode >= 200 && response.statusCode < 300) {
         return response;
       } else if (response.statusCode == 404) {
@@ -248,19 +251,26 @@ class Twitter {
     "verified_phone_label_enabled": false,
   };
 
-  static Future<Profile> getProfileById(String id) async {
-    var uri = Uri.https('twitter.com', '/i/api/graphql/Qs44y3K0SXxItjNi6mUFQA/UserByRestId', {
-      'variables': jsonEncode({
-        'userId': id,
-        'withHighlightedLabel': true,
-        'withSafetyModeUserFields': true,
-        'withSuperFollowsUserFields': true,
-      }),
-      'features': jsonEncode(_profileFeatures),
-    });
+  static Future<Profile> getProfileById(String id) => _getProfile(_userByRestIdUri(id));
 
-    return _getProfile(uri);
-  }
+  /// Asks with the auth header of an account not saved yet, while it logs in: the other requests only use saved
+  /// accounts.
+  static Future<Profile> getProfileByIdWithAuthHeader(String id, Map<String, String> authHeader) => _getProfile(
+    _userByRestIdUri(id),
+    send: (uri) =>
+        _QuackerTwitterClient._checked(XRegularAccount().fetch(uri, log: XRegularAccount.log, authHeader: authHeader)),
+  );
+
+  static Uri _userByRestIdUri(String id) =>
+      Uri.https('twitter.com', '/i/api/graphql/Qs44y3K0SXxItjNi6mUFQA/UserByRestId', {
+        'variables': jsonEncode({
+          'userId': id,
+          'withHighlightedLabel': true,
+          'withSafetyModeUserFields': true,
+          'withSuperFollowsUserFields': true,
+        }),
+        'features': jsonEncode(_profileFeatures),
+      });
 
   static Future<Profile> getProfileByScreenName(String screenName) async {
     if (screenName.startsWith('@')) {
@@ -275,8 +285,8 @@ class Twitter {
     return _getProfile(uri);
   }
 
-  static Future<Profile> _getProfile(Uri uri) async {
-    var response = await _twitterApi.client.get(uri);
+  static Future<Profile> _getProfile(Uri uri, {Future<http.Response> Function(Uri uri)? send}) async {
+    var response = await (send ?? _twitterApi.client.get)(uri);
     return parseProfile(jsonDecode(response.body) as Map<String, dynamic>, uri.toString());
   }
 

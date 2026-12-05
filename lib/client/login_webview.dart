@@ -1,12 +1,10 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/chrome.dart';
-import 'package:quax/constants.dart';
-import 'package:quax/database/entities.dart';
+import 'package:quax/client/login_session.dart';
 import 'package:quax/client/accounts.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/subscriptions/_import.dart' show SubscriptionImportScreen;
@@ -83,38 +81,15 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
     onUrlChange: (change) async {
       if (change.url == "https://x.com/home" && !_loggingIn) {
         _loggingIn = true;
-        final cookies = await _webviewCookieManager.getCookies("https://x.com/i/flow/login");
-        final screenName = await _readScreenName();
-        if (screenName == "") {
+        final account = await accountOf(await _webviewCookieManager.getCookies("https://x.com/i/flow/login"));
+        if (account == null) {
           _loggingIn = false;
           return;
         }
+        final screenName = account.screenName ?? '';
 
-        Account? account;
         try {
-          final expCt0 = RegExp(r'(ct0=(.+?));');
-          final RegExpMatch? matchCt0 = expCt0.firstMatch(cookies.toString());
-          final csrfToken = matchCt0?.group(2);
-          if (csrfToken != null) {
-            final Map<String, String> authHeader = {
-              "Cookie": cookies
-                  .where(
-                    (cookie) =>
-                        cookie.name == "guest_id" ||
-                        cookie.name == "gt" ||
-                        cookie.name == "att" ||
-                        cookie.name == "auth_token" ||
-                        cookie.name == "ct0",
-                  )
-                  .map((cookie) => '${cookie.name}=${cookie.value}')
-                  .join(";"),
-              "authorization": bearerToken,
-              "x-csrf-token": csrfToken,
-            };
-
-            account = Account(id: csrfToken, screenName: screenName, authHeader: json.encode(authHeader));
-            await saveAccount(account);
-          }
+          await saveAccount(account);
           if (mounted && widget.guided) {
             Navigator.pop(context, account);
           } else if (mounted) {
@@ -159,21 +134,6 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
     } catch (error) {
       _log.warning('Could not set the user agent metadata of the login page', error);
     }
-  }
-
-  /// X's home page fills in the screen name after the URL changed, and no other URL change follows, so wait for it.
-  Future<String> _readScreenName() async {
-    for (var attempt = 0; attempt < 20; attempt++) {
-      final result = await _webviewController.runJavaScriptReturningResult(
-        "document.documentElement.outerHTML.match(/\"screen_name\":\"([^\"]+)\"/)?.[1] ?? '';",
-      );
-      final screenName = result.toString().replaceAll('"', '');
-      if (screenName != "") {
-        return screenName;
-      }
-      await Future.delayed(const Duration(milliseconds: 500));
-    }
-    return "";
   }
 
   @override
