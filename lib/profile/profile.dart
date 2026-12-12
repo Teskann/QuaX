@@ -148,21 +148,17 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
 
       nestedScrollViewState.innerController.addListener(_listen);
     });
-  }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    ProfileTabs defaultProfileTab = ProfileTabs.values.byName(PrefService.of(context).get(optionDefaultProfileTab));
+    final prefs = PrefService.of(context, listen: false);
+    final defaultProfileTab = ProfileTabs.values.byName(prefs.get(optionDefaultProfileTab));
     final int initialTabIdx = widget.defaultTabIndex ?? profileTabs.indexWhere((e) => e.id == defaultProfileTab);
-
     _tabController = TabController(length: 4, vsync: this, initialIndex: initialTabIdx);
   }
 
   @override
   void dispose() {
     nestedScrollViewKey.currentState?.innerController.removeListener(_listen);
+    _tabController.dispose();
     _mediaKind.destroy();
 
     super.dispose();
