@@ -97,7 +97,7 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
           final csrfToken = matchCt0?.group(2);
           if (csrfToken != null) {
             final Map<String, String> authHeader = {
-              "Cookie": cookies
+              "cookie": cookies
                   .where(
                     (cookie) =>
                         cookie.name == "guest_id" ||
