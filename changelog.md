@@ -1,3 +1,11 @@
+## QuaX v4.24.3
+
+What's new in QuaX v4.24.3:
+  - Upgraded Flutter to 3.50.1 and refreshed the dependencies <sup>[[view modified code]](https://github.com/teskann/quax/commit/6a67d3a1898ac50104880fb40ddad8ffa3711056)</sup>
+  - Upgraded Flutter to 3.50.2 and refreshed the dependencies <sup>[[view modified code]](https://github.com/teskann/quax/commit/f6bd8d859aa16d355f643a141b7ead15f7f8b4e4)</sup>
+  - Upgraded Flutter to 3.50.3 and refreshed the dependencies <sup>[[view modified code]](https://github.com/teskann/quax/commit/192850f7c179ba5b3397c279151976f2d7efc7e3)</sup>
+  - Fixed logging in with X's new interface (fixed #341) <sup>[[view modified code]](https://github.com/teskann/quax/commit/799abdea168e7714add3ca4d2b68cd85ab4f9dc6)</sup>
+
 ## QuaX v4.24.2
 
 What's new in QuaX v4.24.2:
