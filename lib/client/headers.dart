@@ -29,12 +29,16 @@ class TwitterHeaders {
     return {'x-client-transaction-id': ct.generateTransactionId('GET', uri.path)};
   }
 
+  // Chrome sends header names in lowercase, but http 1.7 keeps their case, and older accounts saved a "Cookie" header.
+  static Map<String, String> _withLowercaseNames(Map<dynamic, dynamic> headers) =>
+      headers.map((name, value) => MapEntry('$name'.toLowerCase(), '$value'));
+
   static Future<Map<String, String>> getHeaders(Uri? uri, Map<dynamic, dynamic>? authHeader) async {
     final xClientTransactionIdHeader = await getXClientTransactionIdHeader(uri);
     return {
       ..._baseHeaders,
-      if (authHeader != null) ...Map<String, String>.from(authHeader),
-      ...?xClientTransactionIdHeader
+      if (authHeader != null) ..._withLowercaseNames(authHeader),
+      ...?xClientTransactionIdHeader,
     };
   }
 }

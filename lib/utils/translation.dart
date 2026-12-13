@@ -50,8 +50,8 @@ class TranslationAPI {
         final translationUri = Uri.https('api.x.com', '/2/grok/translation.json');
         return await http.post(translationUri, body: jsonEncode(formData), headers: {
           ...await TwitterHeaders.getHeaders(translationUri, await pickAuthHeader()),
-          'Content-Type': 'text/plain;charset=UTF-8',
-          'Accept-Encoding': 'gzip, deflate, br, zstd'
+          'content-type': 'text/plain;charset=UTF-8',
+          'accept-encoding': 'gzip, deflate, br, zstd'
         });
       }
 
