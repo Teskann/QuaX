@@ -27,7 +27,15 @@ String shareBaseUrlOf(BasePrefService prefs) {
   return chosen == null || chosen.isEmpty ? 'https://x.com' : chosen;
 }
 
+/// Whether [uri] opens a web page. A link of a post, or of a post from an imported backup, could otherwise launch any
+/// app that handles its scheme
+bool isWebLink(String uri) => const {'http', 'https'}.contains(Uri.tryParse(uri)?.scheme.toLowerCase());
+
+/// Opens [uri] in the browser, unless it is no web link
 Future<void> openUri(BuildContext context, String uri) async {
+  if (!isWebLink(uri)) {
+    return;
+  }
   final embedded = PrefService.of(context).get(optionOpenLinksInEmbeddedBrowser) == true;
   await launchUrlString(
     uri,
@@ -127,17 +135,26 @@ PostUriInfo? parsePostLink(Uri link) => _parseAsPostLink(link.pathSegments);
 Uri waybackSearchUri(String screenName, String id) =>
     Uri.parse('https://web.archive.org/web/*/twitter.com/$screenName/status/$id*');
 
+/// Where a t.co link leads, or null when t.co could not be reached
 Future<String?> _resolveShortUrl(Uri shortUrl) async {
-  final request = http.Request('GET', shortUrl)
+  // Android refuses plain HTTP, and t.co answers the same over HTTPS
+  final request = http.Request('GET', shortUrl.replace(scheme: 'https'))
     ..followRedirects = false
     ..headers.addAll(chromeHeaders);
 
-  final response = await request.send();
-  if (response.isRedirect || response.statusCode == 301 || response.statusCode == 302) {
-    return response.headers['location'];
+  try {
+    final response = await request.send();
+    if (response.isRedirect || response.statusCode == 301 || response.statusCode == 302) {
+      return response.headers['location'];
+    }
+    return response.request?.url.toString();
+  } catch (_) {
+    return null;
   }
-  return response.request?.url.toString();
 }
+
+// The sites whose links QuaX opens, as listed in AndroidManifest.xml, with any of their subdomains
+final _xHost = RegExp(r'^(?:[\w-]+\.)*(?:x\.com|twitter\.com|fxtwitter\.com|vxtwitter\.com|fixupx\.com)$');
 
 class CommunityUriInfo extends UriParseResult {
   final String id;
@@ -183,10 +200,13 @@ Future<UriParseResult> parseUri(Uri link) async {
   if (link.host == 't.co') {
     String? lnk = await _resolveShortUrl(link);
     if (lnk == null) return UnknownResult();
-    Uri parsed = Uri.parse(lnk);
-    if (parsed.host != 't.co') {
+    final parsed = Uri.tryParse(lnk);
+    if (parsed != null && parsed.host != 't.co') {
       return parseUri(parsed);
     }
+    return UnknownResult();
+  }
+  if (!_xHost.hasMatch(link.host)) {
     return UnknownResult();
   }
   link = link.replace(path: link.path.replaceAll(RegExp(r'/$'), ''));

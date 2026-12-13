@@ -54,8 +54,13 @@ String? _downloadDirectory(BasePrefService prefs) {
   return prefs.get(optionDownloadType) == optionDownloadTypeAsk || downloadPath == '' ? null : downloadPath;
 }
 
+/// [fileName] made of letters, digits, `_`, `-` and `.` only, so that it cannot name a file outside the folder it is saved
+/// in, nor a hidden one
+String safeFileName(String fileName) =>
+    fileName.replaceAll(RegExp(r'[^\w.-]'), '_').replaceFirst(RegExp(r'^\.'), '_');
+
 Future<void> _saveToDirectory(String directory, String fileName, {Uint8List? bytes, String? sourcePath}) async {
-  final savedFile = p.join(directory, fileName);
+  final savedFile = p.join(directory, safeFileName(fileName));
   if (bytes != null) {
     await File(savedFile).writeAsBytes(bytes);
   } else {

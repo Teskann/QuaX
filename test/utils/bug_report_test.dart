@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:quax/catcher/exceptions.dart';
 import 'package:quax/client/x_client_transaction_id/client_transaction_id_exception.dart';
 import 'package:quax/utils/bug_report.dart';
@@ -143,5 +144,18 @@ void main() {
         reason: 'Reporting should stay possible, even without the errors of X');
     expect(uri.queryParameters['body'], isNot(contains('Errors listed by X:')),
         reason: 'The errors of X are the last thing dropped to fit in a URL');
+  });
+
+  test('Should keep the endpoint of a failed request but not its query', () {
+    final search = Uri.https('x.com', '/i/api/graphql/abc/SearchTimeline', {
+      'variables': '{"rawQuery":"from:alice OR from:bob","count":20}',
+      'features': '{"a":true}',
+    });
+    final error = HttpException(http.Response('{}', 500, request: http.Request('GET', search)));
+    final body = bugReportUri('Unable to load the tweets', error, null, version: '4.13.4').queryParameters['body'];
+    expect(body, contains('uri: https://x.com/i/api/graphql/abc/SearchTimeline, body: {}'),
+        reason: 'The endpoint and the answer of X tell which request failed');
+    expect(body, isNot(contains('alice')),
+        reason: 'The query holds the search or the accounts of a feed, which a public issue must not show');
   });
 }

@@ -197,8 +197,39 @@ void main() {
       });
     });
 
+    group('hosts', () {
+      test('Should read a link from a subdomain of a site that embeds posts', () async {
+        final post = parsedAs<PostUriInfo>(await parse('https://d.fxtwitter.com/DogsTrust/status/123'),
+            'Embedding sites serve the same paths as x.com on their subdomains');
+        expect(post.id, '123', reason: 'The post id should be read from the path like on x.com');
+      });
+
+      test('Should not read a link from a site that only ends like one QuaX opens', () async {
+        expect(await parse('https://evilfixupx.com/DogsTrust'), isA<UnknownResult>(),
+            reason: 'Another site could otherwise make QuaX open what it wants as a profile or a post');
+      });
+    });
+
     // TODO(test): parseUri follows t.co links over the network before reading them again. Testing
     // that needs the fake http client from the mock server work, so it is not covered here.
+  });
+
+  group('isWebLink()', () {
+    test('Should accept a web link', () {
+      expect(isWebLink('https://example.com/page'), isTrue, reason: 'Links of posts are meant to open in the browser');
+      expect(isWebLink('HTTP://example.com'), isTrue, reason: 'The case of a scheme does not matter');
+    });
+
+    test('Should refuse a link that would launch another app', () {
+      expect(isWebLink('tel:+33123456789'), isFalse,
+          reason: 'A tap on a link should never start a call, or any app other than the browser');
+      expect(isWebLink('intent://scan/#Intent;scheme=zxing;end'), isFalse,
+          reason: 'An intent link can start any app with the data it carries');
+    });
+
+    test('Should refuse a link without a scheme', () {
+      expect(isWebLink('example.com'), isFalse, reason: 'The browser cannot open a link that names no scheme');
+    });
   });
 
   group('extractPhotoNumber()', () {

@@ -12,6 +12,6 @@ runs:
       run: |
         python -mvenv .venv
         source ./.venv/bin/activate
-        pip install -r requirements.txt
+        pip install --require-hashes -r requirements.txt
         python generate_icons.py
         deactivate

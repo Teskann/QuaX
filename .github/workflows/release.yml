@@ -25,11 +25,6 @@ jobs:
           distribution: 'zulu'
           java-version: '25.x'
       
-      - name:
-        run: echo $SIGNING_KEY | base64 -d > android/app/key.jks
-        env:
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-
       - name: Install and set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
@@ -37,6 +32,12 @@ jobs:
 
       - name: Generate icons
         uses: ./.github/actions/generate-icons
+
+      # Last before the build, so that no tool installed in the steps above can read it
+      - name: Set up signing key
+        run: echo $SIGNING_KEY | base64 -d > android/app/key.jks
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
 
       - name: Build APKs
         run: |

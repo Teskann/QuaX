@@ -63,8 +63,16 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
     });
   }
 
+  @override
+  void dispose() {
+    unawaited(forgetLoginSession(_webviewController));
+    super.dispose();
+  }
+
   /// A setting that fails is only logged, so that the login page still loads.
   Future<void> _setUpWebview() async {
+    // Another account, or a login left halfway, may still be logged in there
+    await forgetLoginSession(_webviewController);
     try {
       await _webviewController.setJavaScriptMode(JavaScriptMode.unrestricted);
       await _webviewController.setUserAgent(chromeUserAgent);
@@ -182,6 +190,17 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
       appBar: AppBar(toolbarHeight: 50),
       body: SafeArea(top: false, child: WebViewWidget(controller: _webviewController)),
     );
+  }
+}
+
+/// Forgets the session X left in the login page. Its cookies belong in the secure storage only: the files of the WebView
+/// are not encrypted, and they outlive the account
+Future<void> forgetLoginSession([WebViewController? controller]) async {
+  try {
+    await WebviewCookieManager().clearCookies();
+    await (controller ?? WebViewController()).clearLocalStorage();
+  } catch (error) {
+    Logger('TwitterLoginWebview').warning('Could not clear the session of the login page', error);
   }
 }
 

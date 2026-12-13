@@ -40,6 +40,7 @@ class _SettingsAccountFragment extends State<SettingsAccountFragment> {
                         key: widget.key!,
                         onDismissed: (DismissDirection direction) async {
                           await deleteAccount(data[index].id);
+                          await forgetLoginSession();
                           setState(() {});
                         },
                         child: Card(
