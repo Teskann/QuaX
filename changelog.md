@@ -1,3 +1,8 @@
+## QuaX v4.24.4
+
+What's new in QuaX v4.24.4:
+  - Fixed 8 security and privacy issues from an audit by Claude Fable 5.2. Those were at most medium. Please see the commit details for more information. <sup>[[view modified code]](https://github.com/teskann/quax/commit/9641427f71ffc072a430f74b2557674e220e0d97)</sup>
+
 ## QuaX v4.24.3
 
 What's new in QuaX v4.24.3:
