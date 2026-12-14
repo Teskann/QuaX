@@ -76,8 +76,8 @@ void main() {
   useFreshDatabase();
   useFreshAccounts();
 
-  testWidgets('Should show the restored subscriptions in the restored order, even when restoring closes the page '
-      'that started it', (tester) async {
+  testWidgets('Should show the restored subscriptions in the restored order, even when the page that started the '
+      'restore closes before it ends', (tester) async {
     late SubscriptionsModel subscriptions;
     final olderAccount = UserSubscription.fromMap({
       ...flutterDev.toMap(),
@@ -98,7 +98,7 @@ void main() {
       await subscriptions.reloadSubscriptions();
       restoring = importFromFile(context, backup);
     });
-    // The onboarding is replaced by the home page as soon as the restored settings say it was done
+    // The restore can outlive the page that started it
     await pumpInApp(tester, const Text('home'), aboveApp: (app) => app, settle: false);
     await tester.runAsync(() => restoring);
 
@@ -202,22 +202,20 @@ void main() {
     });
   });
 
-  testWidgets('Should save the accounts before the restored settings open the home page', (tester) async {
-    final account = Account(id: 'a1', authHeader: '{"Cookie":"auth_token=secret"}', screenName: 'me');
-    final backup = backupFile(settings: {optionOnboardingDone: true}, plainAccounts: [account]);
+  testWidgets('Should not mark the onboarding as done when a backup is restored', (tester) async {
+    final backup = backupFile(settings: {optionOnboardingDone: true}, subscriptions: [flutterDev]);
     await pumpRestorer(tester, const Text('onboarding'));
     final context = tester.element(find.text('onboarding'));
-    Future<List<Account>>? accountsWhenHomeOpens;
-    PrefService.of(context, listen: false)
-        .addKeyListener(optionOnboardingDone, () => accountsWhenHomeOpens ??= getAccounts());
+    final prefs = PrefService.of(context, listen: false);
 
-    await tester.runAsync(() => importFromFile(context, backup));
+    await tester.runAsync(() async {
+      await prefs.set(optionOnboardingDone, false);
+      await importFromFile(context, backup);
+    });
 
-    expect(accountsWhenHomeOpens, isNotNull, reason: 'The backup should mark the onboarding as done');
-    final accounts = await tester.runAsync(() => accountsWhenHomeOpens!);
-    expect(accounts!.map((a) => a.id), ['a1'],
-        reason: 'The restored settings open the home page when the backup is imported from the onboarding. Its first '
-            'requests must already use the accounts of the backup, as X answers 404 to most of them without one');
+    expect(prefs.get<bool>(optionOnboardingDone), isFalse,
+        reason: 'Restoring a backup should not mark the onboarding as done: the home page would replace it before the '
+            'rest of the backup is written');
   });
 
   testWidgets('Should restore the accounts of a backup made before they were encrypted', (tester) async {

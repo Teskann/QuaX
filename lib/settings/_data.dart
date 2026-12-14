@@ -102,7 +102,7 @@ List<Subscription>? _subscriptionsFromJson(Map<String, dynamic> json) {
   return kinds.expand((kind) => List.from(json[kind.backupKey]).map((e) => kind.fromRow(e))).toList();
 }
 
-/// The restored settings can rebuild the page that called it, so it reads all it needs from [context] first.
+/// The page that called it can rebuild or close before it ends, so it reads all it needs from [context] first.
 @visibleForTesting
 Future<void> importFromFile(BuildContext context, File file) async {
   var content = jsonDecode(file.readAsStringSync());
@@ -119,12 +119,12 @@ Future<void> importFromFile(BuildContext context, File file) async {
 
   var data = SettingsData.fromJson(content);
 
-  // The restored settings may open the home page, whose first requests need the accounts
   await _restoreAccounts(context, data);
 
   var settings = data.settings;
   if (settings != null) {
-    await prefs.fromMap(settings);
+    // Restored, it would let the home page replace the onboarding before the rest of the backup is written
+    await prefs.fromMap({...settings}..remove(optionOnboardingDone));
   }
 
   var dataToImport = <String, List<ToMappable>>{};
