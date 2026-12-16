@@ -1,5 +1,5 @@
 // Set by tool/update_chrome.py at each release, which finds this exact line. To bump Chrome by hand, change only it.
-const chromeFullVersion = '158.0.8127.107';
+const chromeFullVersion = '159.0.8154.58';
 
 final _chromeMajorVersion = _majorOf(chromeFullVersion);
 
