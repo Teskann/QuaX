@@ -119,7 +119,8 @@ Future<bool> _runFlow(File flow, String device, Directory out) async {
   final onDevice = '/sdcard/$name.mp4';
   // Closes an "isn't responding" dialog shown before hide_error_dialogs took effect
   await _run('adb', ['shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS']);
-  final recorder = await Process.start('adb', ['shell', 'screenrecord', '--bit-rate', '8000000', onDevice]);
+  // The emulator encodes the video with the CPU the app draws with: at 8 Mb/s, the app drops frames
+  final recorder = await Process.start('adb', ['shell', 'screenrecord', '--bit-rate', '4000000', onDevice]);
   await Future<void>.delayed(const Duration(seconds: 1));
   final maestro = await Process.start('maestro', [
     '--device',
