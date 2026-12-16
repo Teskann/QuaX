@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 
-version: 4.24.4+400001067
+version: 4.24.4+40000299
 
 environment:
   sdk: "3.14.3"
@@ -30,6 +30,14 @@ dependency_overrides:
   # file_picker, share_plus, wakelock_plus, package_info_plus and
   # flutter_secure_storage need win32 6.
   dcli: ^10.0.0
+
+hooks:
+  user_defines:
+    sqlite3:
+      # Android databases go through sqflite, not FFI: without this, sqlite3 would bundle a
+      # prebuilt libsqlite3.so that F-Droid refuses
+      source:
+        android: system
 
 dependencies:
   flutter:

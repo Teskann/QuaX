@@ -15,21 +15,27 @@ Use `fvm flutter` instead of raw `flutter` to enforce the pinned SDK version (3.
 fvm install
 fvm use
 
-# Generate the PNG icons from the logo drawable
-python -mvenv .venv
-bash -c '
-  source ./.venv/bin/activate
-  pip install -r requirements.txt
-  python generate_icons.py
-'
+# Generate the icons, fetch the dependencies and generate the sources
+fvm exec ./build.sh sources
 
-# Run all build steps through fvm so the pinned SDK is used
-fvm flutter pub get
-fvm dart run dart_pubspec_licenses:generate
-fvm dart run intl_utils:generate
-fvm dart run flutter_iconpicker:generate_packs --packs material
-fvm flutter build apk --debug
+# Build a debug APK
+fvm flutter build apk --debug --no-tree-shake-icons
 ```
+
+[`build.sh`](./build.sh) holds the build steps that the CI, the releases and F-Droid all run. `fvm exec ./build.sh release` builds the release APKs into `build/app/outputs/release`: they are left unsigned without a signing key (`android/key.properties` or the `KEY_*` variables of `android/app/build.gradle`).
+
+### F-Droid (reproducible build)
+
+F-Droid builds each release from source with the recipe in `fdroid/com.teskann.quax.yml` (copy of the one in fdroiddata), one ABI at a time, and publishes the APK of the GitHub release only if its own build is identical byte for byte. To keep it so:
+- the compiled Dart code holds the path of the project, so `release.yml` builds in F-Droid's, `/home/vagrant/build/com.teskann.quax` (Flutter 3.50.3 cannot map it: its Gradle plugin reads `filesystem-roots` but never forwards it to the compiler);
+- an APK lists the ABIs built with it, so `build.sh` builds each ABI alone, like F-Droid;
+- the recipe checks out the Flutter version of `.fvmrc`, so bumping Flutter needs no change in fdroiddata. It puts the checkout on a branch named `stable`, as Flutter turns some options on outside that channel;
+- native libraries are linked without build id (`android/build.gradle`), as it hashes their paths;
+- no prebuilt binary may end up in the APK (F-Droid refuses them): `sqlite3` uses the system library on Android (`hooks` in `pubspec.yaml`);
+- the versionCode of an APK is the build number of `pubspec.yaml` × 10, plus 1, 2 or 3 for x86_64, armeabi-v7a and arm64-v8a (`android/app/build.gradle`);
+- the build steps live in `build.sh`, which the CI, `release.yml` and the recipe all run: a new build step goes there, never in one of them alone. The recipe only sets up what F-Droid prepares before it (JDK, NDK, Flutter).
+
+F-Droid shows the changelog of `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`: `generate_changelog_and_release_notes.py` writes the three of each release in the version bump commit.
 
 ## Architecture
 

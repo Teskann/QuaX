@@ -71,6 +71,36 @@ def prepend_to_release_notes_json(commits: list[Commit]) -> None:
     json_path.write_text(json.dumps([new_version, *versions], indent=2, ensure_ascii=False) + "\n")
 
 
+FASTLANE_CHANGELOGS = Path("./fastlane/metadata/android/en-US/changelogs")
+FASTLANE_CHANGELOG_MAX_LENGTH = 500
+FULL_CHANGELOG_LINK = "Full changelog: https://github.com/Teskann/QuaX/blob/HEAD/changelog.md"
+
+
+def pubspec_build_number() -> int:
+    version_line = next(line for line in Path("./pubspec.yaml").read_text().splitlines() if line.startswith("version:"))
+    return int(version_line.split("+")[1])
+
+
+def fastlane_changelog_content(commits: list[Commit]) -> str:
+    lines = [f"- {commit.note()}" for commit in commits]
+    content = "\n".join(lines)
+    if len(content) <= FASTLANE_CHANGELOG_MAX_LENGTH:
+        return content + "\n"
+    kept = []
+    for line in lines:
+        if len("\n".join([*kept, line, FULL_CHANGELOG_LINK])) > FASTLANE_CHANGELOG_MAX_LENGTH:
+            break
+        kept.append(line)
+    return "\n".join([*kept, FULL_CHANGELOG_LINK]) + "\n"
+
+
+def create_fastlane_changelogs(commits: list[Commit]) -> None:
+    content = fastlane_changelog_content(commits)
+    # android/app/build.gradle computes that versionCode as the build number × 10 + the ABI's code
+    for abi_code in (1, 2, 3):
+        (FASTLANE_CHANGELOGS / f"{pubspec_build_number() * 10 + abi_code}.txt").write_text(content)
+
+
 def get_custom_message_block() -> str:
     # GitHub's workflow_dispatch string input is single-line, so allow the
     # literal escapes \n and \t to be typed and expand them to real characters.
@@ -124,3 +154,4 @@ if __name__ == "__main__":
     update_changelog(new_commits)
     prepend_to_release_notes_json(new_commits)
     create_release_notes_file(new_commits)
+    create_fastlane_changelogs(new_commits)

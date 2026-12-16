@@ -1,0 +1,103 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: Depends entirely on X, a proprietary network service.
+Categories:
+  - Social Network
+License: MIT
+AuthorName: Teskann
+SourceCode: https://github.com/Teskann/QuaX
+IssueTracker: https://github.com/Teskann/QuaX/issues
+Changelog: https://github.com/Teskann/QuaX/blob/HEAD/changelog.md
+
+AutoName: QuaX
+
+RepoType: git
+Repo: https://github.com/Teskann/QuaX.git
+
+Builds:
+  - versionName: 4.24.5
+    versionCode: 400003001
+    commit: v4.24.5
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-25-jdk-headless python3-venv libcairo2
+      - update-java-alternatives -a
+    output: build/app/outputs/release/quax-v*_x86_64.apk
+    binary: https://github.com/Teskann/QuaX/releases/download/v%v/quax-v%v_x86_64.apk
+    srclibs:
+      - flutter@stable
+    prebuild:
+      - git -C $$flutter$$ checkout -B stable $(python3 -c "import json; print(json.load(open('.fvmrc'))['flutter'])")
+      - export PATH=$$flutter$$/bin:$PATH PUB_CACHE=$(pwd)/.pub-cache
+      - ./build.sh sources
+    scanignore:
+      - .pub-cache/hosted/pub.dev/webview_cookie_manager_plus-*/android/build.gradle
+    scandelete:
+      - .pub-cache
+      - .venv
+    build:
+      - export PATH=$$flutter$$/bin:$PATH PUB_CACHE=$(pwd)/.pub-cache
+      - ./build.sh release x86_64
+    ndk: 29.0.14206865
+
+  - versionName: 4.24.5
+    versionCode: 400003002
+    commit: v4.24.5
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-25-jdk-headless python3-venv libcairo2
+      - update-java-alternatives -a
+    output: build/app/outputs/release/quax-v*_armeabi-v7a.apk
+    binary: https://github.com/Teskann/QuaX/releases/download/v%v/quax-v%v_armeabi-v7a.apk
+    srclibs:
+      - flutter@stable
+    prebuild:
+      - git -C $$flutter$$ checkout -B stable $(python3 -c "import json; print(json.load(open('.fvmrc'))['flutter'])")
+      - export PATH=$$flutter$$/bin:$PATH PUB_CACHE=$(pwd)/.pub-cache
+      - ./build.sh sources
+    scanignore:
+      - .pub-cache/hosted/pub.dev/webview_cookie_manager_plus-*/android/build.gradle
+    scandelete:
+      - .pub-cache
+      - .venv
+    build:
+      - export PATH=$$flutter$$/bin:$PATH PUB_CACHE=$(pwd)/.pub-cache
+      - ./build.sh release armeabi-v7a
+    ndk: 29.0.14206865
+
+  - versionName: 4.24.5
+    versionCode: 400003003
+    commit: v4.24.5
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-25-jdk-headless python3-venv libcairo2
+      - update-java-alternatives -a
+    output: build/app/outputs/release/quax-v*_arm64-v8a.apk
+    binary: https://github.com/Teskann/QuaX/releases/download/v%v/quax-v%v_arm64-v8a.apk
+    srclibs:
+      - flutter@stable
+    prebuild:
+      - git -C $$flutter$$ checkout -B stable $(python3 -c "import json; print(json.load(open('.fvmrc'))['flutter'])")
+      - export PATH=$$flutter$$/bin:$PATH PUB_CACHE=$(pwd)/.pub-cache
+      - ./build.sh sources
+    scanignore:
+      - .pub-cache/hosted/pub.dev/webview_cookie_manager_plus-*/android/build.gradle
+    scandelete:
+      - .pub-cache
+      - .venv
+    build:
+      - export PATH=$$flutter$$/bin:$PATH PUB_CACHE=$(pwd)/.pub-cache
+      - ./build.sh release arm64-v8a
+    ndk: 29.0.14206865
+
+AllowedAPKSigningKeys: 5e391aaa899a0b21a5296a4c26db50127eb840636a2a35181416753fab1c17c3
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+VercodeOperation:
+  - '%c * 10 + 1'
+  - '%c * 10 + 2'
+  - '%c * 10 + 3'
+UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+CurrentVersion: 4.24.5
+CurrentVersionCode: 400003003

@@ -85,7 +85,8 @@ android {
         }
 
         release {
-            signingConfig signingConfigs.release
+            // Without a key, the APK is left unsigned, as F-Droid builds it to compare it with the release
+            signingConfig keystoreProperties['storeFile'] ? signingConfigs.release : null
 
             minifyEnabled = true
             shrinkResources = true
@@ -121,12 +122,13 @@ dependencies {
     implementation "androidx.webkit:webkit:1.15.0"
 }
 
+// Each APK of each release gets its own versionCode, ordered by release: the build number × 10, plus
+// 0 for the universal APK and one digit per ABI. Flutter's own codes (ABI × 1000 + build number) put
+// the ABI APKs of an older release above the universal APK of a newer one.
 ext.abiCodes = ["x86_64": 1, "armeabi-v7a": 2, "arm64-v8a": 3]
 android.applicationVariants.all { variant ->
     variant.outputs.each { output ->
-        def abiVersionCode = project.ext.abiCodes.get(output.getFilter(OutputFile.ABI))
-        if (abiVersionCode != null) {
-            output.versionCodeOverride = variant.versionCode + abiVersionCode
-        }
+        def abiVersionCode = project.ext.abiCodes.get(output.getFilter(OutputFile.ABI)) ?: 0
+        output.versionCodeOverride = flutterVersionCode.toInteger() * 10 + abiVersionCode
     }
 }

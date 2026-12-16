@@ -19,6 +19,14 @@ jobs:
         with:
           fetch-depth: 0
 
+      # For reproducibility : the build path ends up in the APK => Use the same path as F-Droid
+      - name: Move the repository to the build path of F-Droid
+        run: |
+          sudo mkdir -p /home/vagrant/build
+          sudo chown "$USER" /home/vagrant/build
+          mv "$GITHUB_WORKSPACE" /home/vagrant/build/com.teskann.quax
+          ln -s /home/vagrant/build/com.teskann.quax "$GITHUB_WORKSPACE"
+
       - name: Install and set up Java
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
@@ -30,8 +38,8 @@ jobs:
         with:
           flutter-version-file: .fvmrc
 
-      - name: Generate icons
-        uses: ./.github/actions/generate-icons
+      - name: Generate the sources
+        run: ./build.sh sources
 
       # Last before the build, so that no tool installed in the steps above can read it
       - name: Set up signing key
@@ -40,25 +48,7 @@ jobs:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
 
       - name: Build APKs
-        run: |
-          flutter config --no-analytics
-          flutter pub get
-          dart run dart_pubspec_licenses:generate
-          dart run intl_utils:generate
-          dart run flutter_iconpicker:generate_packs --packs material
-
-          # Create a directory for our release APKs	
-          mkdir -pv build/app/outputs/release
-
-          # Build our big boy APK, and move it into the release APKs folder
-          flutter build apk --release --no-tree-shake-icons
-          
-          mv build/app/outputs/apk/release/*.apk build/app/outputs/release
-
-          # Build our ABI-specific APKs and move them into the release APKs folder
-          flutter build apk --release --no-tree-shake-icons --split-per-abi --target-platform=android-x64,android-arm,android-arm64
-          
-          mv build/app/outputs/apk/release/*.apk build/app/outputs/release
+        run: ./build.sh release
         env:
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}

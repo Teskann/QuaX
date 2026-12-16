@@ -62,7 +62,7 @@ To verify the downloaded APK, use [these signing certificate fingerprints](./cer
 
 Prerequisites:
 
-- Python
+- Python 3 and the cairo library (to draw the icons)
 - [FVM](https://fvm.app/) (Flutter Version Management)
 
 The Flutter SDK version is pinned in [`.fvmrc`](./.fvmrc) and provisioned by FVM, so every build uses the exact same toolchain.
@@ -72,21 +72,14 @@ The Flutter SDK version is pinned in [`.fvmrc`](./.fvmrc) and provisioned by FVM
 fvm install
 fvm use
 
-# Generate the PNG icons from the logo drawable
-python -mvenv .venv
-bash -c '
-  source ./.venv/bin/activate
-  pip install -r requirements.txt
-  python generate_icons.py
-'
+# Generate the icons, fetch the dependencies and generate the sources
+fvm exec ./build.sh sources
 
-# Run all build steps through fvm so the pinned SDK is used
-fvm flutter pub get
-fvm dart run dart_pubspec_licenses:generate
-fvm dart run intl_utils:generate
-fvm dart run flutter_iconpicker:generate_packs --packs material
-fvm flutter build apk --debug
+# Build a debug APK
+fvm flutter build apk --debug --no-tree-shake-icons
 ```
+
+[`build.sh`](./build.sh) holds the build steps that the CI, the releases and F-Droid all run. `fvm exec ./build.sh release` builds the release APKs into `build/app/outputs/release`: they are left unsigned without a signing key (`android/key.properties` or the `KEY_*` variables of `android/app/build.gradle`).
 
 Of course, you can work with this app on Android Studio.
 

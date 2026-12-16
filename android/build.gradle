@@ -13,6 +13,13 @@ subprojects {
     project.evaluationDependsOn(':app')
 }
 
+// For reproducibility
+subprojects {
+    plugins.withId("com.android.library") {
+        android.defaultConfig.externalNativeBuild.cmake.arguments "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--build-id=none"
+    }
+}
+
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
