@@ -38,7 +38,7 @@ class _OtherAccountStepState extends State<OtherAccountStep> {
 
   Widget _action(L10n l10n, Triple<SubscriptionImportProgress> triple) {
     if (triple.state is ImportFinished) {
-      return FilledButton(onPressed: () => widget.model.goTo(OnboardingStep.community), child: Text(l10n.next));
+      return FilledButton(onPressed: () => widget.model.goTo(OnboardingStep.updates), child: Text(l10n.next));
     }
     final canImport = triple.state is ImportNotStarted && !importRunning(triple) && triple.error == null;
     return ValueListenableBuilder(

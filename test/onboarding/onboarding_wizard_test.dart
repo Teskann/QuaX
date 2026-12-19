@@ -54,6 +54,8 @@ Future<WizardCalls> pumpWizard(WidgetTester tester,
     prefs: {
       optionOnboardingDone: false,
       optionDiscordPopupDismissed: false,
+      // As in the app, where it stays on for those who never changed it
+      optionShouldCheckForUpdates: true,
       optionThemeMode: 'system',
       optionThemeColor: 'accent',
     },
@@ -193,7 +195,7 @@ void main() {
     expectNoPopup();
 
     await tapText(tester, 'Continue without an account');
-    expect(find.text("You're all set!"), findsOneWidget, reason: 'The user should be free to go on without account');
+    expect(find.text('Updates'), findsOneWidget, reason: 'The user should be free to go on without account');
   });
 
   testWidgets('Should still let the user log in from the warning', (tester) async {
@@ -220,7 +222,7 @@ void main() {
     expectNoPopup();
 
     await tapText(tester, 'Next');
-    expect(find.text("You're all set!"), findsOneWidget, reason: 'The import should lead to the last step');
+    expect(find.text('Updates'), findsOneWidget, reason: 'The import should lead to the update check');
   });
 
   testWidgets('Should import the subscriptions of another account on a step of its own', (tester) async {
@@ -240,7 +242,7 @@ void main() {
     expect(find.text('2 subscriptions imported'), findsOneWidget, reason: 'The step should say how many were imported');
     expectNoPopup();
     await tapText(tester, 'Next');
-    expect(find.text("You're all set!"), findsOneWidget, reason: 'The import should lead to the last step');
+    expect(find.text('Updates'), findsOneWidget, reason: 'The import should lead to the update check');
   });
 
   testWidgets('Should let the user cancel the choice of how many accounts to import', (tester) async {
@@ -399,6 +401,76 @@ void main() {
         reason: 'The Discord was already offered, so its popup should not show up later');
   });
 
+  Future<void> reachUpdates(WidgetTester tester) async {
+    await reachLogin(tester);
+    await tapText(tester, 'Not now');
+    await tapText(tester, 'Continue without an account');
+  }
+
+  bool updateSwitchValue(WidgetTester tester) => tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value;
+
+  testWidgets('Should offer the update check before the last step, off by default', (tester) async {
+    await pumpWizard(tester);
+
+    await reachUpdates(tester);
+
+    expect(find.text('Get notified when a new version of QuaX is out.'), findsOneWidget,
+        reason: 'The step should say what the update check is for');
+    expect(find.textContaining('Each time QuaX starts, it checks GitHub'), findsOneWidget,
+        reason: 'The step should say when the check runs and whom it asks');
+    expect(find.text('Recommended'), findsOneWidget, reason: 'The update check should be marked as recommended');
+    expect(updateSwitchValue(tester), isFalse, reason: 'The app should not contact GitHub unless the user agrees');
+
+    await tapText(tester, 'Next');
+    expect(find.text("You're all set!"), findsOneWidget, reason: 'The update check should come right before the end');
+  });
+
+  testWidgets('Should turn the update check off when the user left it unchecked', (tester) async {
+    await pumpWizard(tester);
+    await reachUpdates(tester);
+
+    await tapText(tester, 'Next');
+    await tapText(tester, 'Finish');
+
+    expect(prefsOf(tester).get<bool>(optionShouldCheckForUpdates), isFalse,
+        reason: 'Leaving the switch off should keep QuaX from contacting GitHub');
+  });
+
+  testWidgets('Should turn the update check on when the user checked it', (tester) async {
+    await pumpWizard(tester);
+    await reachUpdates(tester);
+
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Next');
+    await tapText(tester, 'Finish');
+
+    expect(prefsOf(tester).get<bool>(optionShouldCheckForUpdates), isTrue,
+        reason: 'Checking the switch should turn the update check on');
+  });
+
+  testWidgets('Should show the update choice again after going back', (tester) async {
+    await pumpWizard(tester);
+    await reachUpdates(tester);
+
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Next');
+    await tapText(tester, 'Back');
+
+    expect(updateSwitchValue(tester), isTrue, reason: 'Going back should show the choice the user made');
+  });
+
+  testWidgets('Should keep the update check of a restored backup', (tester) async {
+    await pumpWizard(tester);
+
+    await tapText(tester, 'Import backup');
+    await tapText(tester, 'Finish');
+
+    expect(prefsOf(tester).get<bool>(optionShouldCheckForUpdates), isTrue,
+        reason: 'A backup holds the choice the user made before, so the onboarding should not change it');
+  });
+
   group('On every screen', () {
     /// From the theme to the last step
     Future<void> walkThrough(WidgetTester tester) async {
@@ -406,6 +478,7 @@ void main() {
       await tapText(tester, 'Not now');
       await tapText(tester, 'Login');
       await tapText(tester, 'Import from @me');
+      await tapText(tester, 'Next');
       await tapText(tester, 'Next');
       expect(find.text("You're all set!"), findsOneWidget, reason: 'Every step should be usable on this screen');
     }

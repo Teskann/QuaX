@@ -169,6 +169,25 @@ class OnboardingPage extends StatelessWidget {
   }
 }
 
+/// The rounded card that holds what the user can act on in a step.
+class OnboardingCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry margin;
+
+  const OnboardingCard({super.key, required this.child, this.margin = EdgeInsets.zero});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card.filled(
+      margin: margin,
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+  }
+}
+
 /// A large option to pick, standing out more than a button.
 class OnboardingChoice extends StatelessWidget {
   final IconData icon;
@@ -182,11 +201,8 @@ class OnboardingChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Card.filled(
+    return OnboardingCard(
       margin: const EdgeInsets.only(bottom: 12),
-      color: colors.surfaceContainerHighest,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      clipBehavior: Clip.antiAlias,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         leading: CircleAvatar(
