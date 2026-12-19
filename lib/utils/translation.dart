@@ -51,7 +51,6 @@ class TranslationAPI {
         return await http.post(translationUri, body: jsonEncode(formData), headers: {
           ...await TwitterHeaders.getHeaders(translationUri, await pickAuthHeader()),
           'content-type': 'text/plain;charset=UTF-8',
-          'accept-encoding': 'gzip, deflate, br, zstd'
         });
       }
 
