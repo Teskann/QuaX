@@ -592,7 +592,7 @@ class _DefaultPageState extends State<DefaultPage> {
             ));
         return;
       case CommunityUriInfo(id: final id, about: final about):
-        Navigator.pushNamed(context, routeCommunity, arguments: CommunityScreenArguments(id, showAbout: about));
+        openCommunity(context, id, showAbout: about);
         return;
       case ListUriInfo(id: final id, members: final members):
         Navigator.pushNamed(context, routeList, arguments: XListScreenArguments(id, showMembers: members));

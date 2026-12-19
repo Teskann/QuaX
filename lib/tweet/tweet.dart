@@ -332,7 +332,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
     if (opened is CommunityScreenArguments && opened.id == communityId) return null;
 
     return _TweetTileLeading(
-      onTap: () => Navigator.pushNamed(context, routeCommunity, arguments: CommunityScreenArguments(communityId)),
+      onTap: () => openCommunity(context, communityId),
       icon: Icons.groups,
       children: [TextSpan(text: L10n.of(context).community, style: Theme.of(context).textTheme.bodySmall)],
     );

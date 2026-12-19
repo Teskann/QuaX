@@ -130,6 +130,10 @@ PostUriInfo? _parseAsPostLink(List<String> parts) {
 /// Reads a post link without resolving it, so not for t.co links
 PostUriInfo? parsePostLink(Uri link) => _parseAsPostLink(link.pathSegments);
 
+/// Reads a community link of X without resolving it, so not for t.co links
+CommunityUriInfo? parseCommunityLink(Uri link) =>
+    _xHost.hasMatch(link.host) ? _parseAsCommunityLink(link.pathSegments) : null;
+
 /// Wayback Machine list of the captures of a post. Most predate x.com, and the trailing star also matches the
 /// variants with a query
 Uri waybackSearchUri(String screenName, String id) =>

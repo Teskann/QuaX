@@ -58,8 +58,9 @@ class CommunityHeader extends StatelessWidget {
 
 class CommunityMembersSummary extends StatelessWidget {
   final Community community;
+  final bool tappable;
 
-  const CommunityMembersSummary({super.key, required this.community});
+  const CommunityMembersSummary({super.key, required this.community, this.tappable = true});
 
   @override
   Widget build(BuildContext context) {
@@ -67,10 +68,12 @@ class CommunityMembersSummary extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Facepile(urls: community.memberAvatarUrls),
-        CountLabel(
-          count: community.memberCount,
-          label: L10n.of(context).members_after_count(community.memberCount),
-          tappable: true,
+        Flexible(
+          child: CountLabel(
+            count: community.memberCount,
+            label: L10n.of(context).members_after_count(community.memberCount),
+            tappable: tappable,
+          ),
         ),
       ],
     );

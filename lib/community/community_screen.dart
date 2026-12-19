@@ -4,6 +4,7 @@ import 'package:quax/community/_about.dart';
 import 'package:quax/community/_header.dart';
 import 'package:quax/community/community.dart';
 import 'package:quax/community/community_model.dart';
+import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/tweet/paginated_tweet_list.dart';
 import 'package:quax/tweet/timeline_pagination.dart';
@@ -17,6 +18,9 @@ class CommunityScreenArguments {
 
   CommunityScreenArguments(this.id, {this.showAbout = false});
 }
+
+void openCommunity(BuildContext context, String id, {bool showAbout = false}) =>
+    Navigator.pushNamed(context, routeCommunity, arguments: CommunityScreenArguments(id, showAbout: showAbout));
 
 class CommunityScreen extends StatelessWidget {
   const CommunityScreen({super.key});
