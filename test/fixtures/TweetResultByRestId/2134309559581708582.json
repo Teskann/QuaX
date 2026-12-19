@@ -1,0 +1,276 @@
+{
+ "scenario": "Post sharing a community, whose card shows its banner, name and members",
+ "sourceUrl": "https://x.com/quax_tests/status/2134309559581708582",
+ "unstable": true,
+ "operation": "TweetResultByRestId",
+ "host": "x.com",
+ "queryId": "U8lc5aomF5krJzZ9vJ9wxg",
+ "features": {
+  "creator_subscriptions_tweet_preview_api_enabled": true,
+  "premium_content_api_read_enabled": false,
+  "communities_web_enable_tweet_community_results_fetch": true,
+  "c9s_tweet_anatomy_moderator_badge_enabled": true,
+  "responsive_web_grok_analyze_button_fetch_trends_enabled": false,
+  "responsive_web_grok_analyze_post_followups_enabled": true,
+  "rweb_cashtags_composer_attachment_enabled": true,
+  "responsive_web_jetfuel_frame": true,
+  "rweb_sports_post_context_enabled": false,
+  "x_elections_post_context_enabled": true,
+  "responsive_web_grok_share_attachment_enabled": true,
+  "responsive_web_grok_annotations_enabled": true,
+  "articles_preview_enabled": true,
+  "responsive_web_edit_tweet_api_enabled": true,
+  "rweb_conversational_replies_downvote_enabled": false,
+  "graphql_is_translatable_rweb_tweet_is_translatable_enabled": true,
+  "view_counts_everywhere_api_enabled": true,
+  "longform_notetweets_consumption_enabled": true,
+  "responsive_web_twitter_article_tweet_consumption_enabled": true,
+  "content_disclosure_indicator_enabled": true,
+  "content_disclosure_ai_generated_indicator_enabled": true,
+  "responsive_web_grok_show_grok_translated_post": true,
+  "responsive_web_grok_analysis_button_from_backend": true,
+  "post_ctas_fetch_enabled": true,
+  "rweb_cashtags_enabled": true,
+  "freedom_of_speech_not_reach_fetch_enabled": true,
+  "standardized_nudges_misinfo": true,
+  "tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled": true,
+  "longform_notetweets_rich_text_read_enabled": true,
+  "longform_notetweets_inline_media_enabled": false,
+  "profile_label_improvements_pcf_label_in_post_enabled": true,
+  "responsive_web_profile_redirect_enabled": true,
+  "rweb_tipjar_consumption_enabled": false,
+  "verified_phone_label_enabled": false,
+  "responsive_web_nested_quote_preview_enabled": true,
+  "responsive_web_grok_image_annotation_enabled": true,
+  "responsive_web_grok_imagine_annotation_enabled": true,
+  "responsive_web_made_on_x_label_enabled": false,
+  "responsive_web_grok_community_note_auto_translation_is_enabled": true,
+  "responsive_web_graphql_timeline_navigation_enabled": true
+ },
+ "fieldToggles": {
+  "withArticleRichContentState": true,
+  "withArticlePlainText": false,
+  "withArticleSummaryText": true,
+  "withArticleVoiceOver": true,
+  "withPayments": false
+ },
+ "variables": {
+  "tweetId": "2134309559581708582",
+  "includePromotedContent": true,
+  "withBirdwatchNotes": true,
+  "withVoice": true,
+  "withCommunity": true
+ },
+ "status": 200,
+ "headers": {
+  "x-rate-limit-limit": "500",
+  "content-type": "application/json",
+  "x-rate-limit-reset": "1797713014",
+  "x-rate-limit-remaining": "499"
+ },
+ "body": {
+  "data": {
+   "tweetResult": {
+    "result": {
+     "__typename": "Tweet",
+     "card": {
+      "legacy": {
+       "binding_values": [
+        {
+         "key": "unified_card",
+         "value": {
+          "string_value": "{\"components\":[\"media_1\",\"details_1\"],\"component_objects\":{\"media_1\":{\"type\":\"media\",\"data\":{\"id\":\"media_1\",\"destination\":\"destination_1\"}},\"details_1\":{\"type\":\"community_details\",\"data\":{\"name\":{\"content\":\"Flutter\",\"is_rtl\":false},\"theme\":\"Blue\",\"members_facepile\":[\"1216490271757807617\",\"106110775\",\"777041155909451776\",\"1247236476670181382\",\"1531416991\"],\"member_count\":20764,\"destination\":\"destination_1\"}}},\"destination_objects\":{\"destination_1\":{\"type\":\"browser\",\"data\":{\"url_data\":{\"url\":\"https:\\/\\/twitter.com\\/i\\/communities\\/1472249315724771329\",\"vanity\":\"twitter.com\"}}}},\"media_entities\":{\"media_1\":{\"type\":\"photo\",\"id\":0,\"id_str\":\"1472249573460619265\",\"indices\":[0,0],\"media_url\":\"\",\"media_url_https\":\"https:\\/\\/pbs.twimg.com\\/community_banner_img\\/1472249573460619265\\/9sWI3PGT?format=jpg&name=orig\",\"url\":\"\",\"display_url\":\"\",\"expanded_url\":\"\",\"original_info\":{\"width\":937,\"height\":374}}},\"users\":{\"1531416991\":{\"advertiser_account_type\":\"promotable_user\",\"advertiser_account_service_levels\":[\"analytics\"],\"analytics_type\":\"enabled\",\"blocked_by\":false,\"blocking\":false,\"business_profile_state\":\"none\",\"can_media_tag\":false,\"can_dm\":true,\"created_at\":\"Wed Jun 19 16:58:42 +0000 2013\",\"default_profile\":false,\"default_profile_image\":false,\"description\":\"\\ud83d\\udc99 Flutter Community Lead \\u2022\\ud83d\\udc99 Flutter Study Group \\u2022\\ud83d\\udc68\\u200d\\ud83d\\udcbb Coding for 20+ years \\u2022\\ud83c\\udfe2 CTO DevAngels, London \\u2022\\ud83d\\udc4d\\ud83c\\udffb #Flutter #Android #GoLang \\u2022 he\\/him \\u2022 \\ud83c\\udff3\\ufe0f\\u200d\\ud83c\\udf08 \\ud83c\\uddec\\ud83c\\udde7\",\"entities\":{\"description\":{\"hashtags\":[{\"indices\":[\"103\",\"111\"],\"text\":\"Flutter\"},{\"indices\":[\"112\",\"120\"],\"text\":\"Android\"},{\"indices\":[\"121\",\"128\"],\"text\":\"GoLang\"}],\"symbols\":[],\"urls\":[],\"user_mentions\":[]},\"url\":{\"urls\":[{\"display_url\":\"slightfoot.dev\",\"expanded_url\":\"https:\\/\\/slightfoot.dev\",\"indices\":[0,23],\"url\":\"https:\\/\\/t.co\\/rYHCuMxo6r\"}]}},\"fast_followers_count\":\"0\",\"favourites_count\":20834,\"follow_request_sent\":false,\"followed_by\":false,\"followers_count\":16914,\"following\":false,\"friends_count\":\"1332\",\"geo_enabled\":false,\"has_custom_timelines\":false,\"has_extended_profile\":true,\"id_str\":\"1531416991\",\"is_translation_enabled\":true,\"is_translator\":false,\"listed_count\":278,\"location\":\"London, UK\",\"media_count\":\"401\",\"muting\":false,\"name\":\"Simon Lightfoot \\ud83e\\udd47\\ud83d\\udc99\",\"normal_followers_count\":\"16914\",\"notifications\":false,\"pinned_tweet_ids_str\":[\"1536866265599553536\"],\"profile_background_color\":\"131516\",\"profile_background_image_url_https\":\"https:\\/\\/abs.twimg.com\\/images\\/themes\\/theme14\\/bg.gif\",\"profile_background_tile\":true,\"profile_banner_url\":\"https:\\/\\/pbs.twimg.com\\/profile_banners\\/1531416991\\/1531445172\",\"profile_image_url_https\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U_normal.jpg\",\"profile_interstitial_type\":\"\",\"profile_link_color\":\"1B95E0\",\"profile_sidebar_border_color\":\"000000\",\"profile_sidebar_fill_color\":\"000000\",\"profile_text_color\":\"000000\",\"profile_use_background_image\":true,\"protected\":false,\"screen_name\":\"devangelslondon\",\"statuses_count\":\"5319\",\"translator_type\":\"none\",\"url\":\"https:\\/\\/t.co\\/rYHCuMxo6r\",\"verified\":false,\"want_retweets\":false,\"withheld_in_countries\":[],\"require_some_consent\":false,\"pinned_tweet_ids\":[\"1536866265599553536\"],\"created_at_ms\":\"1371661122258\",\"profile\":{\"name\":\"Simon Lightfoot \\ud83e\\udd47\\ud83d\\udc99\",\"screenName\":\"devangelslondon\",\"profileImage\":{\"id\":\"1017532253394624513\",\"filename\":\"LgFqlJ4U.jpg\"},\"profileImageUrls\":{\"original\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U.jpg\"},\"normal\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U_normal.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U_normal.jpg\"},\"bigger\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U_bigger.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U_bigger.jpg\"},\"mini\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U_mini.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U_mini.jpg\"},\"flashBadge\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U_flash_badge.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U_flash_badge.jpg\"},\"x96\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U_x96.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U_x96.jpg\"},\"reasonablySmall\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U_reasonably_small.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1017532253394624513\\/LgFqlJ4U_reasonably_small.jpg\"}},\"auth\":{\"loginEmail\":\"\\u003credacted\\u003e\",\"authToken\":\"\\u003credacted\\u003e\",\"hashedPassword\":\"\\u003credacted\\u003e\"},\"location\":\"London, UK\",\"description\":\"\\ud83d\\udc99 Flutter Community Lead \\u2022\\ud83d\\udc99 Flutter Study Group \\u2022\\ud83d\\udc68\\u200d\\ud83d\\udcbb Coding for 20+ years \\u2022\\ud83c\\udfe2 CTO DevAngels, London \\u2022\\ud83d\\udc4d\\ud83c\\udffb #Flutter #Android #GoLang \\u2022 he\\/him \\u2022 \\ud83c\\udff3\\ufe0f\\u200d\\ud83c\\udf08 \\ud83c\\uddec\\ud83c\\udde7\",\"url\":\"https:\\/\\/t.co\\/rYHCuMxo6r\",\"profileBanner\":{\"activated\":true,\"updatedAtMsec\":\"1531445172271\",\"urls\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_banners\\/1531416991\\/1531445172\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_banners\\/1531416991\\/1531445172\"}},\"hasTranslatorBadge\":false,\"businessProfileState\":\"None\",\"vineProfileVisible\":false,\"translatorType\":\"None\",\"periscopeProfileVisible\":false,\"descriptionLanguage\":{\"language\":\"en\",\"confidence\":0.3251003921031952}},\"translator_type_enum\":\"None\",\"possibly_sensitive\":false,\"is_blue_verified\":false},\"1216490271757807617\":{\"advertiser_account_type\":\"promotable_user\",\"advertiser_account_service_levels\":[\"smb\"],\"analytics_type\":\"disabled\",\"blocked_by\":false,\"blocking\":false,\"business_profile_state\":\"none\",\"can_media_tag\":true,\"can_dm\":true,\"created_at\":\"Sun Jan 12 22:41:08 +0000 2020\",\"default_profile\":true,\"default_profile_image\":false,\"description\":\"Growth @ElevenLabs\",\"entities\":{\"description\":{\"hashtags\":[],\"symbols\":[],\"urls\":[],\"user_mentions\":[{\"id_str\":\"0\",\"indices\":[\"7\",\"18\"],\"name\":\"\",\"screen_name\":\"ElevenLabs\",\"user\":\"0\"}]},\"url\":{\"urls\":[{\"display_url\":\"tadaspetra.com\",\"expanded_url\":\"http:\\/\\/tadaspetra.com\",\"indices\":[0,23],\"url\":\"https:\\/\\/t.co\\/ItLaixrt8E\"}]}},\"fast_followers_count\":\"0\",\"favourites_count\":48691,\"follow_request_sent\":false,\"followed_by\":false,\"followers_count\":19298,\"following\":false,\"friends_count\":\"1149\",\"geo_enabled\":true,\"has_custom_timelines\":true,\"has_extended_profile\":true,\"id_str\":\"1216490271757807617\",\"is_translation_enabled\":false,\"is_translator\":false,\"listed_count\":178,\"location\":\"Chicago\",\"media_count\":\"1499\",\"muting\":false,\"name\":\"Tadas Petra\",\"normal_followers_count\":\"19298\",\"notifications\":false,\"pinned_tweet_ids_str\":[],\"profile_background_color\":\"F5F8FA\",\"profile_background_tile\":false,\"profile_banner_url\":\"https:\\/\\/pbs.twimg.com\\/profile_banners\\/1216490271757807617\\/1793136544\",\"profile_image_url_https\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt_normal.jpg\",\"profile_interstitial_type\":\"\",\"profile_link_color\":\"1DA1F2\",\"profile_sidebar_border_color\":\"C0DEED\",\"profile_sidebar_fill_color\":\"DDEEF6\",\"profile_text_color\":\"333333\",\"profile_use_background_image\":true,\"protected\":false,\"screen_name\":\"tadaspetra\",\"statuses_count\":\"17225\",\"translator_type\":\"none\",\"url\":\"https:\\/\\/t.co\\/ItLaixrt8E\",\"verified\":false,\"want_retweets\":false,\"withheld_in_countries\":[],\"require_some_consent\":false,\"pinned_tweet_ids\":[],\"created_at_ms\":\"1578868868083\",\"profile\":{\"name\":\"Tadas Petra\",\"screenName\":\"tadaspetra\",\"profileImage\":{\"id\":\"2089346712057884672\",\"filename\":\"shSyc6Zt.jpg\"},\"profileImageUrls\":{\"original\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt.jpg\"},\"normal\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt_normal.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt_normal.jpg\"},\"bigger\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt_bigger.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt_bigger.jpg\"},\"mini\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt_mini.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt_mini.jpg\"},\"flashBadge\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt_flash_badge.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt_flash_badge.jpg\"},\"x96\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt_x96.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt_x96.jpg\"},\"reasonablySmall\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt_reasonably_small.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/2089346712057884672\\/shSyc6Zt_reasonably_small.jpg\"}},\"auth\":{\"loginEmail\":\"\\u003credacted\\u003e\",\"authToken\":\"\\u003credacted\\u003e\",\"hashedPassword\":\"\\u003credacted\\u003e\"},\"location\":\"Chicago\",\"description\":\"Growth @ElevenLabs\",\"url\":\"https:\\/\\/t.co\\/ItLaixrt8E\",\"profileBanner\":{\"activated\":true,\"updatedAtMsec\":\"1793136544938\",\"urls\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_banners\\/1216490271757807617\\/1793136544\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_banners\\/1216490271757807617\\/1793136544\"}},\"hasTranslatorBadge\":false,\"businessProfileState\":\"None\",\"vineProfileVisible\":false,\"translatorType\":\"None\",\"periscopeProfileVisible\":false,\"descriptionLanguage\":{\"language\":\"en\",\"confidence\":0.3591243624687195}},\"translator_type_enum\":\"None\",\"possibly_sensitive\":false,\"is_blue_verified\":true,\"is_verified_organization_affiliate\":true},\"777041155909451776\":{\"advertiser_account_type\":\"promotable_user\",\"advertiser_account_service_levels\":[\"analytics\"],\"analytics_type\":\"disabled\",\"blocked_by\":false,\"blocking\":false,\"business_profile_state\":\"none\",\"can_media_tag\":true,\"can_dm\":true,\"created_at\":\"Sat Sep 17 07:07:03 +0000 2016\",\"default_profile\":false,\"default_profile_image\":false,\"description\":\"ex-GDE at @Google | prev Mobile lead at @Peggy\\n\\nBuilding server infra https:\\/\\/t.co\\/kThE3jM7zx\",\"entities\":{\"description\":{\"hashtags\":[],\"symbols\":[],\"urls\":[{\"display_url\":\"bitsmith.app\",\"expanded_url\":\"https:\\/\\/bitsmith.app\\/\",\"indices\":[70,93],\"url\":\"https:\\/\\/t.co\\/kThE3jM7zx\"}],\"user_mentions\":[{\"id_str\":\"0\",\"indices\":[\"10\",\"17\"],\"name\":\"\",\"screen_name\":\"Google\",\"user\":\"0\"},{\"id_str\":\"0\",\"indices\":[\"40\",\"46\"],\"name\":\"\",\"screen_name\":\"Peggy\",\"user\":\"0\"}]},\"url\":{\"urls\":[{\"display_url\":\"bitsmith.app\",\"expanded_url\":\"https:\\/\\/bitsmith.app\\/\",\"indices\":[0,23],\"url\":\"https:\\/\\/t.co\\/kThE3jM7zx\"}]}},\"fast_followers_count\":\"0\",\"favourites_count\":11175,\"follow_request_sent\":false,\"followed_by\":false,\"followers_count\":7347,\"following\":false,\"friends_count\":\"366\",\"geo_enabled\":false,\"has_custom_timelines\":true,\"has_extended_profile\":true,\"id_str\":\"777041155909451776\",\"is_translation_enabled\":false,\"is_translator\":false,\"listed_count\":131,\"location\":\"Sweden\",\"media_count\":\"1192\",\"muting\":false,\"name\":\"Robert Brunhage\",\"normal_followers_count\":\"7347\",\"notifications\":false,\"pinned_tweet_ids_str\":[],\"profile_background_color\":\"000000\",\"profile_background_image_url_https\":\"https:\\/\\/abs.twimg.com\\/images\\/themes\\/theme1\\/bg.png\",\"profile_background_tile\":false,\"profile_banner_url\":\"https:\\/\\/pbs.twimg.com\\/profile_banners\\/777041155909451776\\/1791826867\",\"profile_image_url_https\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf_normal.jpg\",\"profile_interstitial_type\":\"\",\"profile_link_color\":\"1B95E0\",\"profile_sidebar_border_color\":\"000000\",\"profile_sidebar_fill_color\":\"000000\",\"profile_text_color\":\"000000\",\"profile_use_background_image\":false,\"protected\":false,\"screen_name\":\"RobertBrunhage\",\"statuses_count\":\"6163\",\"translator_type\":\"none\",\"url\":\"https:\\/\\/t.co\\/kThE3jM7zx\",\"verified\":false,\"want_retweets\":false,\"withheld_in_countries\":[],\"require_some_consent\":false,\"pinned_tweet_ids\":[],\"created_at_ms\":\"1474096023107\",\"profile\":{\"name\":\"Robert Brunhage\",\"screenName\":\"RobertBrunhage\",\"profileImage\":{\"id\":\"1364915715350888449\",\"filename\":\"5LMWEACf.jpg\"},\"profileImageUrls\":{\"original\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf.jpg\"},\"normal\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf_normal.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf_normal.jpg\"},\"bigger\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf_bigger.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf_bigger.jpg\"},\"mini\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf_mini.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf_mini.jpg\"},\"flashBadge\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf_flash_badge.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf_flash_badge.jpg\"},\"x96\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf_x96.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf_x96.jpg\"},\"reasonablySmall\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf_reasonably_small.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1364915715350888449\\/5LMWEACf_reasonably_small.jpg\"}},\"auth\":{\"loginEmail\":\"\\u003credacted\\u003e\",\"authToken\":\"\\u003credacted\\u003e\",\"hashedPassword\":\"\\u003credacted\\u003e\"},\"location\":\"Sweden\",\"description\":\"ex-GDE at @Google | prev Mobile lead at @Peggy\\n\\nBuilding server infra https:\\/\\/t.co\\/kThE3jM7zx\",\"url\":\"https:\\/\\/t.co\\/kThE3jM7zx\",\"profileBanner\":{\"activated\":true,\"updatedAtMsec\":\"1791826867538\",\"urls\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_banners\\/777041155909451776\\/1791826867\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_banners\\/777041155909451776\\/1791826867\"}},\"hasTranslatorBadge\":false,\"businessProfileState\":\"None\",\"vineProfileVisible\":false,\"translatorType\":\"None\",\"periscopeProfileVisible\":false},\"translator_type_enum\":\"None\",\"possibly_sensitive\":false,\"is_blue_verified\":true},\"106110775\":{\"advertiser_account_type\":\"promotable_user\",\"advertiser_account_service_levels\":[\"smb\"],\"analytics_type\":\"enabled\",\"blocked_by\":false,\"blocking\":false,\"business_profile_state\":\"none\",\"can_media_tag\":true,\"can_dm\":true,\"created_at\":\"Mon Jan 18 14:50:15 +0000 2010\",\"default_profile\":false,\"default_profile_image\":false,\"description\":\"Dart & @FlutterDev community leader \\u2728 Organizer @FlutterVikings \\ud83d\\udcd8 https:\\/\\/t.co\\/fwFKQDx8S9 book author \\u2728 Cloud & AI advocate @Microsoft\",\"entities\":{\"description\":{\"hashtags\":[],\"symbols\":[],\"urls\":[{\"display_url\":\"flutterengineering.io\",\"expanded_url\":\"http:\\/\\/flutterengineering.io\",\"indices\":[66,89],\"url\":\"https:\\/\\/t.co\\/fwFKQDx8S9\"}],\"user_mentions\":[{\"id_str\":\"0\",\"indices\":[\"7\",\"18\"],\"name\":\"\",\"screen_name\":\"FlutterDev\",\"user\":\"0\"},{\"id_str\":\"0\",\"indices\":[\"48\",\"63\"],\"name\":\"\",\"screen_name\":\"FlutterVikings\",\"user\":\"0\"},{\"id_str\":\"0\",\"indices\":[\"124\",\"134\"],\"name\":\"\",\"screen_name\":\"Microsoft\",\"user\":\"0\"}]},\"url\":{\"urls\":[{\"display_url\":\"youtube.com\\/mhadaily\",\"expanded_url\":\"https:\\/\\/youtube.com\\/mhadaily\",\"indices\":[0,23],\"url\":\"https:\\/\\/t.co\\/TlKPif0jNo\"}]}},\"fast_followers_count\":\"0\",\"favourites_count\":47158,\"follow_request_sent\":false,\"followed_by\":false,\"followers_count\":22818,\"following\":false,\"friends_count\":\"1670\",\"geo_enabled\":true,\"has_custom_timelines\":true,\"has_extended_profile\":true,\"id_str\":\"106110775\",\"is_translation_enabled\":false,\"is_translator\":false,\"listed_count\":224,\"location\":\"Oslo, Norway\",\"media_count\":\"767\",\"muting\":false,\"name\":\"Majid Hajian \\ud83d\\udc99\",\"normal_followers_count\":\"22818\",\"notifications\":false,\"pinned_tweet_ids_str\":[],\"profile_background_color\":\"000000\",\"profile_background_image_url_https\":\"https:\\/\\/abs.twimg.com\\/images\\/themes\\/theme2\\/bg.gif\",\"profile_background_tile\":false,\"profile_banner_url\":\"https:\\/\\/pbs.twimg.com\\/profile_banners\\/106110775\\/1695924664\",\"profile_image_url_https\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX_normal.jpg\",\"profile_interstitial_type\":\"\",\"profile_link_color\":\"19CF86\",\"profile_sidebar_border_color\":\"000000\",\"profile_sidebar_fill_color\":\"000000\",\"profile_text_color\":\"000000\",\"profile_use_background_image\":false,\"protected\":false,\"screen_name\":\"mhadaily\",\"statuses_count\":\"8772\",\"translator_type\":\"none\",\"url\":\"https:\\/\\/t.co\\/TlKPif0jNo\",\"verified\":false,\"want_retweets\":false,\"withheld_in_countries\":[],\"require_some_consent\":false,\"pinned_tweet_ids\":[],\"created_at_ms\":\"1263826215000\",\"profile\":{\"name\":\"Majid Hajian \\ud83d\\udc99\",\"screenName\":\"mhadaily\",\"profileImage\":{\"id\":\"1951319192990355456\",\"filename\":\"uIIaRtMX.jpg\"},\"profileImageUrls\":{\"original\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX.jpg\"},\"normal\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX_normal.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX_normal.jpg\"},\"bigger\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX_bigger.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX_bigger.jpg\"},\"mini\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX_mini.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX_mini.jpg\"},\"flashBadge\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX_flash_badge.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX_flash_badge.jpg\"},\"x96\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX_x96.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX_x96.jpg\"},\"reasonablySmall\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX_reasonably_small.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1951319192990355456\\/uIIaRtMX_reasonably_small.jpg\"}},\"auth\":{\"loginEmail\":\"\\u003credacted\\u003e\",\"authToken\":\"\\u003credacted\\u003e\",\"hashedPassword\":\"\\u003credacted\\u003e\"},\"location\":\"Oslo, Norway\",\"description\":\"Dart & @FlutterDev community leader \\u2728 Organizer @FlutterVikings \\ud83d\\udcd8 https:\\/\\/t.co\\/fwFKQDx8S9 book author \\u2728 Cloud & AI advocate @Microsoft\",\"url\":\"https:\\/\\/t.co\\/TlKPif0jNo\",\"profileBanner\":{\"activated\":true,\"updatedAtMsec\":\"1695924664520\",\"urls\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_banners\\/106110775\\/1695924664\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_banners\\/106110775\\/1695924664\"}},\"hasTranslatorBadge\":false,\"businessProfileState\":\"None\",\"vineProfileVisible\":false,\"translatorType\":\"None\",\"periscopeProfileVisible\":false,\"descriptionLanguage\":{\"language\":\"en\",\"confidence\":0.1401582509279251}},\"translator_type_enum\":\"None\",\"possibly_sensitive\":false,\"is_blue_verified\":false,\"is_verified_organization_affiliate\":false},\"1247236476670181382\":{\"advertiser_account_type\":\"promotable_user\",\"advertiser_account_service_levels\":[\"analytics\"],\"analytics_type\":\"disabled\",\"blocked_by\":false,\"blocking\":false,\"business_profile_state\":\"none\",\"can_media_tag\":false,\"can_dm\":true,\"created_at\":\"Mon Apr 06 18:56:06 +0000 2020\",\"default_profile\":true,\"default_profile_image\":false,\"description\":\"Flutter\\/Android developer, open source maintainer\",\"entities\":{\"description\":{\"hashtags\":[],\"symbols\":[],\"urls\":[],\"user_mentions\":[]}},\"fast_followers_count\":\"0\",\"favourites_count\":1033,\"follow_request_sent\":false,\"followed_by\":false,\"followers_count\":518,\"following\":false,\"friends_count\":\"107\",\"geo_enabled\":true,\"has_custom_timelines\":true,\"has_extended_profile\":false,\"id_str\":\"1247236476670181382\",\"is_translation_enabled\":false,\"is_translator\":false,\"listed_count\":7,\"location\":\"\",\"media_count\":\"252\",\"muting\":false,\"name\":\"Volodymyr Buberenko\\ud83c\\uddfa\\ud83c\\udde6\",\"normal_followers_count\":\"518\",\"notifications\":false,\"pinned_tweet_ids_str\":[\"1744095265114464560\"],\"profile_background_color\":\"F5F8FA\",\"profile_background_tile\":false,\"profile_banner_url\":\"https:\\/\\/pbs.twimg.com\\/profile_banners\\/1247236476670181382\\/1586204374\",\"profile_image_url_https\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4_normal.jpg\",\"profile_interstitial_type\":\"\",\"profile_link_color\":\"1DA1F2\",\"profile_sidebar_border_color\":\"C0DEED\",\"profile_sidebar_fill_color\":\"DDEEF6\",\"profile_text_color\":\"333333\",\"profile_use_background_image\":true,\"protected\":false,\"screen_name\":\"vbuberen\",\"statuses_count\":\"2188\",\"translator_type\":\"none\",\"verified\":false,\"want_retweets\":false,\"withheld_in_countries\":[],\"require_some_consent\":false,\"pinned_tweet_ids\":[\"1744095265114464560\"],\"created_at_ms\":\"1586199366853\",\"profile\":{\"name\":\"Volodymyr Buberenko\\ud83c\\uddfa\\ud83c\\udde6\",\"screenName\":\"vbuberen\",\"profileImage\":{\"id\":\"1247237654556618752\",\"filename\":\"EKgQROZ4.jpg\"},\"profileImageUrls\":{\"original\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4.jpg\"},\"normal\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4_normal.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4_normal.jpg\"},\"bigger\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4_bigger.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4_bigger.jpg\"},\"mini\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4_mini.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4_mini.jpg\"},\"flashBadge\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4_flash_badge.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4_flash_badge.jpg\"},\"x96\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4_x96.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4_x96.jpg\"},\"reasonablySmall\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4_reasonably_small.jpg\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_images\\/1247237654556618752\\/EKgQROZ4_reasonably_small.jpg\"}},\"auth\":{\"loginEmail\":\"\\u003credacted\\u003e\",\"authToken\":\"\\u003credacted\\u003e\",\"hashedPassword\":\"\\u003credacted\\u003e\"},\"location\":\"\",\"description\":\"Flutter\\/Android developer, open source maintainer\",\"url\":\"\",\"profileBanner\":{\"activated\":true,\"updatedAtMsec\":\"1586204374995\",\"urls\":{\"httpUrl\":\"http:\\/\\/pbs.twimg.com\\/profile_banners\\/1247236476670181382\\/1586204374\",\"httpsUrl\":\"https:\\/\\/pbs.twimg.com\\/profile_banners\\/1247236476670181382\\/1586204374\"}},\"hasTranslatorBadge\":false,\"businessProfileState\":\"None\",\"vineProfileVisible\":false,\"translatorType\":\"None\",\"periscopeProfileVisible\":false},\"translator_type_enum\":\"None\",\"possibly_sensitive\":false,\"is_blue_verified\":false}}}",
+          "type": "STRING"
+         }
+        },
+        {
+         "key": "card_url",
+         "value": {
+          "scribe_key": "card_url",
+          "string_value": "https://t.co/x0TRjpVgAE",
+          "type": "STRING"
+         }
+        }
+       ],
+       "card_platform": {
+        "platform": {
+         "audience": {
+          "name": "production"
+         },
+         "device": {
+          "name": "Swift",
+          "version": "12"
+         }
+        }
+       },
+       "name": "unified_card",
+       "url": "https://t.co/x0TRjpVgAE",
+       "user_refs_results": []
+      },
+      "rest_id": "https://t.co/x0TRjpVgAE"
+     },
+     "cashtag_attachments": [],
+     "core": {
+      "user_results": {
+       "result": {
+        "__typename": "User",
+        "action_counts": {
+         "favorites_count": 0
+        },
+        "affiliates_highlighted_label": {},
+        "avatar": {
+         "image_url": "https://pbs.twimg.com/profile_images/2095923817080295424/YjqaAMdO_normal.jpg"
+        },
+        "banner": {
+         "image_url": "https://pbs.twimg.com/profile_banners/2095909295913103360/1788542164"
+        },
+        "core": {
+         "created_at": "Fri Sep 04 16:19:42 +0000 2026",
+         "name": "QuaX Tests",
+         "screen_name": "quax_tests"
+        },
+        "follow_request_sent": false,
+        "has_graduated_access": false,
+        "id": "VXNlcjoyMDk1OTA5Mjk1OTEzMTAzMzYw",
+        "is_blue_verified": false,
+        "location": {
+         "location": "India"
+        },
+        "media_permissions": {
+         "can_media_tag": true
+        },
+        "notifications_settings": {
+         "notifications_enabled": false
+        },
+        "parody_commentary_fan_label": "None",
+        "pinned_items": {},
+        "possibly_sensitive": false,
+        "privacy": {
+         "protected": false
+        },
+        "profile_bio": {
+         "description": "🧪 Throwaway account · QuaX parsing fixtures 🇫🇷\n  Nothing real, every post is a test case.\n  https://t.co/XbzZfYVJIK · https://t.co/Akx2T6uckh\n  Ping @jack",
+         "entities": {
+          "description": {
+           "urls": [
+            {
+             "display_url": "github.com/Teskann/QuaX",
+             "expanded_url": "http://github.com/Teskann/QuaX",
+             "indices": [
+              92,
+              115
+             ],
+             "url": "https://t.co/XbzZfYVJIK"
+            },
+            {
+             "display_url": "flutter.dev",
+             "expanded_url": "https://flutter.dev",
+             "indices": [
+              118,
+              141
+             ],
+             "url": "https://t.co/Akx2T6uckh"
+            }
+           ]
+          }
+         }
+        },
+        "profile_description_language": "en",
+        "profile_image_shape": "Circle",
+        "profile_metadata": {
+         "profile_interstitial_type": ""
+        },
+        "profile_translation": {
+         "translator_type": "none"
+        },
+        "relationship_counts": {
+         "followers": 1,
+         "following": 0
+        },
+        "relationship_perspectives": {
+         "blocked_by": false,
+         "blocking": false,
+         "followed_by": false,
+         "following": true,
+         "live_following": false,
+         "muting": false
+        },
+        "rest_id": "2095909295913103360",
+        "super_follow_eligible": false,
+        "super_followed_by": false,
+        "super_following": false,
+        "tweet_counts": {
+         "media_tweets": 17,
+         "tweets": 46
+        },
+        "verification": {
+         "verified": false
+        },
+        "website": {
+         "url": ""
+        }
+       }
+      }
+     },
+     "edit_control": {
+      "edit_tweet_ids": [
+       "2134309559581708582"
+      ],
+      "editable_until_msecs": "1797697627000",
+      "edits_remaining": "5",
+      "is_edit_eligible": true
+     },
+     "grok_analysis_button": true,
+     "grok_annotations": {},
+     "grok_translated_post_with_availability": {
+      "is_available": false
+     },
+     "has_birdwatch_notes": false,
+     "is_translatable": false,
+     "legacy": {
+      "bookmark_count": 0,
+      "bookmarked": false,
+      "conversation_id_str": "2134309559581708582",
+      "created_at": "Sat Dec 19 15:27:07 +0000 2026",
+      "display_text_range": [
+       0,
+       43
+      ],
+      "entities": {
+       "urls": [
+        {
+         "display_url": "x.com/i/communities/…",
+         "expanded_url": "https://x.com/i/communities/1472249315724771329",
+         "indices": [
+          20,
+          43
+         ],
+         "url": "https://t.co/x0TRjpVgAE"
+        }
+       ]
+      },
+      "favorite_count": 0,
+      "favorited": false,
+      "full_text": "Community card test\nhttps://t.co/x0TRjpVgAE",
+      "id_str": "2134309559581708582",
+      "is_quote_status": false,
+      "lang": "en",
+      "possibly_sensitive": false,
+      "possibly_sensitive_editable": true,
+      "quote_count": 0,
+      "reply_count": 0,
+      "retweet_count": 0,
+      "retweeted": false,
+      "user_id_str": "2095909295913103360"
+     },
+     "rest_id": "2134309559581708582",
+     "unmention_data": {},
+     "views": {
+      "count": "4",
+      "state": "EnabledWithCount"
+     }
+    }
+   }
+  }
+ }
+}

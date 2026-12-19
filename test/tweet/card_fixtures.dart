@@ -9,6 +9,7 @@ const shortGrokShareTweet = '2109403816038666716';
 const longQuestionGrokShareTweet = '2109405630372991224';
 const carouselTweet = '2082854732020760880';
 const imagePollTweet = '2109301223363064091';
+const communityCardTweet = '2134309559581708582';
 
 /// The tweet [id] as the app reads it from its recorded TweetDetail.
 TweetWithCard detailTweet(String id, {bool unstable = false}) =>

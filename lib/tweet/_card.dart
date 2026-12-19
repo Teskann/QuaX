@@ -6,6 +6,8 @@ import 'package:extended_image/extended_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:quax/client/client.dart';
+import 'package:quax/community/community.dart';
+import 'package:quax/community/community_card.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/space/space_card.dart';
@@ -179,12 +181,20 @@ class TweetCard extends StatelessWidget {
       case null:
         // some cards don't have a type, we have to search for it in the component_objects.
         // we can have unifiedCard['component_object']['details_1'], with ['type'] and ['data']
-        if (unifiedCard['component_objects']?['details_1']?['type'] == 'grok_share'){
-          // grok response embed, eg https://x.com/elonmusk/status/2098507671083036843
-          final share = GrokShare.fromUnifiedCard(unifiedCard);
-          return share == null ? _createUnsupportedCard(context) : GrokShareCard(share: share);
+        switch (unifiedCard['component_objects']?['details_1']?['type']) {
+          case 'grok_share':
+            // grok response embed, eg https://x.com/elonmusk/status/2098507671083036843
+            final share = GrokShare.fromUnifiedCard(unifiedCard);
+            return share == null ? _createUnsupportedCard(context) : GrokShareCard(share: share);
+          case 'community_details':
+            // shared community, eg https://x.com/quax_tests/status/2134309559581708582
+            final community = Community.fromUnifiedCard(unifiedCard);
+            return community == null
+                ? _createUnsupportedCard(context)
+                : CommunityCard(community: community, showBanner: imageSize != 'disabled');
+          default:
+            return _createUnsupportedCard(context);
         }
-        return _createUnsupportedCard(context);
       default:
         return _createUnsupportedCard(context);
     }

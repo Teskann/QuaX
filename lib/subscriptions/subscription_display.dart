@@ -73,11 +73,7 @@ void openSubscription(BuildContext context, Subscription subscription) => switch
     routeSearch,
     arguments: SearchArguments(SearchTab.top, focusInputOnOpen: false, query: subscription.id),
   ),
-  CommunitySubscription() => Navigator.pushNamed(
-    context,
-    routeCommunity,
-    arguments: CommunityScreenArguments(subscription.id),
-  ),
+  CommunitySubscription() => openCommunity(context, subscription.id),
   ListSubscription() => Navigator.pushNamed(context, routeList, arguments: XListScreenArguments(subscription.id)),
 };
 

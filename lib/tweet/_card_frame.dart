@@ -3,12 +3,13 @@ import 'package:quax/utils/urls.dart';
 
 const cardRadius = BorderRadius.all(Radius.circular(8));
 
-/// Outlined frame shared by the cards of a tweet, opening [url] when tapped
+/// Outlined frame shared by the cards of a tweet. Tapping it calls [onTap], or else opens [url]
 class CardFrame extends StatelessWidget {
   final String? url;
+  final VoidCallback? onTap;
   final Widget child;
 
-  const CardFrame({super.key, required this.url, required this.child});
+  const CardFrame({super.key, this.url, this.onTap, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +25,7 @@ class CardFrame extends StatelessWidget {
           side: BorderSide(color: Theme.of(context).colorScheme.surfaceBright.withAlpha(180)),
           borderRadius: cardRadius,
         ),
-        child: InkWell(onTap: url == null ? null : () => openUri(context, url), child: child),
+        child: InkWell(onTap: onTap ?? (url == null ? null : () => openUri(context, url)), child: child),
       ),
     );
   }
