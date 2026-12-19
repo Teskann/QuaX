@@ -119,11 +119,7 @@ class LoginStep extends StatelessWidget {
       text: l10n.onboarding_login_text,
       content: [
         if (model.error != null) ErrorCard(error: model.error, stackTrace: null, prefix: (l10n) => l10n.login),
-        Card.filled(
-          margin: EdgeInsets.zero,
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-          clipBehavior: Clip.antiAlias,
+        OnboardingCard(
           child: ExpansionTile(
             shape: const Border(),
             leading: const Icon(Icons.help_outline),
@@ -188,9 +184,62 @@ class NoAccountStep extends StatelessWidget {
       actions: [
         FilledButton(onPressed: model.isLoading ? null : () => model.logIn(logIn), child: Text(l10n.login)),
         FilledButton.tonal(
-            onPressed: model.isLoading ? null : () => model.goTo(OnboardingStep.community),
+            onPressed: model.isLoading ? null : () => model.goTo(OnboardingStep.updates),
             child: Text(l10n.onboarding_continue_without_account)),
       ],
+    );
+  }
+}
+
+class UpdatesStep extends StatelessWidget {
+  final OnboardingModel model;
+
+  const UpdatesStep({super.key, required this.model});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return OnboardingPage(
+      model: model,
+      icon: const Icon(Icons.system_update),
+      title: l10n.onboarding_updates_title,
+      text: l10n.onboarding_updates_text,
+      content: [
+        OnboardingCard(
+          child: SwitchListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            value: model.state.shouldCheckForUpdates,
+            onChanged: model.setShouldCheckForUpdates,
+            title: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(l10n.should_check_for_updates_label, style: theme.textTheme.titleMedium),
+              const _RecommendedBadge(),
+            ]),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(l10n.onboarding_updates_details, style: TextStyle(color: colors.onSurfaceVariant)),
+            ),
+          ),
+        ),
+      ],
+      actions: [FilledButton(onPressed: () => model.goTo(OnboardingStep.community), child: Text(l10n.next))],
+    );
+  }
+}
+
+class _RecommendedBadge extends StatelessWidget {
+  const _RecommendedBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(color: colors.secondaryContainer, borderRadius: BorderRadius.circular(8)),
+      child: Text(L10n.of(context).recommended,
+          style: theme.textTheme.labelMedium?.copyWith(color: colors.onSecondaryContainer)),
     );
   }
 }

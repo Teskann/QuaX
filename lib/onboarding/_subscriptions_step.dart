@@ -29,7 +29,7 @@ class SubscriptionsStep extends StatelessWidget {
       ];
 
   Widget _next(L10n l10n, Triple<SubscriptionImportProgress> triple) {
-    void next() => model.goTo(OnboardingStep.community);
+    void next() => model.goTo(OnboardingStep.updates);
     return triple.state is ImportFinished
         ? FilledButton(onPressed: next, child: Text(l10n.next))
         : FilledButton.tonal(onPressed: importRunning(triple) ? null : next, child: Text(l10n.skip));

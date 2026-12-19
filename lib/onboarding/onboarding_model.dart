@@ -2,7 +2,7 @@ import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/subscriptions/subscription_importer.dart';
 
-enum OnboardingStep { welcome, theme, login, noAccount, subscriptions, otherAccount, community }
+enum OnboardingStep { welcome, theme, login, noAccount, subscriptions, otherAccount, updates, community }
 
 class OnboardingState {
   /// Steps the user went through, the current one last, so that going back retraces their path.
@@ -18,20 +18,33 @@ class OnboardingState {
   /// going back or turning the screen.
   final bool welcomePlayed;
 
-  const OnboardingState({required this.path, this.account, this.wentBack = false, this.welcomePlayed = false});
+  /// What the user picked on the update step, off until they turn it on.
+  final bool shouldCheckForUpdates;
+
+  const OnboardingState(
+      {required this.path,
+      this.account,
+      this.wentBack = false,
+      this.welcomePlayed = false,
+      this.shouldCheckForUpdates = false});
 
   OnboardingStep get step => path.last;
+
+  /// Whether the user saw the update step. A restored backup skips it and keeps its own choice.
+  bool get choseUpdateCheck => path.contains(OnboardingStep.updates);
 
   bool get canGoBack => path.length > 1;
 
   String? get screenName => account?.screenName;
 
-  OnboardingState _copy({List<OnboardingStep>? path, Account? account, bool? wentBack, bool? welcomePlayed}) =>
+  OnboardingState _copy(
+          {List<OnboardingStep>? path, Account? account, bool? wentBack, bool? welcomePlayed, bool? shouldCheckForUpdates}) =>
       OnboardingState(
           path: path ?? this.path,
           account: account ?? this.account,
           wentBack: wentBack ?? this.wentBack,
-          welcomePlayed: welcomePlayed ?? this.welcomePlayed);
+          welcomePlayed: welcomePlayed ?? this.welcomePlayed,
+          shouldCheckForUpdates: shouldCheckForUpdates ?? this.shouldCheckForUpdates);
 
   OnboardingState goTo(OnboardingStep step, {Account? account}) =>
       _copy(path: [...path, step], account: account, wentBack: false);
@@ -42,8 +55,10 @@ class OnboardingState {
 
   OnboardingState withAccount(Account account) => _copy(account: account);
 
-  OnboardingState loggedOut() =>
-      OnboardingState(path: path, wentBack: wentBack, welcomePlayed: welcomePlayed);
+  OnboardingState withShouldCheckForUpdates(bool shouldCheckForUpdates) => _copy(shouldCheckForUpdates: shouldCheckForUpdates);
+
+  OnboardingState loggedOut() => OnboardingState(
+      path: path, wentBack: wentBack, welcomePlayed: welcomePlayed, shouldCheckForUpdates: shouldCheckForUpdates);
 }
 
 class OnboardingModel extends Store<OnboardingState> {
@@ -54,6 +69,8 @@ class OnboardingModel extends Store<OnboardingState> {
   void back() => update(state.back());
 
   void playedWelcome() => update(state.playedWelcome());
+
+  void setShouldCheckForUpdates(bool shouldCheckForUpdates) => update(state.withShouldCheckForUpdates(shouldCheckForUpdates));
 
   /// Takes the first of the [accounts] already saved, such as one logged in before the app was closed, so that the
   /// user is not asked to log in again.

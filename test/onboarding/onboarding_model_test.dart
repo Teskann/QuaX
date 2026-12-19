@@ -64,6 +64,16 @@ void main() {
           reason: 'A backup holds the theme, the accounts and the subscriptions, so nothing else needs setting up');
     });
 
+    test('Should hold the update choice only once the user saw the update step', () {
+      final model = OnboardingModel()..goTo(OnboardingStep.updates);
+      expect(model.state.choseUpdateCheck, isTrue, reason: 'The user saw the switch, so their choice should be saved');
+
+      model.back();
+      model.goTo(OnboardingStep.community);
+      expect(model.state.choseUpdateCheck, isFalse,
+          reason: 'After going back to restore a backup, the choice of the backup should be kept');
+    });
+
     test('Should go to the subscriptions with the account that logged in', () async {
       final model = OnboardingModel()..goTo(OnboardingStep.login);
 

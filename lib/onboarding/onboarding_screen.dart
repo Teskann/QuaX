@@ -83,6 +83,9 @@ class _OnboardingWizardState extends State<OnboardingWizard> {
     prefs.set(optionOnboardingDone, true);
     // The community step already offered the Discord, so it should not pop up later on
     prefs.set(optionDiscordPopupDismissed, true);
+    if (_model.state.choseUpdateCheck) {
+      prefs.set(optionShouldCheckForUpdates, _model.state.shouldCheckForUpdates);
+    }
     Navigator.pushReplacementNamed(context, routeHome);
   }
 
@@ -99,6 +102,7 @@ class _OnboardingWizardState extends State<OnboardingWizard> {
         OnboardingStep.subscriptions =>
           SubscriptionsStep(model: _model, importModel: _importModel, screenName: state.screenName),
         OnboardingStep.otherAccount => OtherAccountStep(model: _model, importModel: _otherAccountImportModel),
+        OnboardingStep.updates => UpdatesStep(model: _model),
         OnboardingStep.community =>
           CommunityStep(model: _model, joinDiscord: () => _actions.joinDiscord(context), onFinish: _finish),
       };
