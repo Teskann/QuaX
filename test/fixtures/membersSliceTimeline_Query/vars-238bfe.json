@@ -15,8 +15,8 @@
  "headers": {
   "x-rate-limit-limit": "500",
   "content-type": "application/json",
-  "x-rate-limit-remaining": "498",
-  "x-rate-limit-reset": "1794174341"
+  "x-rate-limit-reset": "1797706086",
+  "x-rate-limit-remaining": "498"
  },
  "body": {
   "data": {
@@ -167,7 +167,11 @@
         "id": "VXNlclJlc3VsdHM6MTYxNDEwNjM=",
         "result": {
          "__typename": "User",
-         "affiliates_highlighted_label": {},
+         "affiliates_highlighted_label": {
+          "label": {
+           "user_label_type": "BusinessLabel"
+          }
+         },
          "avatar": {
           "image_url": "https://pbs.twimg.com/profile_images/2089108071654256640/JNsOdPX7_normal.jpg"
          },
@@ -178,7 +182,20 @@
          },
          "follow_request_sent": false,
          "id": "VXNlcjoxNjE0MTA2Mw==",
-         "identity_profile_labels_highlighted_label": {},
+         "identity_profile_labels_highlighted_label": {
+          "label": {
+           "badge": {
+            "url": "https://pbs.twimg.com/profile_images/1931052847720022016/vJz4YhKp_bigger.jpg"
+           },
+           "description": "Runpod",
+           "url": {
+            "url": "https://twitter.com/runpod",
+            "urlType": "DeepLink"
+           },
+           "userLabelDisplayType": "Badge",
+           "userLabelType": "BusinessLabel"
+          }
+         },
          "is_blue_verified": true,
          "privacy": {
           "protected": false

@@ -10,10 +10,21 @@ import 'package:quax/tweet/conversation.dart';
 import '../fixtures.dart';
 import '../ui/fake_images.dart';
 import '../pump_route.dart';
+import '../tweet/card_fixtures.dart';
 import 'pump_community.dart';
 
-// Every recorded page of a search of @FlutterDev and @dart_lang, one of whose reposts was posted in a community
-List<TweetChain> _searchWithACommunityPost() {
+const _communityPostId = '2104529540248981980';
+
+/// The thread of a post of the Flutter community, as its page shows it outside the community.
+TweetChain _communityPostChain() =>
+    Twitter.parseTweetDetail(fixture('TweetDetail', _communityPostId, unstable: true).body)
+        .chains
+        .firstWhere((chain) => chain.tweets.any((tweet) => tweet.idStr == _communityPostId));
+
+TweetWithCard _communityPost() => detailTweet(_communityPostId, unstable: true);
+
+/// Every recorded page of a search of @FlutterDev and @dart_lang
+List<TweetChain> _searchOfFlutterDev() {
   final search = fixture('SearchTimeline', 'from-flutterdev-or-from-dart-lang-include-nativeretweets', unstable: true);
   return fixturesOf('SearchTimeline')
       .where((page) => page.sourceUrl == search.sourceUrl)
@@ -46,15 +57,14 @@ void main() {
     });
 
     test('Should be null for a post posted outside any community', () {
-      final posts = _searchWithACommunityPost().expand((chain) => chain.tweets).map(_shown);
+      final posts = _searchOfFlutterDev().expand((chain) => chain.tweets).map(_shown);
 
       expect(posts.where((tweet) => tweet.communityId == null), isNotEmpty,
           reason: 'Most posts of @FlutterDev are not in a community and should show no badge');
     });
 
     test('Should be kept when a post is saved', () {
-      final post = _searchWithACommunityPost().expand((chain) => chain.tweets).map(_shown).firstWhere(
-          (tweet) => tweet.communityId != null);
+      final post = _communityPost();
 
       expect(TweetWithCard.fromJson(post.toJson()).communityId, post.communityId,
           reason: 'A saved post is read back from its JSON and should still open its community');
@@ -63,10 +73,8 @@ void main() {
 
   group('Community badge', () {
     testWidgets('Should open the community of a post when its badge is tapped', (tester) async {
-      final chains = _searchWithACommunityPost();
-      final inCommunity = chains.firstWhere((chain) => chain.tweets.any((tweet) => _shown(tweet).communityId != null));
-      final communityId = inCommunity.tweets.map(_shown).firstWhere((tweet) => tweet.communityId != null).communityId;
-      final pushed = await _pumpPosts(tester, [inCommunity]);
+      final communityId = _communityPost().communityId;
+      final pushed = await _pumpPosts(tester, [_communityPostChain()]);
 
       expect(find.textContaining('Community', findRichText: true), findsOneWidget, reason: 'A post posted in a community should say so');
 
@@ -79,7 +87,7 @@ void main() {
     });
 
     testWidgets('Should not show on posts posted outside any community', (tester) async {
-      final outside = _searchWithACommunityPost()
+      final outside = _searchOfFlutterDev()
           .where((chain) => chain.tweets.every((tweet) => _shown(tweet).communityId == null))
           .take(3)
           .toList();

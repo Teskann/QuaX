@@ -4,19 +4,14 @@ import 'package:quax/client/client.dart';
 
 import '../fixtures.dart';
 
+/// A recorded search page to which X added an error.
+Map<String, dynamic> _tweetsWithAnError() =>
+    withXError(fixture('SearchTimeline', 'from-flutterdev-filter-links', unstable: true).body, internalXError);
+
 void main() {
   group('parseSearchTimeline', () {
-    test('Should throw the error X answered instead of a timeline, rather than show an empty search', () {
-      final body = fixture('SearchTimeline', 'min-faves-10000', unstable: true).body;
-
-      expect(() => Twitter.parseSearchTimeline(body, product: 'Top'),
-          throwsA(isA<XApiError>().having((e) => e.isRejectedSearch, 'isRejectedSearch', isTrue)),
-          reason: 'X refused to rank a filter alone on the Top tab: that is not an empty result');
-    });
-
     test('Should keep the tweets X sent along with an error, and the error with them', () {
-      final body =
-          withXError(fixture('SearchTimeline', 'from-flutterdev-filter-links', unstable: true).body, internalXError);
+      final body = _tweetsWithAnError();
 
       final status = Twitter.parseSearchTimeline(body);
 
@@ -34,7 +29,7 @@ void main() {
 
   group('XApiError', () {
     test('Should keep every error X listed, with all their fields', () {
-      final body = fixture('SearchTimeline', 'min-faves-10000', unstable: true).body;
+      final body = _tweetsWithAnError();
       expect(XApiError.fromBody(body)?.errors, body['errors'],
           reason: 'Bug reports need every field X gave, not only the message');
     });

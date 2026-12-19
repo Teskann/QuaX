@@ -1,0 +1,275 @@
+{
+ "scenario": "Post with a unified card of type image_website: an image above the title and the site of the page",
+ "sourceUrl": "https://x.com/jetbrains/status/2117668796538167536",
+ "unstable": true,
+ "operation": "TweetResultByRestId",
+ "host": "x.com",
+ "queryId": "U8lc5aomF5krJzZ9vJ9wxg",
+ "features": {
+  "creator_subscriptions_tweet_preview_api_enabled": true,
+  "premium_content_api_read_enabled": false,
+  "communities_web_enable_tweet_community_results_fetch": true,
+  "c9s_tweet_anatomy_moderator_badge_enabled": true,
+  "responsive_web_grok_analyze_button_fetch_trends_enabled": false,
+  "responsive_web_grok_analyze_post_followups_enabled": true,
+  "rweb_cashtags_composer_attachment_enabled": true,
+  "responsive_web_jetfuel_frame": true,
+  "rweb_sports_post_context_enabled": false,
+  "x_elections_post_context_enabled": true,
+  "responsive_web_grok_share_attachment_enabled": true,
+  "responsive_web_grok_annotations_enabled": true,
+  "articles_preview_enabled": true,
+  "responsive_web_edit_tweet_api_enabled": true,
+  "rweb_conversational_replies_downvote_enabled": false,
+  "graphql_is_translatable_rweb_tweet_is_translatable_enabled": true,
+  "view_counts_everywhere_api_enabled": true,
+  "longform_notetweets_consumption_enabled": true,
+  "responsive_web_twitter_article_tweet_consumption_enabled": true,
+  "content_disclosure_indicator_enabled": true,
+  "content_disclosure_ai_generated_indicator_enabled": true,
+  "responsive_web_grok_show_grok_translated_post": true,
+  "responsive_web_grok_analysis_button_from_backend": true,
+  "post_ctas_fetch_enabled": true,
+  "rweb_cashtags_enabled": true,
+  "freedom_of_speech_not_reach_fetch_enabled": true,
+  "standardized_nudges_misinfo": true,
+  "tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled": true,
+  "longform_notetweets_rich_text_read_enabled": true,
+  "longform_notetweets_inline_media_enabled": false,
+  "profile_label_improvements_pcf_label_in_post_enabled": true,
+  "responsive_web_profile_redirect_enabled": true,
+  "rweb_tipjar_consumption_enabled": false,
+  "verified_phone_label_enabled": false,
+  "responsive_web_nested_quote_preview_enabled": true,
+  "responsive_web_grok_image_annotation_enabled": true,
+  "responsive_web_grok_imagine_annotation_enabled": true,
+  "responsive_web_made_on_x_label_enabled": false,
+  "responsive_web_grok_community_note_auto_translation_is_enabled": true,
+  "responsive_web_graphql_timeline_navigation_enabled": true
+ },
+ "fieldToggles": {
+  "withArticleRichContentState": true,
+  "withArticlePlainText": false,
+  "withArticleSummaryText": true,
+  "withArticleVoiceOver": true,
+  "withPayments": false
+ },
+ "variables": {
+  "tweetId": "2117668796538167536",
+  "includePromotedContent": true,
+  "withBirdwatchNotes": true,
+  "withVoice": true,
+  "withCommunity": true
+ },
+ "status": 200,
+ "headers": {
+  "x-rate-limit-limit": "500",
+  "content-type": "application/json",
+  "x-rate-limit-reset": "1797708375",
+  "x-rate-limit-remaining": "499"
+ },
+ "body": {
+  "data": {
+   "tweetResult": {
+    "result": {
+     "__typename": "Tweet",
+     "card": {
+      "legacy": {
+       "binding_values": [
+        {
+         "key": "unified_card",
+         "value": {
+          "string_value": "{\"type\":\"image_website\",\"component_objects\":{\"details_1\":{\"type\":\"details\",\"data\":{\"title\":{\"content\":\"Run Any AI Agent While Keeping Control\",\"is_rtl\":false},\"subtitle\":{\"content\":\"jetbrains.net\",\"is_rtl\":false},\"destination\":\"browser_1\"}},\"media_1\":{\"type\":\"media\",\"data\":{\"id\":\"3_2117667844905168896\",\"destination\":\"browser_1\"}}},\"destination_objects\":{\"browser_1\":{\"type\":\"browser\",\"data\":{\"url_data\":{\"url\":\"https://events.jetbrains.net/register/Air-Governance/?utm_source=twitter&utm_medium=cpc&utm_campaign=emea_en_dc_tw_air_governance_webinar_november18_2026_na_conversions&utm_content=emea_en_dc_tw_air_governance_webinar_november18_2026_na_conversions\",\"vanity\":\"jetbrains.net\"}}}},\"components\":[\"media_1\",\"details_1\"],\"media_entities\":{\"3_2117667844905168896\":{\"id\":2117667844905168896,\"id_str\":\"2117667844905168896\",\"indices\":[0,0],\"media_url\":\"\",\"media_url_https\":\"https://pbs.twimg.com/media/HWN3r1_W8AAKDY-.png\",\"url\":\"\",\"display_url\":\"\",\"expanded_url\":\"\",\"type\":\"photo\",\"original_info\":{\"width\":800,\"height\":418,\"focus_rects\":[{\"x\":0,\"y\":0,\"h\":418,\"w\":746},{\"x\":51,\"y\":0,\"h\":418,\"w\":418},{\"x\":77,\"y\":0,\"h\":418,\"w\":367},{\"x\":156,\"y\":0,\"h\":418,\"w\":209},{\"x\":0,\"y\":0,\"h\":418,\"w\":800}]},\"sizes\":{\"small\":{\"w\":680,\"h\":355,\"resize\":\"fit\"},\"medium\":{\"w\":800,\"h\":418,\"resize\":\"fit\"},\"thumb\":{\"w\":150,\"h\":150,\"resize\":\"crop\"},\"large\":{\"w\":800,\"h\":418,\"resize\":\"fit\"}},\"source_user_id\":14146389,\"source_user_id_str\":\"14146389\",\"media_key\":\"3_2117667844905168896\",\"ext\":{\"mediaColor\":{\"r\":{\"ok\":{\"palette\":[{\"rgb\":{\"red\":26,\"green\":32,\"blue\":38},\"percentage\":91.37},{\"rgb\":{\"red\":143,\"green\":146,\"blue\":149},\"percentage\":5.84},{\"rgb\":{\"red\":74,\"green\":127,\"blue\":190},\"percentage\":2.38},{\"rgb\":{\"red\":217,\"green\":218,\"blue\":219},\"percentage\":0.44}]}},\"ttl\":-1}}}}}",
+          "type": "STRING"
+         }
+        },
+        {
+         "key": "card_url",
+         "value": {
+          "scribe_key": "card_url",
+          "string_value": "https://twitter.com",
+          "type": "STRING"
+         }
+        }
+       ],
+       "card_platform": {
+        "platform": {
+         "audience": {
+          "name": "production"
+         },
+         "device": {
+          "name": "Swift",
+          "version": "12"
+         }
+        }
+       },
+       "name": "unified_card",
+       "url": "card://2117668793946169344",
+       "user_refs_results": []
+      },
+      "rest_id": "card://2117668793946169344"
+     },
+     "cashtag_attachments": [],
+     "core": {
+      "user_results": {
+       "result": {
+        "__typename": "User",
+        "action_counts": {
+         "favorites_count": 7982
+        },
+        "affiliates_highlighted_label": {},
+        "avatar": {
+         "image_url": "https://pbs.twimg.com/profile_images/2072265963961978880/tHwNuvq5_normal.jpg"
+        },
+        "banner": {
+         "image_url": "https://pbs.twimg.com/profile_banners/14146389/1782901643"
+        },
+        "core": {
+         "created_at": "Fri Mar 14 12:39:12 +0000 2008",
+         "name": "JetBrains",
+         "screen_name": "jetbrains"
+        },
+        "follow_request_sent": false,
+        "has_graduated_access": true,
+        "id": "VXNlcjoxNDE0NjM4OQ==",
+        "is_blue_verified": false,
+        "location": {
+         "location": ""
+        },
+        "media_permissions": {
+         "can_media_tag": true
+        },
+        "notifications_settings": {
+         "notifications_enabled": false
+        },
+        "parody_commentary_fan_label": "None",
+        "pinned_items": {
+         "tweet_ids_str": [
+          "2120187822028038359"
+         ]
+        },
+        "possibly_sensitive": false,
+        "privacy": {
+         "protected": false
+        },
+        "professional": {
+         "category": [
+          {
+           "icon_name": "IconBriefcaseStroke",
+           "id": 715,
+           "name": "Software Company"
+          }
+         ],
+         "professional_type": "Business",
+         "rest_id": "1618514136199036934"
+        },
+        "profile_bio": {
+         "description": "On a mission to make software development a more productive and enjoyable experience. Code your way. Ship with confidence.",
+         "entities": {
+          "description": {},
+          "url": {
+           "urls": [
+            {
+             "display_url": "jb.gg/air-announce",
+             "expanded_url": "https://jb.gg/air-announce",
+             "indices": [
+              0,
+              23
+             ],
+             "url": "https://t.co/zYqCXtQxRF"
+            }
+           ]
+          }
+         }
+        },
+        "profile_description_language": "en",
+        "profile_image_shape": "Square",
+        "profile_metadata": {
+         "profile_interstitial_type": ""
+        },
+        "profile_translation": {
+         "translator_type": "none"
+        },
+        "relationship_counts": {
+         "followers": 215883,
+         "following": 67
+        },
+        "relationship_perspectives": {
+         "blocked_by": false,
+         "blocking": false,
+         "followed_by": false,
+         "following": false,
+         "live_following": false,
+         "muting": false
+        },
+        "rest_id": "14146389",
+        "super_follow_eligible": false,
+        "super_followed_by": false,
+        "super_following": false,
+        "tweet_counts": {
+         "media_tweets": 1285,
+         "tweets": 15062
+        },
+        "verification": {
+         "verified": false,
+         "verified_type": "Business"
+        },
+        "website": {
+         "url": "https://t.co/zYqCXtQxRF"
+        }
+       }
+      }
+     },
+     "edit_control": {
+      "edit_tweet_ids": [
+       "2117668796538167536"
+      ],
+      "editable_until_msecs": "1793730160000",
+      "edits_remaining": "5",
+      "is_edit_eligible": false
+     },
+     "grok_analysis_button": true,
+     "grok_annotations": {
+      "is_image_editable_by_grok": true
+     },
+     "grok_translated_post_with_availability": {
+      "is_available": false
+     },
+     "has_birdwatch_notes": false,
+     "is_translatable": false,
+     "legacy": {
+      "bookmark_count": 11,
+      "bookmarked": false,
+      "conversation_id_str": "2117668796538167536",
+      "created_at": "Tue Nov 03 17:22:40 +0000 2026",
+      "display_text_range": [
+       0,
+       263
+      ],
+      "entities": {},
+      "favorite_count": 54,
+      "favorited": false,
+      "full_text": "Your developers want the best AI agent for every job. You need to know what’s running and what it costs. See how Air Governance gives you both. Join us for a livestream with the JetBrains Air product team on November 18 at 4:00 pm CET, followed by a live Q&amp;A.",
+      "id_str": "2117668796538167536",
+      "is_quote_status": false,
+      "lang": "en",
+      "quote_count": 1,
+      "reply_count": 3,
+      "retweet_count": 1,
+      "retweeted": false,
+      "scopes": {
+       "followers": false
+      },
+      "user_id_str": "14146389"
+     },
+     "rest_id": "2117668796538167536",
+     "unmention_data": {},
+     "views": {
+      "count": "826529",
+      "state": "EnabledWithCount"
+     }
+    }
+   }
+  }
+ }
+}

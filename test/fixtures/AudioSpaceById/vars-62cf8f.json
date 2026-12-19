@@ -1,0 +1,1823 @@
+{
+ "scenario": "Posts sharing X Spaces, live, ended with or without a recording, and scheduled, each Space loaded with AudioSpaceById",
+ "sourceUrl": "https://x.com/search?q=x.com%2Fi%2Fspaces&src=typed_query",
+ "unstable": true,
+ "operation": "AudioSpaceById",
+ "host": "x.com",
+ "queryId": "zm3JmUpYWDXIUsf_33-ZrA",
+ "features": {
+  "spaces_2022_h2_spaces_communities": true,
+  "spaces_2022_h2_clipping": true,
+  "creator_subscriptions_tweet_preview_api_enabled": true,
+  "profile_label_improvements_pcf_label_in_post_enabled": true,
+  "responsive_web_profile_redirect_enabled": true,
+  "rweb_tipjar_consumption_enabled": false,
+  "verified_phone_label_enabled": false,
+  "premium_content_api_read_enabled": false,
+  "communities_web_enable_tweet_community_results_fetch": true,
+  "c9s_tweet_anatomy_moderator_badge_enabled": true,
+  "responsive_web_grok_analyze_button_fetch_trends_enabled": false,
+  "responsive_web_grok_analyze_post_followups_enabled": true,
+  "rweb_cashtags_composer_attachment_enabled": true,
+  "responsive_web_jetfuel_frame": true,
+  "rweb_sports_post_context_enabled": false,
+  "x_elections_post_context_enabled": true,
+  "responsive_web_grok_share_attachment_enabled": true,
+  "responsive_web_grok_annotations_enabled": true,
+  "articles_preview_enabled": true,
+  "responsive_web_edit_tweet_api_enabled": true,
+  "rweb_conversational_replies_downvote_enabled": false,
+  "graphql_is_translatable_rweb_tweet_is_translatable_enabled": true,
+  "view_counts_everywhere_api_enabled": true,
+  "longform_notetweets_consumption_enabled": true,
+  "responsive_web_twitter_article_tweet_consumption_enabled": true,
+  "content_disclosure_indicator_enabled": true,
+  "content_disclosure_ai_generated_indicator_enabled": true,
+  "responsive_web_grok_show_grok_translated_post": true,
+  "responsive_web_grok_analysis_button_from_backend": true,
+  "post_ctas_fetch_enabled": true,
+  "rweb_cashtags_enabled": true,
+  "freedom_of_speech_not_reach_fetch_enabled": true,
+  "standardized_nudges_misinfo": true,
+  "tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled": true,
+  "longform_notetweets_rich_text_read_enabled": true,
+  "longform_notetweets_inline_media_enabled": false,
+  "responsive_web_nested_quote_preview_enabled": true,
+  "responsive_web_grok_image_annotation_enabled": true,
+  "responsive_web_grok_imagine_annotation_enabled": true,
+  "responsive_web_made_on_x_label_enabled": false,
+  "responsive_web_graphql_timeline_navigation_enabled": true,
+  "responsive_web_grok_community_note_auto_translation_is_enabled": true
+ },
+ "fieldToggles": null,
+ "variables": {
+  "id": "1gqYBMydLzMEym",
+  "isMetatagsQuery": false,
+  "withReplays": true,
+  "withListeners": true
+ },
+ "status": 200,
+ "headers": {
+  "x-rate-limit-limit": "500",
+  "content-type": "application/json",
+  "x-rate-limit-reset": "1797706130",
+  "x-rate-limit-remaining": "450"
+ },
+ "body": {
+  "data": {
+   "audioSpace": {
+    "is_subscribed": false,
+    "metadata": {
+     "content_type": "visual_audio",
+     "conversation_controls": 0,
+     "created_at": 1797687172225,
+     "creator_results": {
+      "result": {
+       "__typename": "User",
+       "action_counts": {
+        "favorites_count": 64
+       },
+       "affiliates_highlighted_label": {},
+       "avatar": {
+        "image_url": "https://pbs.twimg.com/profile_images/2116944197840244738/wrREgp5t_normal.jpg"
+       },
+       "banner": {
+        "image_url": ""
+       },
+       "core": {
+        "created_at": "Thu Aug 14 01:53:33 +0000 2025",
+        "name": "RAAD",
+        "screen_name": "irxqn7"
+       },
+       "follow_request_sent": false,
+       "has_graduated_access": true,
+       "id": "VXNlcjoxOTU1ODA5OTA5OTc2Nzg0ODk3",
+       "is_blue_verified": true,
+       "location": {
+        "location": ""
+       },
+       "media_permissions": {
+        "can_media_tag": false
+       },
+       "notifications_settings": {
+        "notifications_enabled": false
+       },
+       "parody_commentary_fan_label": "None",
+       "pinned_items": {
+        "tweet_ids_str": [
+         "2118024719131709453"
+        ]
+       },
+       "possibly_sensitive": false,
+       "privacy": {
+        "protected": false
+       },
+       "profile_bio": {
+        "description": "اعرف حجمك",
+        "entities": {
+         "description": {}
+        }
+       },
+       "profile_description_language": "ar",
+       "profile_image_shape": "Circle",
+       "profile_metadata": {
+        "profile_interstitial_type": ""
+       },
+       "profile_translation": {
+        "translator_type": "none"
+       },
+       "relationship_counts": {
+        "followers": 2311,
+        "following": 31
+       },
+       "relationship_perspectives": {
+        "blocked_by": false,
+        "blocking": false,
+        "followed_by": false,
+        "following": false,
+        "live_following": false,
+        "muting": false
+       },
+       "rest_id": "1955809909976784897",
+       "super_follow_eligible": false,
+       "super_followed_by": false,
+       "super_following": false,
+       "tweet_counts": {
+        "media_tweets": 2,
+        "tweets": 6
+       },
+       "verification": {
+        "verified": false
+       },
+       "website": {
+        "url": ""
+       }
+      }
+     },
+     "disallow_join": false,
+     "is_employee_only": false,
+     "is_locked": false,
+     "is_muted": false,
+     "is_space_available_for_clipping": true,
+     "is_space_available_for_replay": true,
+     "max_admin_capacity": 3,
+     "max_guest_sessions": 10,
+     "media_key": "28_2134280807850151936",
+     "narrow_cast_space_type": 0,
+     "no_incognito": false,
+     "rest_id": "1gqYBMydLzMEym",
+     "scheduled_start": 1797699600000,
+     "started_at": 1797699163683,
+     "state": "Running",
+     "title": "جيتكم واحد و ارتخيتوا جماعه",
+     "total_live_listeners": 4319,
+     "total_replay_watched": 0,
+     "tweet_results": {
+      "result": {
+       "__typename": "Tweet",
+       "card": {
+        "legacy": {
+         "binding_values": [
+          {
+           "key": "tweet_id",
+           "value": {
+            "string_value": "2134331108443455803",
+            "type": "STRING"
+           }
+          },
+          {
+           "key": "narrow_cast_space_type",
+           "value": {
+            "string_value": "0",
+            "type": "STRING"
+           }
+          },
+          {
+           "key": "id",
+           "value": {
+            "string_value": "1gqYBMydLzMEym",
+            "type": "STRING"
+           }
+          },
+          {
+           "key": "card_url",
+           "value": {
+            "scribe_key": "card_url",
+            "string_value": "https://t.co/9I855cahql",
+            "type": "STRING"
+           }
+          }
+         ],
+         "card_platform": {
+          "platform": {
+           "audience": {
+            "name": "production"
+           },
+           "device": {
+            "name": "Swift",
+            "version": "12"
+           }
+          }
+         },
+         "name": "3691233323:audiospace",
+         "url": "https://t.co/9I855cahql",
+         "user_refs_results": []
+        },
+        "rest_id": "https://t.co/9I855cahql"
+       },
+       "cashtag_attachments": [],
+       "core": {
+        "user_results": {
+         "result": {
+          "__typename": "User",
+          "action_counts": {
+           "favorites_count": 64
+          },
+          "affiliates_highlighted_label": {},
+          "avatar": {
+           "image_url": "https://pbs.twimg.com/profile_images/2116944197840244738/wrREgp5t_normal.jpg"
+          },
+          "banner": {
+           "image_url": ""
+          },
+          "core": {
+           "created_at": "Thu Aug 14 01:53:33 +0000 2025",
+           "name": "RAAD",
+           "screen_name": "irxqn7"
+          },
+          "follow_request_sent": false,
+          "has_graduated_access": true,
+          "id": "VXNlcjoxOTU1ODA5OTA5OTc2Nzg0ODk3",
+          "is_blue_verified": true,
+          "location": {
+           "location": ""
+          },
+          "media_permissions": {
+           "can_media_tag": false
+          },
+          "notifications_settings": {
+           "notifications_enabled": false
+          },
+          "parody_commentary_fan_label": "None",
+          "pinned_items": {
+           "tweet_ids_str": [
+            "2118024719131709453"
+           ]
+          },
+          "possibly_sensitive": false,
+          "privacy": {
+           "protected": false
+          },
+          "profile_bio": {
+           "description": "اعرف حجمك",
+           "entities": {
+            "description": {}
+           }
+          },
+          "profile_description_language": "ar",
+          "profile_image_shape": "Circle",
+          "profile_metadata": {
+           "profile_interstitial_type": ""
+          },
+          "profile_translation": {
+           "translator_type": "none"
+          },
+          "relationship_counts": {
+           "followers": 2311,
+           "following": 31
+          },
+          "relationship_perspectives": {
+           "blocked_by": false,
+           "blocking": false,
+           "followed_by": false,
+           "following": false,
+           "live_following": false,
+           "muting": false
+          },
+          "rest_id": "1955809909976784897",
+          "super_follow_eligible": false,
+          "super_followed_by": false,
+          "super_following": false,
+          "tweet_counts": {
+           "media_tweets": 2,
+           "tweets": 6
+          },
+          "verification": {
+           "verified": false
+          },
+          "website": {
+           "url": ""
+          }
+         }
+        }
+       },
+       "edit_control": {
+        "edit_tweet_ids": [
+         "2134331108443455803"
+        ],
+        "editable_until_msecs": "1797702764000",
+        "edits_remaining": "5",
+        "is_edit_eligible": false
+       },
+       "grok_analysis_button": true,
+       "grok_annotations": {
+        "is_image_editable_by_grok": false
+       },
+       "grok_translated_post_with_availability": {
+        "is_available": false
+       },
+       "is_translatable": false,
+       "legacy": {
+        "bookmark_count": 27,
+        "bookmarked": false,
+        "conversation_id_str": "2134331108443455803",
+        "created_at": "Sat Dec 19 16:52:44 +0000 2026",
+        "display_text_range": [
+         0,
+         23
+        ],
+        "entities": {
+         "urls": [
+          {
+           "display_url": "x.com/i/spaces/1gqYB…",
+           "expanded_url": "https://x.com/i/spaces/1gqYBMydLzMEym",
+           "indices": [
+            0,
+            23
+           ],
+           "url": "https://t.co/9I855cahql"
+          }
+         ]
+        },
+        "favorite_count": 10,
+        "favorited": false,
+        "full_text": "https://t.co/9I855cahql",
+        "id_str": "2134331108443455803",
+        "is_quote_status": false,
+        "lang": "zxx",
+        "possibly_sensitive": false,
+        "possibly_sensitive_editable": true,
+        "quote_count": 4,
+        "reply_count": 676,
+        "retweet_count": 2,
+        "retweeted": false,
+        "user_id_str": "1955809909976784897"
+       },
+       "rest_id": "2134331108443455803",
+       "unmention_data": {},
+       "views": {
+        "count": "11936",
+        "state": "EnabledWithCount"
+       },
+       "voiceInfo": {}
+      }
+     },
+     "updated_at": 1797705225510
+    },
+    "participants": {
+     "admins": [
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2116944197840244738/wrREgp5t_normal.jpg",
+       "display_name": "RAAD",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1955809909976784897",
+       "start": 1797699163685,
+       "twitter_screen_name": "irxqn7",
+       "user_results": {
+        "rest_id": "1955809909976784897",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      }
+     ],
+     "listeners": [
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2128806166729801728/4MXxFzFS_normal.jpg",
+       "display_name": "الروسي 🦅",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-4404623837",
+       "start": 1797704280000,
+       "twitter_screen_name": "KSA999",
+       "user_results": {
+        "rest_id": "4404623837",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2131593870760652800/I8_2braY_normal.jpg",
+       "display_name": "متعب",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1554812870961102848",
+       "start": 1797704797000,
+       "twitter_screen_name": "MUTEB_ALDOSRE",
+       "user_results": {
+        "rest_id": "1554812870961102848",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2132240164810358784/w3rQVhD5_normal.jpg",
+       "display_name": "Dr. 𝓝",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1139078746516967424",
+       "start": 1797704463000,
+       "twitter_screen_name": "noofe_otb",
+       "user_results": {
+        "rest_id": "1139078746516967424",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2129494100206399488/0Kv6t7Hf_normal.jpg",
+       "display_name": "Saleh Falah",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1349933995061104640",
+       "start": 1797704074000,
+       "twitter_screen_name": "SaIehFalah",
+       "user_results": {
+        "rest_id": "1349933995061104640",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/1895533535944945664/PfQlIPPx_normal.jpg",
+       "display_name": "αzιz 🍏",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-233358171",
+       "start": 1797704331000,
+       "twitter_screen_name": "IOfflin3",
+       "user_results": {
+        "rest_id": "233358171",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2130483780909449216/YpejGOHr_normal.jpg",
+       "display_name": "قَنّاص",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-6538922",
+       "start": 1797703414000,
+       "twitter_screen_name": "wy_5055",
+       "user_results": {
+        "rest_id": "6538922",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2126383897554419712/j-QnEf2B_normal.jpg",
+       "display_name": "ابو نيف",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1795163239887564800",
+       "start": 1797704957000,
+       "twitter_screen_name": "wfef_1",
+       "user_results": {
+        "rest_id": "1795163239887564800",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2134146826525687808/DlkcE3gi_normal.jpg",
+       "display_name": "المِيردَامَاد",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1952541264731324416",
+       "start": 1797703611000,
+       "twitter_screen_name": "0lzvb",
+       "user_results": {
+        "rest_id": "1952541264731324416",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2127910054481330177/zLk3ghQE_normal.jpg",
+       "display_name": "𝔾𝕖𝕥𝕠✩♀️",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-2041916828117606400",
+       "start": 1797700525000,
+       "twitter_screen_name": "m1uuxp",
+       "user_results": {
+        "rest_id": "2041916828117606400",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2132191238635855872/RZh5HJ4C_normal.jpg",
+       "display_name": "..نــارين",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1986296004535328769",
+       "start": 1797702342000,
+       "twitter_screen_name": "nariin_777",
+       "user_results": {
+        "rest_id": "1986296004535328769",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2127935202391437312/3T-QrnBb_normal.jpg",
+       "display_name": "🇸🇦🌷",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1488415553349992448",
+       "start": 1797704344000,
+       "twitter_screen_name": "nanee68",
+       "user_results": {
+        "rest_id": "1488415553349992448",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2128079767962337280/Y5jtYeRL_normal.jpg",
+       "display_name": "اورانوس",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1442399944434802691",
+       "start": 1797699893000,
+       "twitter_screen_name": "Oranos7_7",
+       "user_results": {
+        "rest_id": "1442399944434802691",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2127844850141634560/8CG8XOZd_normal.jpg",
+       "display_name": "Shush!",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1808803479508692992",
+       "start": 1797700050000,
+       "twitter_screen_name": "shu_shu67",
+       "user_results": {
+        "rest_id": "1808803479508692992",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2128590937072836608/p1622wYo_normal.jpg",
+       "display_name": "Dante",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1906082747442925569",
+       "start": 1797702901000,
+       "twitter_screen_name": "Journalofherr",
+       "user_results": {
+        "rest_id": "1906082747442925569",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2133361750322102272/_Miide_f_normal.jpg",
+       "display_name": "Martin TiTAns brAin",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1983618877834821633",
+       "start": 1797700392000,
+       "twitter_screen_name": "mar_titanbrain",
+       "user_results": {
+        "rest_id": "1983618877834821633",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2129810463315611648/tu7MQ1Uy_normal.jpg",
+       "display_name": "مسهوم",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1934111465142632448",
+       "start": 1797703767000,
+       "twitter_screen_name": "mass_hom",
+       "user_results": {
+        "rest_id": "1934111465142632448",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/1861798681772478464/gYNlN-vZ_normal.jpg",
+       "display_name": "استاذ (تيسير)",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1370319663557664768",
+       "start": 1797703037000,
+       "twitter_screen_name": "uUw6HhRJyrifARz",
+       "user_results": {
+        "rest_id": "1370319663557664768",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2132126308008370177/6w7uCygM_normal.jpg",
+       "display_name": "Soldier",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-1983298348460466176",
+       "start": 1797705217000,
+       "twitter_screen_name": "cvrenms",
+       "user_results": {
+        "rest_id": "1983298348460466176",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2078185739418759168/MrlMkpIp_normal.jpg",
+       "display_name": "Jalila - جَلِيلَة",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": true,
+       "periscope_user_id": "tw-2077310714197188609",
+       "start": 1797704390000,
+       "twitter_screen_name": "Jalilaawa",
+       "user_results": {
+        "rest_id": "2077310714197188609",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2113478328585695232/WNHUzu-A_normal.jpg",
+       "display_name": "ليلى .",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1679189365103251456",
+       "start": 1797705135000,
+       "twitter_screen_name": "layla20___",
+       "user_results": {
+        "rest_id": "1679189365103251456",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2109331842293768192/9W7l-Xxp_normal.jpg",
+       "display_name": "HumaNx!🧬",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-217308059",
+       "start": 1797702434000,
+       "twitter_screen_name": "pp_humanx",
+       "user_results": {
+        "rest_id": "217308059",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2107381794819506176/1654XvFJ_normal.jpg",
+       "display_name": "Qx",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1506337729243717639",
+       "start": 1797699885000,
+       "twitter_screen_name": "eypwjdl",
+       "user_results": {
+        "rest_id": "1506337729243717639",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/1528310930634747904/SBYDsTeA_normal.png",
+       "display_name": "فاطمة",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-425543688",
+       "start": 1797699653000,
+       "twitter_screen_name": "Grief2",
+       "user_results": {
+        "rest_id": "425543688",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2128265401691709440/_afFlf1Z_normal.jpg",
+       "display_name": "صقروڤيسكي",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1755519152343728128",
+       "start": 1797702370000,
+       "twitter_screen_name": "Sgrovsky",
+       "user_results": {
+        "rest_id": "1755519152343728128",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2130593787235766272/j4oOExSq_normal.jpg",
+       "display_name": "DO",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1610072771106578433",
+       "start": 1797704457000,
+       "twitter_screen_name": "_8ijj",
+       "user_results": {
+        "rest_id": "1610072771106578433",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2128622897774129152/oN4dQrUJ_normal.jpg",
+       "display_name": "ليان",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-2056492667815497728",
+       "start": 1797702888000,
+       "twitter_screen_name": "misaxlx",
+       "user_results": {
+        "rest_id": "2056492667815497728",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2128142317601067008/eTVZ_pyo_normal.jpg",
+       "display_name": "ساان 🇸🇪",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-2116066666278735872",
+       "start": 1797704995000,
+       "twitter_screen_name": "san_91s",
+       "user_results": {
+        "rest_id": "2116066666278735872",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2128895337607602176/cIMraSFx_normal.jpg",
+       "display_name": "B ♀️",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-2116313306184990720",
+       "start": 1797704128000,
+       "twitter_screen_name": "Bc0g22",
+       "user_results": {
+        "rest_id": "2116313306184990720",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2128556978448277504/35sxgksy_normal.jpg",
+       "display_name": "𝐋𝐢𝐥𝐢𝐭𝐡 🚺♀️",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1533685899346812930",
+       "start": 1797704831000,
+       "twitter_screen_name": "i_for_infinity",
+       "user_results": {
+        "rest_id": "1533685899346812930",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2134135906378412032/Y8_hHnSK_normal.jpg",
+       "display_name": "Salty",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-2104295073705775104",
+       "start": 1797703379000,
+       "twitter_screen_name": "SaltyMiragy",
+       "user_results": {
+        "rest_id": "2104295073705775104",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2128310770383364097/CC55ZTIH_normal.jpg",
+       "display_name": "قاقا",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1917107737025986560",
+       "start": 1797704785000,
+       "twitter_screen_name": "cscxil",
+       "user_results": {
+        "rest_id": "1917107737025986560",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2133993387036483584/2zH4dLB6_normal.jpg",
+       "display_name": "MAVERICK🔥",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1167021090595573761",
+       "start": 1797705042000,
+       "twitter_screen_name": "xFearLessBorn",
+       "user_results": {
+        "rest_id": "1167021090595573761",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2133600633118744576/WUsRNf4c_normal.jpg",
+       "display_name": "ريمي | shit stirrer",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1581768665720098817",
+       "start": 1797705028000,
+       "twitter_screen_name": "my_view08",
+       "user_results": {
+        "rest_id": "1581768665720098817",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2131533411567198209/BkdFZ4rx_normal.jpg",
+       "display_name": "𝑵𝑶𝑻 𝑹𝑬𝑵𝑨𝑫",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1813197354775748608",
+       "start": 1797702928000,
+       "twitter_screen_name": "xccqx",
+       "user_results": {
+        "rest_id": "1813197354775748608",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/1840483035843604480/E_VmD8Nw_normal.jpg",
+       "display_name": "Abood",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1839903314307362818",
+       "start": 1797702586000,
+       "twitter_screen_name": "ASB4869",
+       "user_results": {
+        "rest_id": "1839903314307362818",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/1998149050378428416/lJqF88Im_normal.jpg",
+       "display_name": "Espresso",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1446877944756985866",
+       "start": 1797704448000,
+       "twitter_screen_name": "Ithra2022",
+       "user_results": {
+        "rest_id": "1446877944756985866",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2127599741840084993/BBC6ixin_normal.jpg",
+       "display_name": "Meow",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-2071201314344734720",
+       "start": 1797704740000,
+       "twitter_screen_name": "Meowzc3",
+       "user_results": {
+        "rest_id": "2071201314344734720",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2111966601448738816/kXBJ1DmP_normal.jpg",
+       "display_name": "•meme•",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1471662136535490564",
+       "start": 1797705164000,
+       "twitter_screen_name": "meello_1",
+       "user_results": {
+        "rest_id": "1471662136535490564",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2133541529549443072/H5pT491n_normal.jpg",
+       "display_name": "wareef",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-2017386536900145152",
+       "start": 1797703973000,
+       "twitter_screen_name": "raweeqz",
+       "user_results": {
+        "rest_id": "2017386536900145152",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2134108510468104192/GFKkYKvt_normal.jpg",
+       "display_name": "ضحايا الزواج الأقارب",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-2066884515906080768",
+       "start": 1797701585000,
+       "twitter_screen_name": "tellkvc",
+       "user_results": {
+        "rest_id": "2066884515906080768",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/1558744538155466752/ZviCSGOv_normal.jpg",
+       "display_name": "F A",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1285468720320647168",
+       "start": 1797704817000,
+       "twitter_screen_name": "Fis870",
+       "user_results": {
+        "rest_id": "1285468720320647168",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2131388429078290432/1ADTBa6t_normal.jpg",
+       "display_name": "rira",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-2114389468249501696",
+       "start": 1797705053000,
+       "twitter_screen_name": "exotichermit",
+       "user_results": {
+        "rest_id": "2114389468249501696",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2108017028397203457/J8BP3CDk_normal.jpg",
+       "display_name": "DEMA #بؤساء",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-445882344",
+       "start": 1797700422000,
+       "twitter_screen_name": "itzdemaa",
+       "user_results": {
+        "rest_id": "445882344",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2085409254685515776/SL-xBUO7_normal.jpg",
+       "display_name": "عبدالرحمن",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1802443992262393856",
+       "start": 1797705145000,
+       "twitter_screen_name": "53vg_",
+       "user_results": {
+        "rest_id": "1802443992262393856",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2133935304847360000/UJZ3qpwr_normal.jpg",
+       "display_name": "السير وحيد",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1821077966861873153",
+       "start": 1797703686000,
+       "twitter_screen_name": "SirWahed9",
+       "user_results": {
+        "rest_id": "1821077966861873153",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/1572908360311218176/eC1hXt87_normal.jpg",
+       "display_name": "M",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1148261678548738049",
+       "start": 1797700413000,
+       "twitter_screen_name": "M0hexxxx",
+       "user_results": {
+        "rest_id": "1148261678548738049",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2133592767565639680/oU1HdqRA_normal.jpg",
+       "display_name": "نجمه",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1880324148683272192",
+       "start": 1797701341000,
+       "twitter_screen_name": "nj8mh",
+       "user_results": {
+        "rest_id": "1880324148683272192",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2114782382137946112/vsQMtMkf_normal.jpg",
+       "display_name": "Scorpio",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1391066426102984707",
+       "start": 1797705132000,
+       "twitter_screen_name": "ilirlk",
+       "user_results": {
+        "rest_id": "1391066426102984707",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2129731939238060032/6Htz9-bA_normal.jpg",
+       "display_name": "Paloma",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-2088129359387197440",
+       "start": 1797705133000,
+       "twitter_screen_name": "d1cssh",
+       "user_results": {
+        "rest_id": "2088129359387197440",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2132899838484168704/WNTcaTiz_normal.jpg",
+       "display_name": "سناك",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": false,
+       "is_verified": false,
+       "periscope_user_id": "tw-1911580823112871936",
+       "start": 1797705035000,
+       "twitter_screen_name": "krfn23",
+       "user_results": {
+        "rest_id": "1911580823112871936",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      }
+     ],
+     "speakers": [
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2119052162831413248/LaN4rMHE_normal.jpg",
+       "display_name": "عزوز",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": true,
+       "is_verified": true,
+       "periscope_user_id": "tw-1148212659139035136",
+       "start": 1797705210347,
+       "twitter_screen_name": "zoouoo1",
+       "user_results": {
+        "rest_id": "1148212659139035136",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": true,
+         "verification": {}
+        }
+       }
+      },
+      {
+       "avatar_url": "https://pbs.twimg.com/profile_images/2116066985645617152/W7WRoeNV_normal.jpg",
+       "display_name": "Saud",
+       "is_muted_by_admin": false,
+       "is_muted_by_guest": true,
+       "is_verified": false,
+       "periscope_user_id": "tw-2039520538813423616",
+       "start": 1797701357408,
+       "twitter_screen_name": "Saudflyz",
+       "user_results": {
+        "rest_id": "2039520538813423616",
+        "result": {
+         "__typename": "User",
+         "identity_profile_labels_highlighted_label": {},
+         "is_blue_verified": false,
+         "verification": {}
+        }
+       }
+      }
+     ],
+     "total": 431
+    },
+    "sharings": {
+     "items": [
+      {
+       "created_at_ms": 1797699238971,
+       "shared_item": {
+        "__typename": "AudioSpaceSharedTweet",
+        "tweet_results": {
+         "result": {
+          "__typename": "Tweet",
+          "cashtag_attachments": [],
+          "core": {
+           "user_results": {
+            "result": {
+             "__typename": "User",
+             "action_counts": {
+              "favorites_count": 64
+             },
+             "affiliates_highlighted_label": {},
+             "avatar": {
+              "image_url": "https://pbs.twimg.com/profile_images/2116944197840244738/wrREgp5t_normal.jpg"
+             },
+             "banner": {
+              "image_url": ""
+             },
+             "core": {
+              "created_at": "Thu Aug 14 01:53:33 +0000 2025",
+              "name": "RAAD",
+              "screen_name": "irxqn7"
+             },
+             "follow_request_sent": false,
+             "has_graduated_access": true,
+             "id": "VXNlcjoxOTU1ODA5OTA5OTc2Nzg0ODk3",
+             "is_blue_verified": true,
+             "location": {
+              "location": ""
+             },
+             "media_permissions": {
+              "can_media_tag": false
+             },
+             "notifications_settings": {
+              "notifications_enabled": false
+             },
+             "parody_commentary_fan_label": "None",
+             "pinned_items": {
+              "tweet_ids_str": [
+               "2118024719131709453"
+              ]
+             },
+             "possibly_sensitive": false,
+             "privacy": {
+              "protected": false
+             },
+             "profile_bio": {
+              "description": "اعرف حجمك",
+              "entities": {
+               "description": {}
+              }
+             },
+             "profile_description_language": "ar",
+             "profile_image_shape": "Circle",
+             "profile_metadata": {
+              "profile_interstitial_type": ""
+             },
+             "profile_translation": {
+              "translator_type": "none"
+             },
+             "relationship_counts": {
+              "followers": 2311,
+              "following": 31
+             },
+             "relationship_perspectives": {
+              "blocked_by": false,
+              "blocking": false,
+              "followed_by": false,
+              "following": false,
+              "live_following": false,
+              "muting": false
+             },
+             "rest_id": "1955809909976784897",
+             "super_follow_eligible": false,
+             "super_followed_by": false,
+             "super_following": false,
+             "tweet_counts": {
+              "media_tweets": 2,
+              "tweets": 6
+             },
+             "verification": {
+              "verified": false
+             },
+             "website": {
+              "url": ""
+             }
+            }
+           }
+          },
+          "edit_control": {
+           "edit_tweet_ids": [
+            "2134331394927313305"
+           ],
+           "editable_until_msecs": "1797702833000",
+           "edits_remaining": "5",
+           "is_edit_eligible": false
+          },
+          "grok_analysis_button": true,
+          "grok_annotations": {},
+          "grok_translated_post_with_availability": {
+           "is_available": false
+          },
+          "is_translatable": false,
+          "legacy": {
+           "bookmark_count": 6,
+           "bookmarked": false,
+           "conversation_id_str": "2134331108443455803",
+           "created_at": "Sat Dec 19 16:53:53 +0000 2026",
+           "display_text_range": [
+            0,
+            0
+           ],
+           "entities": {
+            "media": [
+             {
+              "display_url": "pic.x.com/irrDLVbol9",
+              "expanded_url": "https://x.com/irxqn7/status/2134331394927313305/photo/1",
+              "ext_media_availability": {
+               "status": "Available"
+              },
+              "features": {
+               "large": {
+                "faces": []
+               },
+               "medium": {
+                "faces": []
+               },
+               "orig": {
+                "faces": []
+               },
+               "small": {
+                "faces": []
+               }
+              },
+              "id_str": "2134331387536719872",
+              "indices": [
+               0,
+               23
+              ],
+              "media_key": "3_2134331387536719872",
+              "media_results": {
+               "result": {
+                "media_key": "3_2134331387536719872"
+               }
+              },
+              "media_url_https": "https://pbs.twimg.com/media/HZ6rFrsXwAAijrV.jpg",
+              "original_info": {
+               "focus_rects": [
+                {
+                 "h": 1147,
+                 "w": 2048,
+                 "x": 0,
+                 "y": 91
+                },
+                {
+                 "h": 1853,
+                 "w": 1853,
+                 "x": 0,
+                 "y": 0
+                },
+                {
+                 "h": 1853,
+                 "w": 1625,
+                 "x": 0,
+                 "y": 0
+                },
+                {
+                 "h": 1853,
+                 "w": 927,
+                 "x": 201,
+                 "y": 0
+                },
+                {
+                 "h": 1853,
+                 "w": 2048,
+                 "x": 0,
+                 "y": 0
+                }
+               ],
+               "height": 1853,
+               "width": 2048
+              },
+              "sizes": {
+               "large": {
+                "h": 1853,
+                "resize": "fit",
+                "w": 2048
+               },
+               "medium": {
+                "h": 1086,
+                "resize": "fit",
+                "w": 1200
+               },
+               "small": {
+                "h": 615,
+                "resize": "fit",
+                "w": 680
+               },
+               "thumb": {
+                "h": 150,
+                "resize": "crop",
+                "w": 150
+               }
+              },
+              "type": "photo",
+              "url": "https://t.co/irrDLVbol9"
+             }
+            ]
+           },
+           "extended_entities": {
+            "media": [
+             {
+              "display_url": "pic.x.com/irrDLVbol9",
+              "expanded_url": "https://x.com/irxqn7/status/2134331394927313305/photo/1",
+              "ext_media_availability": {
+               "status": "Available"
+              },
+              "features": {
+               "large": {
+                "faces": []
+               },
+               "medium": {
+                "faces": []
+               },
+               "orig": {
+                "faces": []
+               },
+               "small": {
+                "faces": []
+               }
+              },
+              "id_str": "2134331387536719872",
+              "indices": [
+               0,
+               23
+              ],
+              "media_key": "3_2134331387536719872",
+              "media_results": {
+               "result": {
+                "media_key": "3_2134331387536719872"
+               }
+              },
+              "media_url_https": "https://pbs.twimg.com/media/HZ6rFrsXwAAijrV.jpg",
+              "original_info": {
+               "focus_rects": [
+                {
+                 "h": 1147,
+                 "w": 2048,
+                 "x": 0,
+                 "y": 91
+                },
+                {
+                 "h": 1853,
+                 "w": 1853,
+                 "x": 0,
+                 "y": 0
+                },
+                {
+                 "h": 1853,
+                 "w": 1625,
+                 "x": 0,
+                 "y": 0
+                },
+                {
+                 "h": 1853,
+                 "w": 927,
+                 "x": 201,
+                 "y": 0
+                },
+                {
+                 "h": 1853,
+                 "w": 2048,
+                 "x": 0,
+                 "y": 0
+                }
+               ],
+               "height": 1853,
+               "width": 2048
+              },
+              "sizes": {
+               "large": {
+                "h": 1853,
+                "resize": "fit",
+                "w": 2048
+               },
+               "medium": {
+                "h": 1086,
+                "resize": "fit",
+                "w": 1200
+               },
+               "small": {
+                "h": 615,
+                "resize": "fit",
+                "w": 680
+               },
+               "thumb": {
+                "h": 150,
+                "resize": "crop",
+                "w": 150
+               }
+              },
+              "type": "photo",
+              "url": "https://t.co/irrDLVbol9"
+             }
+            ]
+           },
+           "favorite_count": 15,
+           "favorited": false,
+           "full_text": "https://t.co/irrDLVbol9",
+           "id_str": "2134331394927313305",
+           "in_reply_to_screen_name": "irxqn7",
+           "in_reply_to_status_id_str": "2134331108443455803",
+           "in_reply_to_user_id_str": "1955809909976784897",
+           "is_quote_status": false,
+           "lang": "zxx",
+           "possibly_sensitive": false,
+           "possibly_sensitive_editable": true,
+           "quote_count": 0,
+           "reply_count": 10,
+           "retweet_count": 0,
+           "retweeted": false,
+           "user_id_str": "1955809909976784897"
+          },
+          "rest_id": "2134331394927313305",
+          "unmention_data": {},
+          "views": {
+           "count": "8065",
+           "state": "EnabledWithCount"
+          }
+         }
+        }
+       },
+       "sharing_id": "2134331419270774987",
+       "updated_at_ms": 1797699238970,
+       "user_results": {
+        "result": {
+         "__typename": "User",
+         "action_counts": {
+          "favorites_count": 64
+         },
+         "affiliates_highlighted_label": {},
+         "avatar": {
+          "image_url": "https://pbs.twimg.com/profile_images/2116944197840244738/wrREgp5t_normal.jpg"
+         },
+         "banner": {
+          "image_url": ""
+         },
+         "core": {
+          "created_at": "Thu Aug 14 01:53:33 +0000 2025",
+          "name": "RAAD",
+          "screen_name": "irxqn7"
+         },
+         "follow_request_sent": false,
+         "has_graduated_access": true,
+         "id": "VXNlcjoxOTU1ODA5OTA5OTc2Nzg0ODk3",
+         "is_blue_verified": true,
+         "location": {
+          "location": ""
+         },
+         "media_permissions": {
+          "can_media_tag": false
+         },
+         "notifications_settings": {
+          "notifications_enabled": false
+         },
+         "parody_commentary_fan_label": "None",
+         "pinned_items": {
+          "tweet_ids_str": [
+           "2118024719131709453"
+          ]
+         },
+         "possibly_sensitive": false,
+         "privacy": {
+          "protected": false
+         },
+         "profile_bio": {
+          "description": "اعرف حجمك",
+          "entities": {
+           "description": {}
+          }
+         },
+         "profile_description_language": "ar",
+         "profile_image_shape": "Circle",
+         "profile_metadata": {
+          "profile_interstitial_type": ""
+         },
+         "profile_translation": {
+          "translator_type": "none"
+         },
+         "relationship_counts": {
+          "followers": 2311,
+          "following": 31
+         },
+         "relationship_perspectives": {
+          "blocked_by": false,
+          "blocking": false,
+          "followed_by": false,
+          "following": false,
+          "live_following": false,
+          "muting": false
+         },
+         "rest_id": "1955809909976784897",
+         "super_follow_eligible": false,
+         "super_followed_by": false,
+         "super_following": false,
+         "tweet_counts": {
+          "media_tweets": 2,
+          "tweets": 6
+         },
+         "verification": {
+          "verified": false
+         },
+         "website": {
+          "url": ""
+         }
+        }
+       }
+      }
+     ],
+     "slice_info": {}
+    }
+   }
+  }
+ }
+}

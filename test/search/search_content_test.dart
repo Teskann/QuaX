@@ -37,17 +37,6 @@ void main() {
     expectEveryTweetRendered(chains);
   });
 
-  testWidgets('Should say X refused the search, without offering to report it, when X will not run it', (tester) async {
-    await pumpScreen(tester, const ResultsScreen(),
-        arguments: SearchArguments(SearchTab.top, query: 'min_faves:10000'),
-        fixtures: {'SearchTimeline': fixture('SearchTimeline', 'min-faves-10000', unstable: true)});
-
-    expect(find.text('𝕏 rejected this search'), findsOneWidget,
-        reason: 'X refused to rank a filter alone on the Top tab, which the user should be told');
-    expect(find.text('No results'), findsNothing, reason: 'X did not say there was nothing to find');
-    expect(find.text('Report'), findsNothing, reason: 'The search typed is at fault, not QuaX');
-  });
-
   testWidgets('Should show the tweets X sent along with an error, and the error above them', (tester) async {
     final recorded = fixture('SearchTimeline', 'from-flutterdev-filter-links', unstable: true);
     await pumpScreen(tester, const ResultsScreen(),

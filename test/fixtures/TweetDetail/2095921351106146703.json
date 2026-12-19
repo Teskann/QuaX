@@ -3,10 +3,11 @@
  "sourceUrl": "https://x.com/quax_tests/status/2095921351106146703",
  "operation": "TweetDetail",
  "host": "x.com",
- "queryId": "dQDdKtt882nl-Km98FJGSQ",
+ "queryId": "lAupyVZsL-_LtGuRfwzAaQ",
  "features": {
   "rweb_video_screen_enabled": false,
   "rweb_cashtags_enabled": true,
+  "responsive_web_jetfuel_supplementary_frame_enabled": false,
   "profile_label_improvements_pcf_label_in_post_enabled": true,
   "responsive_web_profile_redirect_enabled": true,
   "rweb_tipjar_consumption_enabled": false,
@@ -20,7 +21,7 @@
   "responsive_web_grok_analyze_post_followups_enabled": true,
   "rweb_cashtags_composer_attachment_enabled": true,
   "responsive_web_jetfuel_frame": true,
-  "rweb_sports_post_context_enabled": true,
+  "rweb_sports_post_context_enabled": false,
   "x_elections_post_context_enabled": true,
   "responsive_web_grok_share_attachment_enabled": true,
   "responsive_web_grok_annotations_enabled": true,
@@ -72,7 +73,7 @@
  "headers": {
   "x-rate-limit-limit": "300",
   "content-type": "application/json",
-  "x-rate-limit-reset": "1794172356",
+  "x-rate-limit-reset": "1797704091",
   "x-rate-limit-remaining": "298"
  },
  "body": {
@@ -103,17 +104,6 @@
              "legacy": {
               "binding_values": [
                {
-                "key": "thumbnail_image",
-                "value": {
-                 "image_value": {
-                  "height": 144,
-                  "url": "https://pbs.twimg.com/card_img/2116751204005072896/a8wr6VR3?format=png&name=144x144_2",
-                  "width": 144
-                 },
-                 "type": "IMAGE"
-                }
-               },
-               {
                 "key": "description",
                 "value": {
                  "string_value": "Flutter transforms the entire app development process. Build, test, and deploy beautiful mobile, web, desktop, and embedded apps from a single codebase.",
@@ -128,28 +118,6 @@
                 }
                },
                {
-                "key": "thumbnail_image_large",
-                "value": {
-                 "image_value": {
-                  "height": 420,
-                  "url": "https://pbs.twimg.com/card_img/2116751204005072896/a8wr6VR3?format=png&name=420x420_2",
-                  "width": 420
-                 },
-                 "type": "IMAGE"
-                }
-               },
-               {
-                "key": "thumbnail_image_original",
-                "value": {
-                 "image_value": {
-                  "height": 461,
-                  "url": "https://pbs.twimg.com/card_img/2116751204005072896/a8wr6VR3?format=png&name=orig",
-                  "width": 937
-                 },
-                 "type": "IMAGE"
-                }
-               },
-               {
                 "key": "site",
                 "value": {
                  "scribe_key": "publisher_id",
@@ -161,75 +129,11 @@
                 }
                },
                {
-                "key": "thumbnail_image_small",
-                "value": {
-                 "image_value": {
-                  "height": 100,
-                  "url": "https://pbs.twimg.com/card_img/2116751204005072896/a8wr6VR3?format=png&name=100x100_2",
-                  "width": 100
-                 },
-                 "type": "IMAGE"
-                }
-               },
-               {
-                "key": "thumbnail_image_x_large",
-                "value": {
-                 "image_value": {
-                  "height": 461,
-                  "url": "https://pbs.twimg.com/card_img/2116751204005072896/a8wr6VR3?format=png&name=2048x2048_2_exp",
-                  "width": 937
-                 },
-                 "type": "IMAGE"
-                }
-               },
-               {
                 "key": "vanity_url",
                 "value": {
                  "scribe_key": "vanity_url",
                  "string_value": "flutter.dev",
                  "type": "STRING"
-                }
-               },
-               {
-                "key": "thumbnail_image_color",
-                "value": {
-                 "image_color_value": {
-                  "palette": [
-                   {
-                    "percentage": 96.8,
-                    "rgb": {
-                     "blue": 255,
-                     "green": 255,
-                     "red": 255
-                    }
-                   },
-                   {
-                    "percentage": 1.53,
-                    "rgb": {
-                     "blue": 253,
-                     "green": 209,
-                     "red": 69
-                    }
-                   },
-                   {
-                    "percentage": 1.45,
-                    "rgb": {
-                     "blue": 131,
-                     "green": 131,
-                     "red": 131
-                    }
-                   },
-                   {
-                    "percentage": 0.2,
-                    "rgb": {
-                     "blue": 156,
-                     "green": 89,
-                     "red": 8
-                    }
-                   }
-                  ]
-                 },
-                 "type": "IMAGE_COLOR"
                 }
                },
                {
@@ -266,7 +170,7 @@
                 "result": {
                  "__typename": "User",
                  "action_counts": {
-                  "favorites_count": 3222
+                  "favorites_count": 3228
                  },
                  "affiliates_highlighted_label": {
                   "label": {
@@ -286,7 +190,7 @@
                   "image_url": "https://pbs.twimg.com/profile_images/1187814172307800064/MhnwJbxw_normal.jpg"
                  },
                  "banner": {
-                  "image_url": "https://pbs.twimg.com/profile_banners/420730316/1785427735"
+                  "image_url": "https://pbs.twimg.com/profile_banners/420730316/1794415319"
                  },
                  "core": {
                   "created_at": "Fri Nov 25 01:07:12 +0000 2011",
@@ -309,7 +213,7 @@
                  "parody_commentary_fan_label": "None",
                  "pinned_items": {
                   "tweet_ids_str": [
-                   "2101012855101218956"
+                   "2120607021569339648"
                   ]
                  },
                  "possibly_sensitive": false,
@@ -329,7 +233,7 @@
                        0,
                        23
                       ],
-                      "url": "https://t.co/bVj6OdNADd"
+                      "url": "https://t.co/bVj6OdO8sL"
                      }
                     ]
                    }
@@ -344,8 +248,8 @@
                   "translator_type": "none"
                  },
                  "relationship_counts": {
-                  "followers": 278115,
-                  "following": 61
+                  "followers": 278921,
+                  "following": 65
                  },
                  "relationship_perspectives": {
                   "blocked_by": false,
@@ -360,15 +264,15 @@
                  "super_followed_by": false,
                  "super_following": false,
                  "tweet_counts": {
-                  "media_tweets": 1995,
-                  "tweets": 3953
+                  "media_tweets": 2048,
+                  "tweets": 4055
                  },
                  "verification": {
                   "verified": false,
                   "verified_type": "Business"
                  },
                  "website": {
-                  "url": "https://t.co/bVj6OdNADd"
+                  "url": "https://t.co/bVj6OdO8sL"
                  }
                 }
                }
@@ -397,7 +301,7 @@
                 "screen_name": "quax_tests"
                },
                "follow_request_sent": false,
-               "has_graduated_access": true,
+               "has_graduated_access": false,
                "id": "VXNlcjoyMDk1OTA5Mjk1OTEzMTAzMzYw",
                "is_blue_verified": false,
                "location": {
@@ -468,7 +372,7 @@
                "super_following": false,
                "tweet_counts": {
                 "media_tweets": 17,
-                "tweets": 45
+                "tweets": 46
                },
                "verification": {
                 "verified": false
@@ -556,7 +460,7 @@
             "rest_id": "2095921351106146703",
             "unmention_data": {},
             "views": {
-             "count": "27",
+             "count": "28",
              "state": "EnabledWithCount"
             }
            }
@@ -564,17 +468,17 @@
          }
         },
         "entryId": "tweet-2095921351106146703",
-        "sortIndex": "2119534849382416384"
+        "sortIndex": "2134348018168627200"
        },
        {
         "content": {
          "__typename": "TimelineTimelineCursor",
          "cursorType": "Bottom",
          "entryType": "TimelineTimelineCursor",
-         "value": "DAAKCgABHWoZtzp___0LAAIAAAAoRW1QQzZ3QUFBZlEvZ0dKTjB2R3AvQUFBQUFFZEZqVmRPZGF4anc9PQgAAwAAAAILAAQAAAAGQm90dG9tAAA"
+         "value": "DAAKCgABHZ66Ntn___0LAAIAAAAoRW1QQzZ3QUFBZlEvZ0dKTjB2R3AvQUFBQUFFZEZqVmRPZGF4anc9PQgAAwAAAAILAAQAAAAGQm90dG9tAAA"
         },
-        "entryId": "cursor-bottom-2119534849382416383",
-        "sortIndex": "2119534849382416383"
+        "entryId": "cursor-bottom-2134348018168627199",
+        "sortIndex": "2134348018168627199"
        }
       ],
       "type": "TimelineAddEntries"

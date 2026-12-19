@@ -219,6 +219,7 @@ class Twitter {
     "responsive_web_grok_share_attachment_enabled": true,
     "responsive_web_grok_show_grok_translated_post": true,
     "responsive_web_jetfuel_frame": true,
+    "responsive_web_jetfuel_supplementary_frame_enabled": false,
     "responsive_web_made_on_x_label_enabled": false,
     "responsive_web_nested_quote_preview_enabled": true,
     "responsive_web_profile_redirect_enabled": true,
@@ -227,7 +228,7 @@ class Twitter {
     "rweb_cashtags_enabled": true,
     "rweb_conversational_replies_downvote_enabled": false,
     "rweb_tipjar_consumption_enabled": false,
-    "rweb_sports_post_context_enabled": true,
+    "rweb_sports_post_context_enabled": false,
     "rweb_video_screen_enabled": false,
     "standardized_nudges_misinfo": true,
     "tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled": true,
@@ -337,7 +338,7 @@ class Twitter {
         userId,
         count,
         cursor: cursor,
-        queryId: 'eDqlbOS46zda8jDT8dEQ_Q',
+        queryId: '28TzLNUpOoduwH1w8n3vlw',
         operation: 'Following',
       );
 
@@ -346,7 +347,7 @@ class Twitter {
         userId,
         count,
         cursor: cursor,
-        queryId: 'Xe3y9_ndZ9-RtWz8zd_wpg',
+        queryId: 'RE3xM4v1QcKYtlhEEcEuig',
         operation: 'Followers',
       );
 
@@ -558,7 +559,7 @@ class Twitter {
     defaultParam["variables"] = json.encode(variables);
 
     var response = await _twitterApi.client.get(
-      Uri.https('x.com', '/i/api/graphql/dQDdKtt882nl-Km98FJGSQ/TweetDetail', defaultParam),
+      Uri.https('x.com', '/i/api/graphql/lAupyVZsL-_LtGuRfwzAaQ/TweetDetail', defaultParam),
     );
 
     return parseTweetDetail(json.decode(response.body) as Map<String, dynamic>);
@@ -595,7 +596,7 @@ class Twitter {
 
   /// What the website sends for a typed search, tab by tab.
   static Uri _searchUri(String query, String product, int count, String? cursor) {
-    return Uri.https('x.com', '/i/api/graphql/vLHjqbDv7TPFMBkIIO1nOA/SearchTimeline', {
+    return Uri.https('x.com', '/i/api/graphql/sWZ1gDRWJeyq091NSuyu8A/SearchTimeline', {
       'variables': jsonEncode({
         "rawQuery": query,
         "count": count,
@@ -656,7 +657,7 @@ class Twitter {
 
   static Future<TweetStatus> getCommunityTweets(String id,
       {String? cursor, CommunityRanking ranking = CommunityRanking.top}) async {
-    final uri = Uri.https('x.com', '/i/api/graphql/bKYFeT4aNUQDMHx4gyXIoQ/CommunityTweetsTimeline', {
+    final uri = Uri.https('x.com', '/i/api/graphql/vg996pAgb55qJhjvxOu18g/CommunityTweetsTimeline', {
       'variables': jsonEncode({
         'communityId': id,
         'count': 20,
@@ -743,18 +744,18 @@ class Twitter {
 
   /// The latest posts of the members of a list.
   static Future<TweetStatus> getListTweets(String id, {String? cursor}) async {
-    final response = await _twitterApi.client.get(_listTimelineUri('UMc_lPEeKz_WiKSY8ZT7yw/ListLatestTweetsTimeline', id, cursor));
+    final response = await _twitterApi.client.get(_listTimelineUri('7yT614JXCjkdG42WhigQ6A/ListLatestTweetsTimeline', id, cursor));
     return parseListTweets(jsonDecode(response.body) as Map<String, dynamic>);
   }
 
   static Future<CursorPage<String, UserWithExtra>> getListMembers(String id, {String? cursor}) async {
-    final response = await _twitterApi.client.get(_listTimelineUri('vgA6FHTOKJQ1rJ7iiHc0xw/ListMembers', id, cursor));
+    final response = await _twitterApi.client.get(_listTimelineUri('OIEG37iplCmNuZ89h_jMeg/ListMembers', id, cursor));
     return parseListMembers(jsonDecode(response.body) as Map<String, dynamic>);
   }
 
   static Future<CursorPage<String, UserWithExtra>> getListFollowers(String id, {String? cursor}) async {
     final response =
-        await _twitterApi.client.get(_listTimelineUri('QSCka9VX6mjOARoPtihe0Q/ListSubscribers', id, cursor));
+        await _twitterApi.client.get(_listTimelineUri('4wrnwj9NviCAd7ucMjSFBw/ListSubscribers', id, cursor));
     return parseListFollowers(jsonDecode(response.body) as Map<String, dynamic>);
   }
 
@@ -945,7 +946,7 @@ class Twitter {
     };
 
     var response = await _twitterApi.client.get(
-      Uri.https('x.com', '/i/api/graphql/KmJCeZ__ef1fNos7tKN_fg/HomeTimeline', defaultUserTweetsParam),
+      Uri.https('x.com', '/i/api/graphql/gAjp1FPX2H4BOg7InW6LUA/HomeTimeline', defaultUserTweetsParam),
     );
     var result = json.decode(response.body);
     //if this page is not first one on the profile page, dont add pinned tweet
@@ -978,13 +979,13 @@ class Twitter {
   /// The web's Media tab is split in two requests: videos (`media`) and photos.
   static ({String path, Map<String, Object> variables}) _userTimeline(String type, bool includeReplies) {
     return switch (type) {
-      "media" => (path: "/i/api/graphql/1UmMb8X-BFHS98GG6DyRsQ/UserVideoTimeline", variables: _mediaVariables),
-      "photos" => (path: "/i/api/graphql/zk9sfrhiW8gNjQUP-hwung/UserPhotoTimeline", variables: _mediaVariables),
+      "media" => (path: "/i/api/graphql/_p8I37DFdQ7nwUfwmjpu2Q/UserVideoTimeline", variables: _mediaVariables),
+      "photos" => (path: "/i/api/graphql/qoIf8Yc1tRoLCwdnbrS56g/UserPhotoTimeline", variables: _mediaVariables),
       _ when includeReplies => (
-          path: "/i/api/graphql/FmuxExUC21Xn_C2NwtX5sQ/UserTweetsAndReplies",
+          path: "/i/api/graphql/JttRpZ1SFc67ffAiIdivOw/UserTweetsAndReplies",
           variables: {..._postsVariables, "withCommunity": true},
         ),
-      _ => (path: "/i/api/graphql/ZFKu1DFS63hgrkLzR3Hsdw/UserOriginalsTimeline", variables: _postsVariables),
+      _ => (path: "/i/api/graphql/keNl-IeO-93-eEGwf92lug/UserOriginalsTimeline", variables: _postsVariables),
     };
   }
 
@@ -1321,7 +1322,7 @@ class Twitter {
     "responsive_web_grok_analyze_post_followups_enabled": true,
     "rweb_cashtags_composer_attachment_enabled": true,
     "responsive_web_jetfuel_frame": true,
-    "rweb_sports_post_context_enabled": true,
+    "rweb_sports_post_context_enabled": false,
     "responsive_web_grok_share_attachment_enabled": true,
     "responsive_web_grok_annotations_enabled": true,
     "articles_preview_enabled": true,
@@ -1553,8 +1554,11 @@ class TweetWithCard extends Tweet {
     return tweet;
   }
 
+  // The link X cut at the end of a subscriber-only preview: X sends no entity for it, so it has no display URL to show
+  static final _cutLinkAtEnd = RegExp(r'(?:^|\s+|(?<=\())ht(?:tps?(?::/{0,2}\S*)?|tp?)?…$');
+
   static Map<String, dynamic> _withPreviewAsLegacy(Map<String, dynamic> preview) {
-    final text = preview['text'] as String? ?? '';
+    final text = (preview['text'] as String? ?? '').replaceFirst(_cutLinkAtEnd, '…');
     final id = preview['rest_id'] as String?;
     return {
       ...preview,

@@ -11,35 +11,17 @@ const carouselTweet = '2082854732020760880';
 const imagePollTweet = '2109301223363064091';
 
 /// The tweet [id] as the app reads it from its recorded TweetDetail.
-TweetWithCard detailTweet(String id) => Twitter.parseTweetDetail(fixture('TweetDetail', id).body)
+TweetWithCard detailTweet(String id, {bool unstable = false}) =>
+    Twitter.parseTweetDetail(fixture('TweetDetail', id, unstable: unstable).body)
     .chains
     .expand((chain) => chain.tweets)
     .firstWhere((tweet) => tweet.idStr == id);
 
-/// The first image website card of the recorded home timeline, read the way the app reads any tweet result. These
-/// cards are ads, which the app drops from a timeline and which change with every recording, hence no fixed id.
-TweetWithCard imageWebsiteTweet() => TweetWithCard.fromGraphqlJson(_maps(fixture('HomeTimeline', 'vars-2a4d9c', unstable: true).body)
-    .firstWhere((node) => node['rest_id'] != null && node['legacy'] != null && _unifiedType(node) == 'image_website'));
+const _imageWebsiteTweet = '2117668796538167536';
 
-String? _unifiedType(Map<String, dynamic> tweet) {
-  final card = tweet['card']?['legacy'] as Map<String, dynamic>?;
-  final values = card?['binding_values'];
-  if (values is! List || !values.any((e) => e['key'] == 'unified_card')) return null;
-  return unifiedOf(card!)['type'] as String?;
-}
-
-Iterable<Map<String, dynamic>> _maps(Object? node) sync* {
-  if (node is Map<String, dynamic>) {
-    yield node;
-    for (final child in node.values) {
-      yield* _maps(child);
-    }
-  } else if (node is List) {
-    for (final child in node) {
-      yield* _maps(child);
-    }
-  }
-}
+/// A post with an image website card, opened on its own page: X mostly sends these cards in ads, which the app drops
+/// from a timeline and which change with every recording.
+TweetWithCard imageWebsiteTweet() => detailTweet(_imageWebsiteTweet, unstable: true);
 
 /// The card of the tweet [id] exactly as X sent it, its binding values still a list.
 Map<String, dynamic> rawCard(String id) {

@@ -1,0 +1,39 @@
+{
+ "scenario": "Posts sharing X Spaces, live, ended with or without a recording, and scheduled, each Space loaded with AudioSpaceById",
+ "sourceUrl": "https://x.com/search?q=x.com%2Fi%2Fspaces&src=typed_query",
+ "unstable": true,
+ "operation": "FollowHostButtonQuery",
+ "host": "x.com",
+ "queryId": "bpY370mwoHjimSkkcTSk4A",
+ "features": null,
+ "fieldToggles": null,
+ "variables": {
+  "restId": "1735003728208359424"
+ },
+ "status": 200,
+ "headers": {
+  "x-rate-limit-limit": "500",
+  "content-type": "application/json",
+  "x-rate-limit-reset": "1797706132",
+  "x-rate-limit-remaining": "499"
+ },
+ "body": {
+  "data": {
+   "user": {
+    "id": "VXNlclJlc3VsdHM6MTczNTAwMzcyODIwODM1OTQyNA==",
+    "result": {
+     "__typename": "User",
+     "core": {
+      "name": "Raju_Singh(ਰਾਜੂ ਸਿੰਘ)",
+      "screen_name": "Shri_Raju_ji"
+     },
+     "id": "VXNlcjoxNzM1MDAzNzI4MjA4MzU5NDI0",
+     "relationship_perspectives": {
+      "following": false
+     },
+     "rest_id": "1735003728208359424"
+    }
+   }
+  }
+ }
+}
