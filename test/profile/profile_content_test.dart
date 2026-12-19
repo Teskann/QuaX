@@ -386,6 +386,21 @@ void main() {
           reason: 'Threads of the posts tab, named profile-originals-conversation, should be kept');
     });
 
+    testWidgets('Should drop the link X cut at the end of a subscriber-only preview', (tester) async {
+      final cut = subscriberPreviews(fixture('UserOriginalsTimeline', osemkaId, unstable: true).body)
+          .where((tweet) => (tweet['text'] as String).contains(RegExp(r'(^|[\s(])ht\S*…$')))
+          .map((tweet) => tweet['rest_id'] as String)
+          .toList();
+      await pumpChains(tester, profileTimeline('UserOriginalsTimeline', osemkaId, unstable: true));
+
+      expect(cut, isNotEmpty, reason: 'The recording should hold a preview cut in a link, or this test proves nothing');
+      for (final id in cut) {
+        expect(visibleText(id), isNot(contains(RegExp(r'\bht\S*…$'))),
+            reason: 'X sends no entity for the link it cut in preview $id, so its stub should not be shown');
+        expect(visibleText(id), endsWith('…'), reason: 'Preview $id should still read as cut');
+      }
+    });
+
     for (final (scenario, name) in [
       ('Most recent', quaxTestsId),
       ('Popular', '$quaxTestsId-c36f6d'),

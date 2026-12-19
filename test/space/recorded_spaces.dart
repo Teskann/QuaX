@@ -16,5 +16,3 @@ bool isLive(Space space) => space.state == SpaceState.live;
 bool hasPlayableRecording(Space space) => space.state == SpaceState.ended && space.canPlay;
 
 bool hasNoRecording(Space space) => space.state == SpaceState.ended && !space.hasRecording;
-
-bool isScheduled(Space space) => space.state == SpaceState.scheduled;

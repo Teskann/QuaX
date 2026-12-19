@@ -18,13 +18,41 @@
  "headers": {
   "x-rate-limit-limit": "500",
   "content-type": "application/json",
-  "x-rate-limit-reset": "1794173290",
+  "x-rate-limit-reset": "1797705054",
   "x-rate-limit-remaining": "499"
  },
  "body": {
   "data": {
    "pinned_timelines": {
-    "pinned_timelines": []
+    "pinned_timelines": [
+     {
+      "__typename": "TagPinnedTimeline",
+      "description": "News, Breaking News, Headlines, Journalism, Current Events",
+      "icon_name": "topic_news",
+      "name": "News",
+      "scribe": "1925949634972626944",
+      "tab_label": "News",
+      "tag": "1925949634972626944"
+     },
+     {
+      "__typename": "TagPinnedTimeline",
+      "description": "Sports, Athletics, Scores, Leagues, Championships",
+      "icon_name": "topic_sports",
+      "name": "Sports",
+      "scribe": "1925949452197478400",
+      "tab_label": "Sports",
+      "tag": "1925949452197478400"
+     },
+     {
+      "__typename": "TagPinnedTimeline",
+      "description": "Business & Finance, Economy, Markets, Investing, Corporate",
+      "icon_name": "topic_business",
+      "name": "Business & Finance",
+      "scribe": "1925949659857530880",
+      "tab_label": "Business",
+      "tag": "1925949659857530880"
+     }
+    ]
    }
   }
  }

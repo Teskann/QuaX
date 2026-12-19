@@ -7,7 +7,6 @@ import 'recorded_spaces.dart';
 Fixture _live() => recordedSpace(isLive);
 Fixture _recording() => recordedSpace(hasPlayableRecording);
 Fixture _noRecording() => recordedSpace(hasNoRecording);
-Fixture _scheduled() => recordedSpace(isScheduled);
 
 Map<String, dynamic> _withMetadata(Fixture recorded, Map<String, dynamic> changes) => {
   'data': {
@@ -56,7 +55,10 @@ void main() {
     });
 
     test('Should read when a scheduled space starts, and not play it', () {
-      final space = spaceOf(_scheduled());
+      // No capture keeps a scheduled space, as each one ends up starting: a recorded live one is turned into one
+      final scheduled =
+          _withMetadata(_live(), {'state': 'NotStarted', 'scheduled_start': 1794232800000, 'started_at': null});
+      final space = Space.fromGraphql(scheduled)!;
 
       expect(space.scheduledStart, isNotNull, reason: 'The card shows when it starts');
       expect(space.canPlay, isFalse, reason: 'There is nothing to listen to yet');

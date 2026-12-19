@@ -109,7 +109,8 @@ void main() {
     });
 
     test('Should read a repost as a repost when X wraps it with its reply limits', () {
-      final page = _firstPage(listPages('ListLatestTweetsTimeline'));
+      final pages = listPages('ListLatestTweetsTimeline');
+      final page = pages.firstWhere((page) => _wrappedRepostIds(page).isNotEmpty, orElse: () => _firstPage(pages));
       final wrapped = _wrappedRepostIds(page);
       final reposts = Twitter.parseListTweets(page.body).chains
           .expand((chain) => chain.tweets)

@@ -8,10 +8,10 @@ import '../fixtures.dart';
 
 Iterable<TweetWithCard> _tweetsOf(TweetStatus page) => page.chains.expand((chain) => chain.tweets);
 
-/// A page of the subscriptions feed of @FlutterDev and @dart_lang holding posts of both
+/// A page of the subscriptions feed of @FlutterDev and @dart_lang holding posts of both, over a closed period: the
+/// latest posts can all come from one of them
 TweetStatus _feedPage() {
-  final feed =
-      fixture('SearchTimeline', 'from-flutterdev-or-from-dart-lang-filter-replies-filter-retweets', unstable: true);
+  final feed = fixture('SearchTimeline', 'from-flutterdev-or-from-dart-lang-until-2026-06-01', unstable: true);
   return fixturesOf('SearchTimeline')
       .where((page) => page.sourceUrl == feed.sourceUrl)
       .map((page) => Twitter.parseSearchTimeline(page.body))

@@ -1,0 +1,425 @@
+{
+ "scenario": "Post of the Flutter community, outside its page: its badge opens the community",
+ "sourceUrl": "https://x.com/viktorlidholt/status/2104529540248981980",
+ "unstable": true,
+ "operation": "TweetResultByRestId",
+ "host": "x.com",
+ "queryId": "U8lc5aomF5krJzZ9vJ9wxg",
+ "features": {
+  "creator_subscriptions_tweet_preview_api_enabled": true,
+  "premium_content_api_read_enabled": false,
+  "communities_web_enable_tweet_community_results_fetch": true,
+  "c9s_tweet_anatomy_moderator_badge_enabled": true,
+  "responsive_web_grok_analyze_button_fetch_trends_enabled": false,
+  "responsive_web_grok_analyze_post_followups_enabled": true,
+  "rweb_cashtags_composer_attachment_enabled": true,
+  "responsive_web_jetfuel_frame": true,
+  "rweb_sports_post_context_enabled": false,
+  "x_elections_post_context_enabled": true,
+  "responsive_web_grok_share_attachment_enabled": true,
+  "responsive_web_grok_annotations_enabled": true,
+  "articles_preview_enabled": true,
+  "responsive_web_edit_tweet_api_enabled": true,
+  "rweb_conversational_replies_downvote_enabled": false,
+  "graphql_is_translatable_rweb_tweet_is_translatable_enabled": true,
+  "view_counts_everywhere_api_enabled": true,
+  "longform_notetweets_consumption_enabled": true,
+  "responsive_web_twitter_article_tweet_consumption_enabled": true,
+  "content_disclosure_indicator_enabled": true,
+  "content_disclosure_ai_generated_indicator_enabled": true,
+  "responsive_web_grok_show_grok_translated_post": true,
+  "responsive_web_grok_analysis_button_from_backend": true,
+  "post_ctas_fetch_enabled": true,
+  "rweb_cashtags_enabled": true,
+  "freedom_of_speech_not_reach_fetch_enabled": true,
+  "standardized_nudges_misinfo": true,
+  "tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled": true,
+  "longform_notetweets_rich_text_read_enabled": true,
+  "longform_notetweets_inline_media_enabled": false,
+  "profile_label_improvements_pcf_label_in_post_enabled": true,
+  "responsive_web_profile_redirect_enabled": true,
+  "rweb_tipjar_consumption_enabled": false,
+  "verified_phone_label_enabled": false,
+  "responsive_web_nested_quote_preview_enabled": true,
+  "responsive_web_grok_image_annotation_enabled": true,
+  "responsive_web_grok_imagine_annotation_enabled": true,
+  "responsive_web_made_on_x_label_enabled": false,
+  "responsive_web_grok_community_note_auto_translation_is_enabled": true,
+  "responsive_web_graphql_timeline_navigation_enabled": true
+ },
+ "fieldToggles": {
+  "withArticleRichContentState": true,
+  "withArticlePlainText": false,
+  "withArticleSummaryText": true,
+  "withArticleVoiceOver": true,
+  "withPayments": false
+ },
+ "variables": {
+  "tweetId": "2104529540248981980",
+  "includePromotedContent": true,
+  "withBirdwatchNotes": true,
+  "withVoice": true,
+  "withCommunity": true
+ },
+ "status": 200,
+ "headers": {
+  "x-rate-limit-limit": "500",
+  "content-type": "application/json",
+  "x-rate-limit-reset": "1797708375",
+  "x-rate-limit-remaining": "498"
+ },
+ "body": {
+  "data": {
+   "tweetResult": {
+    "result": {
+     "__typename": "Tweet",
+     "cashtag_attachments": [],
+     "community_results": {
+      "result": {
+       "__typename": "Community",
+       "id_str": "1472249315724771329",
+       "viewer_relationship": {
+        "moderation_state": {
+         "__typename": "CommunityUserDefaultModerationState"
+        }
+       }
+      }
+     },
+     "core": {
+      "user_results": {
+       "result": {
+        "__typename": "User",
+        "action_counts": {
+         "favorites_count": 2386
+        },
+        "affiliates_highlighted_label": {},
+        "avatar": {
+         "image_url": "https://pbs.twimg.com/profile_images/1642053813107302403/-i0wgvTA_normal.jpg"
+        },
+        "banner": {
+         "image_url": "https://pbs.twimg.com/profile_banners/619351953/1747679546"
+        },
+        "core": {
+         "created_at": "Tue Jun 26 17:35:39 +0000 2012",
+         "name": "Viktor Lidholt",
+         "screen_name": "viktorlidholt"
+        },
+        "follow_request_sent": false,
+        "has_graduated_access": true,
+        "id": "VXNlcjo2MTkzNTE5NTM=",
+        "is_blue_verified": true,
+        "location": {
+         "location": "Stockholm"
+        },
+        "media_permissions": {
+         "can_media_tag": true
+        },
+        "notifications_settings": {
+         "notifications_enabled": false
+        },
+        "parody_commentary_fan_label": "None",
+        "pinned_items": {},
+        "possibly_sensitive": false,
+        "privacy": {
+         "protected": false
+        },
+        "profile_bio": {
+         "description": "Founder of @ServerpodDev. A next-generation, open-source server, written in Dart for the Flutter community. Check it out!",
+         "entities": {
+          "description": {},
+          "url": {
+           "urls": [
+            {
+             "display_url": "serverpod.dev",
+             "expanded_url": "https://serverpod.dev",
+             "indices": [
+              0,
+              23
+             ],
+             "url": "https://t.co/Zyzh8mBhrJ"
+            }
+           ]
+          }
+         }
+        },
+        "profile_description_language": "en",
+        "profile_image_shape": "Circle",
+        "profile_metadata": {
+         "profile_interstitial_type": ""
+        },
+        "profile_translation": {
+         "translator_type": "none"
+        },
+        "relationship_counts": {
+         "followers": 2525,
+         "following": 447
+        },
+        "relationship_perspectives": {
+         "blocked_by": false,
+         "blocking": false,
+         "followed_by": false,
+         "following": false,
+         "live_following": false,
+         "muting": false
+        },
+        "rest_id": "619351953",
+        "super_follow_eligible": false,
+        "super_followed_by": false,
+        "super_following": false,
+        "tweet_counts": {
+         "media_tweets": 186,
+         "tweets": 1882
+        },
+        "verification": {
+         "verified": false
+        },
+        "website": {
+         "url": "https://t.co/Zyzh8mBhrJ"
+        }
+       }
+      }
+     },
+     "edit_control": {
+      "edit_tweet_ids": [
+       "2104529540248981980"
+      ],
+      "editable_until_msecs": "1790597517000",
+      "edits_remaining": "5",
+      "is_edit_eligible": true
+     },
+     "grok_analysis_button": true,
+     "grok_annotations": {
+      "is_image_editable_by_grok": true
+     },
+     "grok_translated_post_with_availability": {
+      "is_available": false
+     },
+     "has_birdwatch_notes": false,
+     "is_translatable": false,
+     "legacy": {
+      "bookmark_count": 21,
+      "bookmarked": false,
+      "conversation_id_str": "2104529540248981980",
+      "created_at": "Mon Sep 28 11:11:57 +0000 2026",
+      "display_text_range": [
+       0,
+       191
+      ],
+      "entities": {
+       "media": [
+        {
+         "additional_media_info": {
+          "monetizable": false
+         },
+         "allow_download_status": {
+          "allow_download": true
+         },
+         "display_url": "pic.x.com/exJZv3IJn1",
+         "expanded_url": "https://x.com/viktorlidholt/status/2104529540248981980/video/1",
+         "ext_media_availability": {
+          "status": "Available"
+         },
+         "id_str": "2104529256537600000",
+         "indices": [
+          192,
+          215
+         ],
+         "media_key": "13_2104529256537600000",
+         "media_results": {
+          "result": {
+           "media_key": "13_2104529256537600000"
+          }
+         },
+         "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2104529256537600000/img/A6PuCdccOObbPaKh.jpg",
+         "original_info": {
+          "focus_rects": [],
+          "height": 1080,
+          "width": 1920
+         },
+         "sizes": {
+          "large": {
+           "h": 1080,
+           "resize": "fit",
+           "w": 1920
+          },
+          "medium": {
+           "h": 675,
+           "resize": "fit",
+           "w": 1200
+          },
+          "small": {
+           "h": 383,
+           "resize": "fit",
+           "w": 680
+          },
+          "thumb": {
+           "h": 150,
+           "resize": "crop",
+           "w": 150
+          }
+         },
+         "type": "video",
+         "url": "https://t.co/exJZv3IJn1",
+         "video_info": {
+          "aspect_ratio": [
+           16,
+           9
+          ],
+          "duration_millis": 87978,
+          "variants": [
+           {
+            "content_type": "application/x-mpegURL",
+            "url": "https://video.twimg.com/amplify_video/2104529256537600000/pl/Y1_qfkYgDCg2JkxE.m3u8?tag=29&v=cfc"
+           },
+           {
+            "bitrate": 256000,
+            "content_type": "video/mp4",
+            "url": "https://video.twimg.com/amplify_video/2104529256537600000/vid/avc1/480x270/ib0moyOmyLyqUFK2.mp4?tag=29"
+           },
+           {
+            "bitrate": 832000,
+            "content_type": "video/mp4",
+            "url": "https://video.twimg.com/amplify_video/2104529256537600000/vid/avc1/640x360/LnrYjGX3lmuBpc7M.mp4?tag=29"
+           },
+           {
+            "bitrate": 2176000,
+            "content_type": "video/mp4",
+            "url": "https://video.twimg.com/amplify_video/2104529256537600000/vid/avc1/1280x720/1V-qpVBIxFREIMNt.mp4?tag=29"
+           },
+           {
+            "bitrate": 10368000,
+            "content_type": "video/mp4",
+            "url": "https://video.twimg.com/amplify_video/2104529256537600000/vid/avc1/1920x1080/qgrNt-dMGpK6u6XU.mp4?tag=29"
+           }
+          ]
+         }
+        }
+       ],
+       "urls": [
+        {
+         "display_url": "serverpod.dev/blog/flutter-3…",
+         "expanded_url": "https://serverpod.dev/blog/flutter-3d-game",
+         "indices": [
+          168,
+          191
+         ],
+         "url": "https://t.co/3rX5WBwX5z"
+        }
+       ]
+      },
+      "extended_entities": {
+       "media": [
+        {
+         "additional_media_info": {
+          "monetizable": false
+         },
+         "allow_download_status": {
+          "allow_download": true
+         },
+         "display_url": "pic.x.com/exJZv3IJn1",
+         "expanded_url": "https://x.com/viktorlidholt/status/2104529540248981980/video/1",
+         "ext_media_availability": {
+          "status": "Available"
+         },
+         "id_str": "2104529256537600000",
+         "indices": [
+          192,
+          215
+         ],
+         "media_key": "13_2104529256537600000",
+         "media_results": {
+          "result": {
+           "media_key": "13_2104529256537600000"
+          }
+         },
+         "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2104529256537600000/img/A6PuCdccOObbPaKh.jpg",
+         "original_info": {
+          "focus_rects": [],
+          "height": 1080,
+          "width": 1920
+         },
+         "sizes": {
+          "large": {
+           "h": 1080,
+           "resize": "fit",
+           "w": 1920
+          },
+          "medium": {
+           "h": 675,
+           "resize": "fit",
+           "w": 1200
+          },
+          "small": {
+           "h": 383,
+           "resize": "fit",
+           "w": 680
+          },
+          "thumb": {
+           "h": 150,
+           "resize": "crop",
+           "w": 150
+          }
+         },
+         "type": "video",
+         "url": "https://t.co/exJZv3IJn1",
+         "video_info": {
+          "aspect_ratio": [
+           16,
+           9
+          ],
+          "duration_millis": 87978,
+          "variants": [
+           {
+            "content_type": "application/x-mpegURL",
+            "url": "https://video.twimg.com/amplify_video/2104529256537600000/pl/Y1_qfkYgDCg2JkxE.m3u8?tag=29&v=cfc"
+           },
+           {
+            "bitrate": 256000,
+            "content_type": "video/mp4",
+            "url": "https://video.twimg.com/amplify_video/2104529256537600000/vid/avc1/480x270/ib0moyOmyLyqUFK2.mp4?tag=29"
+           },
+           {
+            "bitrate": 832000,
+            "content_type": "video/mp4",
+            "url": "https://video.twimg.com/amplify_video/2104529256537600000/vid/avc1/640x360/LnrYjGX3lmuBpc7M.mp4?tag=29"
+           },
+           {
+            "bitrate": 2176000,
+            "content_type": "video/mp4",
+            "url": "https://video.twimg.com/amplify_video/2104529256537600000/vid/avc1/1280x720/1V-qpVBIxFREIMNt.mp4?tag=29"
+           },
+           {
+            "bitrate": 10368000,
+            "content_type": "video/mp4",
+            "url": "https://video.twimg.com/amplify_video/2104529256537600000/vid/avc1/1920x1080/qgrNt-dMGpK6u6XU.mp4?tag=29"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      "favorite_count": 92,
+      "favorited": false,
+      "full_text": "Flutter is a game engine now. 👀 In 2016, I wrote the world’s first Flutter game. In a single day, I remade it in 3D. Same game, 10 years apart. Read how I did it here:\nhttps://t.co/3rX5WBwX5z https://t.co/exJZv3IJn1",
+      "id_str": "2104529540248981980",
+      "is_quote_status": false,
+      "lang": "en",
+      "possibly_sensitive": false,
+      "possibly_sensitive_editable": true,
+      "quote_count": 0,
+      "reply_count": 1,
+      "retweet_count": 6,
+      "retweeted": false,
+      "user_id_str": "619351953"
+     },
+     "rest_id": "2104529540248981980",
+     "unmention_data": {},
+     "views": {
+      "count": "7642",
+      "state": "EnabledWithCount"
+     }
+    }
+   }
+  }
+ }
+}

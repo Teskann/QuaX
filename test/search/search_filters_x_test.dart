@@ -91,8 +91,16 @@ void main() {
     _expectEvery('from:FlutterDev filter:links', 'a post with a link', _hasLink);
   });
 
-  test('Should only find posts without a link for -filter:links', () {
-    _expectEvery('from:FlutterDev -filter:links', 'a post without a link', (tweet) => !_hasLink(tweet));
+  test('Should only find posts without a link for -filter:links, as an expected failure', () {
+    _warn(
+      'Expected failure, to check again after each capture: X answers -filter:links with long posts whose link sits '
+      'past the part it shows in timelines, such as 2133259384113295650.',
+    );
+    expect(
+      () => _expectEvery('from:FlutterDev -filter:links', 'a post without a link', (tweet) => !_hasLink(tweet)),
+      throwsA(isA<TestFailure>()),
+      reason: 'X leaves out every post with a link again: drop the expected failure of this test',
+    );
   });
 
   test('Should only find posts in French for lang:fr', () {
@@ -139,23 +147,14 @@ void main() {
     );
   });
 
-  test('Should only find posts that mention the account for @, as an expected failure', () {
-    _warn(
-      'Expected failure, to check again after each capture: X answers @FlutterDev with posts of the account itself '
-      'and with the hashtag of the same name, which this test accepts, but also, deep in the pages, with posts not '
-      'linked to the account at all, such as 2118658997058187407.',
-    );
-    expect(
-      () => _expectEvery('@FlutterDev', 'a post mentioning @FlutterDev', (tweet) {
-        final entities = tweet.noteEntities ?? tweet.entities;
-        return (entities?.userMentions ?? const []).any((m) => m.screenName?.toLowerCase() == 'flutterdev') ||
-            (entities?.hashtags ?? const []).any((hashtag) => hashtag.text?.toLowerCase() == 'flutterdev') ||
-            tweet.inReplyToScreenName?.toLowerCase() == 'flutterdev' ||
-            _isFrom(tweet, ['FlutterDev']);
-      }),
-      throwsA(isA<TestFailure>()),
-      reason: 'X only answers posts linked to the account again: drop the expected failure of this test',
-    );
+  test('Should only find posts that mention the account for @', () {
+    _expectEvery('@FlutterDev', 'a post mentioning @FlutterDev', (tweet) {
+      final entities = tweet.noteEntities ?? tweet.entities;
+      return (entities?.userMentions ?? const []).any((m) => m.screenName?.toLowerCase() == 'flutterdev') ||
+          (entities?.hashtags ?? const []).any((hashtag) => hashtag.text?.toLowerCase() == 'flutterdev') ||
+          tweet.inReplyToScreenName?.toLowerCase() == 'flutterdev' ||
+          _isFrom(tweet, ['FlutterDev']);
+    });
   });
 
   test('Should only find posts with the exact phrase, one of the words and none of the excluded ones', () {

@@ -1,0 +1,25 @@
+{
+ "scenario": "Latest posts of a community, as a group feed loads them",
+ "sourceUrl": "https://x.com/i/communities/1472249315724771329",
+ "unstable": true,
+ "operation": "PutClientEducationFlag",
+ "host": "x.com",
+ "queryId": "IjQ-egg0uPkY11NyPMfRMQ",
+ "features": null,
+ "fieldToggles": null,
+ "variables": {
+  "flag": "CommunitiesEducationWelcome"
+ },
+ "status": 200,
+ "headers": {
+  "x-rate-limit-limit": "500",
+  "content-type": "application/json",
+  "x-rate-limit-remaining": "499",
+  "x-rate-limit-reset": "1797706073"
+ },
+ "body": {
+  "data": {
+   "add_client_education_flag_put": "Done"
+  }
+ }
+}

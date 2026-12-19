@@ -4,10 +4,11 @@
  "unstable": true,
  "operation": "UserOriginalsTimeline",
  "host": "x.com",
- "queryId": "ZFKu1DFS63hgrkLzR3Hsdw",
+ "queryId": "keNl-IeO-93-eEGwf92lug",
  "features": {
   "rweb_video_screen_enabled": false,
   "rweb_cashtags_enabled": true,
+  "responsive_web_jetfuel_supplementary_frame_enabled": false,
   "profile_label_improvements_pcf_label_in_post_enabled": true,
   "responsive_web_profile_redirect_enabled": true,
   "rweb_tipjar_consumption_enabled": false,
@@ -21,7 +22,7 @@
   "responsive_web_grok_analyze_post_followups_enabled": true,
   "rweb_cashtags_composer_attachment_enabled": true,
   "responsive_web_jetfuel_frame": true,
-  "rweb_sports_post_context_enabled": true,
+  "rweb_sports_post_context_enabled": false,
   "x_elections_post_context_enabled": true,
   "responsive_web_grok_share_attachment_enabled": true,
   "responsive_web_grok_annotations_enabled": true,
@@ -56,7 +57,7 @@
  "variables": {
   "userId": "376585411",
   "count": 20,
-  "cursor": "DAAHCgABHWodlAM__-kLAAIAAAATMTc2NDkzODkwODc5MjUwODc2MggAAwAAAAIAAA",
+  "cursor": "DAAHCgABHZ6-Jgw__-kLAAIAAAATMTc3MzgzMjI1MTk3MDg2MzM0NggAAwAAAAIAAA",
   "includePromotedContent": true,
   "withQuickPromoteEligibilityTweetFields": true,
   "withVoice": true
@@ -65,7 +66,7 @@
  "headers": {
   "x-rate-limit-limit": "250",
   "content-type": "application/json",
-  "x-rate-limit-reset": "1794173149",
+  "x-rate-limit-reset": "1797704952",
   "x-rate-limit-remaining": "243"
  },
  "body": {
@@ -93,6 +94,390 @@
              "tweet_results": {
               "result": {
                "__typename": "Tweet",
+               "cashtag_attachments": [],
+               "core": {
+                "user_results": {
+                 "result": {
+                  "__typename": "User",
+                  "action_counts": {
+                   "favorites_count": 229
+                  },
+                  "affiliates_highlighted_label": {},
+                  "avatar": {
+                   "image_url": "https://pbs.twimg.com/profile_images/993555605078994945/Yr-pWI4G_normal.jpg"
+                  },
+                  "banner": {
+                   "image_url": "https://pbs.twimg.com/profile_banners/376585411/1707434265"
+                  },
+                  "core": {
+                   "created_at": "Tue Sep 20 04:21:29 +0000 2011",
+                   "name": "Dart Language",
+                   "screen_name": "dart_lang"
+                  },
+                  "follow_request_sent": false,
+                  "has_graduated_access": true,
+                  "id": "VXNlcjozNzY1ODU0MTE=",
+                  "is_blue_verified": false,
+                  "location": {
+                   "location": ""
+                  },
+                  "media_permissions": {
+                   "can_media_tag": true
+                  },
+                  "notifications_settings": {
+                   "notifications_enabled": false
+                  },
+                  "parody_commentary_fan_label": "None",
+                  "pinned_items": {},
+                  "possibly_sensitive": false,
+                  "privacy": {
+                   "protected": false
+                  },
+                  "profile_bio": {
+                   "description": "An approachable, portable, and productive language for high-quality apps on any platform",
+                   "entities": {
+                    "description": {},
+                    "url": {
+                     "urls": [
+                      {
+                       "display_url": "dart.dev",
+                       "expanded_url": "http://dart.dev",
+                       "indices": [
+                        0,
+                        23
+                       ],
+                       "url": "https://t.co/R18jZYXgD4"
+                      }
+                     ]
+                    }
+                   }
+                  },
+                  "profile_description_language": "en",
+                  "profile_image_shape": "Circle",
+                  "profile_metadata": {
+                   "profile_interstitial_type": ""
+                  },
+                  "profile_translation": {
+                   "translator_type": "none"
+                  },
+                  "relationship_counts": {
+                   "followers": 87483,
+                   "following": 48
+                  },
+                  "relationship_perspectives": {
+                   "blocked_by": false,
+                   "blocking": false,
+                   "followed_by": false,
+                   "following": false,
+                   "live_following": false,
+                   "muting": false
+                  },
+                  "rest_id": "376585411",
+                  "super_follow_eligible": false,
+                  "super_followed_by": false,
+                  "super_following": false,
+                  "tweet_counts": {
+                   "media_tweets": 226,
+                   "tweets": 1800
+                  },
+                  "verification": {
+                   "verified": false
+                  },
+                  "website": {
+                   "url": "https://t.co/R18jZYXgD4"
+                  }
+                 }
+                }
+               },
+               "edit_control": {
+                "edit_tweet_ids": [
+                 "1764938908792508763"
+                ],
+                "editable_until_msecs": "1709632801000",
+                "edits_remaining": "5",
+                "is_edit_eligible": true
+               },
+               "grok_analysis_button": true,
+               "grok_annotations": {},
+               "grok_translated_post_with_availability": {
+                "is_available": false
+               },
+               "is_translatable": false,
+               "legacy": {
+                "bookmark_count": 45,
+                "bookmarked": false,
+                "conversation_id_str": "1764938908792508763",
+                "created_at": "Tue Mar 05 09:00:01 +0000 2024",
+                "display_text_range": [
+                 0,
+                 196
+                ],
+                "entities": {
+                 "hashtags": [
+                  {
+                   "indices": [
+                    181,
+                    186
+                   ],
+                   "text": "GSoC"
+                  },
+                  {
+                   "indices": [
+                    187,
+                    196
+                   ],
+                   "text": "dartlang"
+                  }
+                 ],
+                 "media": [
+                  {
+                   "display_url": "pic.x.com/Pl459uZAKg",
+                   "expanded_url": "https://x.com/dart_lang/status/1764938908792508763/photo/1",
+                   "ext_media_availability": {
+                    "status": "Available"
+                   },
+                   "features": {
+                    "large": {
+                     "faces": []
+                    },
+                    "medium": {
+                     "faces": []
+                    },
+                    "orig": {
+                     "faces": []
+                    },
+                    "small": {
+                     "faces": []
+                    }
+                   },
+                   "id_str": "1764753881228075008",
+                   "indices": [
+                    197,
+                    220
+                   ],
+                   "media_key": "3_1764753881228075008",
+                   "media_results": {
+                    "result": {
+                     "media_key": "3_1764753881228075008"
+                    }
+                   },
+                   "media_url_https": "https://pbs.twimg.com/media/GH2qTg6XYAAWfhW.jpg",
+                   "original_info": {
+                    "focus_rects": [
+                     {
+                      "h": 403,
+                      "w": 720,
+                      "x": 0,
+                      "y": 105
+                     },
+                     {
+                      "h": 511,
+                      "w": 511,
+                      "x": 195,
+                      "y": 0
+                     },
+                     {
+                      "h": 511,
+                      "w": 448,
+                      "x": 226,
+                      "y": 0
+                     },
+                     {
+                      "h": 511,
+                      "w": 256,
+                      "x": 322,
+                      "y": 0
+                     },
+                     {
+                      "h": 511,
+                      "w": 720,
+                      "x": 0,
+                      "y": 0
+                     }
+                    ],
+                    "height": 511,
+                    "width": 720
+                   },
+                   "sizes": {
+                    "large": {
+                     "h": 511,
+                     "resize": "fit",
+                     "w": 720
+                    },
+                    "medium": {
+                     "h": 511,
+                     "resize": "fit",
+                     "w": 720
+                    },
+                    "small": {
+                     "h": 483,
+                     "resize": "fit",
+                     "w": 680
+                    },
+                    "thumb": {
+                     "h": 150,
+                     "resize": "crop",
+                     "w": 150
+                    }
+                   },
+                   "type": "photo",
+                   "url": "https://t.co/Pl459uZAKg"
+                  }
+                 ],
+                 "urls": [
+                  {
+                   "display_url": "medium.com/p/8ca45fb6dc4e/",
+                   "expanded_url": "https://medium.com/p/8ca45fb6dc4e/",
+                   "indices": [
+                    157,
+                    180
+                   ],
+                   "url": "https://t.co/VRwzTtTrMv"
+                  }
+                 ]
+                },
+                "extended_entities": {
+                 "media": [
+                  {
+                   "display_url": "pic.x.com/Pl459uZAKg",
+                   "expanded_url": "https://x.com/dart_lang/status/1764938908792508763/photo/1",
+                   "ext_media_availability": {
+                    "status": "Available"
+                   },
+                   "features": {
+                    "large": {
+                     "faces": []
+                    },
+                    "medium": {
+                     "faces": []
+                    },
+                    "orig": {
+                     "faces": []
+                    },
+                    "small": {
+                     "faces": []
+                    }
+                   },
+                   "id_str": "1764753881228075008",
+                   "indices": [
+                    197,
+                    220
+                   ],
+                   "media_key": "3_1764753881228075008",
+                   "media_results": {
+                    "result": {
+                     "media_key": "3_1764753881228075008"
+                    }
+                   },
+                   "media_url_https": "https://pbs.twimg.com/media/GH2qTg6XYAAWfhW.jpg",
+                   "original_info": {
+                    "focus_rects": [
+                     {
+                      "h": 403,
+                      "w": 720,
+                      "x": 0,
+                      "y": 105
+                     },
+                     {
+                      "h": 511,
+                      "w": 511,
+                      "x": 195,
+                      "y": 0
+                     },
+                     {
+                      "h": 511,
+                      "w": 448,
+                      "x": 226,
+                      "y": 0
+                     },
+                     {
+                      "h": 511,
+                      "w": 256,
+                      "x": 322,
+                      "y": 0
+                     },
+                     {
+                      "h": 511,
+                      "w": 720,
+                      "x": 0,
+                      "y": 0
+                     }
+                    ],
+                    "height": 511,
+                    "width": 720
+                   },
+                   "sizes": {
+                    "large": {
+                     "h": 511,
+                     "resize": "fit",
+                     "w": 720
+                    },
+                    "medium": {
+                     "h": 511,
+                     "resize": "fit",
+                     "w": 720
+                    },
+                    "small": {
+                     "h": 483,
+                     "resize": "fit",
+                     "w": 680
+                    },
+                    "thumb": {
+                     "h": 150,
+                     "resize": "crop",
+                     "w": 150
+                    }
+                   },
+                   "type": "photo",
+                   "url": "https://t.co/Pl459uZAKg"
+                  }
+                 ]
+                },
+                "favorite_count": 153,
+                "favorited": false,
+                "full_text": "Get paid to learn this summer! Google Summer of Code + Dart = the perfect combo for student devs. Apply to our mentorship program by April 2nd. Learn more 👉 https://t.co/VRwzTtTrMv #GSoC #dartlang https://t.co/Pl459uZAKg",
+                "id_str": "1764938908792508763",
+                "is_quote_status": false,
+                "lang": "en",
+                "possibly_sensitive": false,
+                "possibly_sensitive_editable": true,
+                "quote_count": 2,
+                "reply_count": 5,
+                "retweet_count": 35,
+                "retweeted": false,
+                "user_id_str": "376585411"
+               },
+               "quick_promote_eligibility": {
+                "eligibility": "IneligibleNotVerified"
+               },
+               "rest_id": "1764938908792508763",
+               "unmention_data": {},
+               "views": {
+                "count": "22053",
+                "state": "EnabledWithCount"
+               }
+              }
+             }
+            }
+           },
+           "entryId": "tweet-1764938908792508763",
+           "sortIndex": "2134352344043749353"
+          },
+          {
+           "content": {
+            "__typename": "TimelineTimelineItem",
+            "clientEventInfo": {
+             "component": "organic_tweets",
+             "element": "tweet"
+            },
+            "entryType": "TimelineTimelineItem",
+            "itemContent": {
+             "__typename": "TimelineTweet",
+             "itemType": "TimelineTweet",
+             "tweetDisplayType": "Tweet",
+             "tweet_results": {
+              "result": {
+               "__typename": "Tweet",
                "card": {
                 "legacy": {
                  "binding_values": [
@@ -101,7 +486,7 @@
                    "value": {
                     "image_value": {
                      "height": 419,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=jpg&name=800x419",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=jpg&name=800x419",
                      "width": 800
                     },
                     "type": "IMAGE"
@@ -110,7 +495,7 @@
                   {
                    "key": "app_star_rating",
                    "value": {
-                    "string_value": "4.82345",
+                    "string_value": "4.82301",
                     "type": "STRING"
                    }
                   },
@@ -119,7 +504,7 @@
                    "value": {
                     "image_value": {
                      "height": 144,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=jpg&name=144x144",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=jpg&name=144x144",
                      "width": 144
                     },
                     "type": "IMAGE"
@@ -151,7 +536,7 @@
                    "value": {
                     "image_value": {
                      "height": 320,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=jpg&name=800x320_1",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=jpg&name=800x320_1",
                      "width": 320
                     },
                     "type": "IMAGE"
@@ -162,7 +547,7 @@
                    "value": {
                     "image_value": {
                      "height": 202,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=jpg&name=386x202",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=jpg&name=386x202",
                      "width": 386
                     },
                     "type": "IMAGE"
@@ -173,7 +558,7 @@
                    "value": {
                     "image_value": {
                      "height": 1076,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=jpg&name=orig",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=jpg&name=orig",
                      "width": 1076
                     },
                     "type": "IMAGE"
@@ -195,7 +580,7 @@
                    "value": {
                     "image_value": {
                      "height": 202,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=jpg&name=386x202",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=jpg&name=386x202",
                      "width": 386
                     },
                     "type": "IMAGE"
@@ -206,7 +591,7 @@
                    "value": {
                     "image_value": {
                      "height": 419,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=jpg&name=800x419",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=jpg&name=800x419",
                      "width": 800
                     },
                     "type": "IMAGE"
@@ -217,7 +602,7 @@
                    "value": {
                     "image_value": {
                      "height": 100,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=jpg&name=100x100",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=jpg&name=100x100",
                      "width": 100
                     },
                     "type": "IMAGE"
@@ -236,7 +621,7 @@
                   {
                    "key": "app_num_ratings",
                    "value": {
-                    "string_value": "157,544",
+                    "string_value": "157,837",
                     "type": "STRING"
                    }
                   },
@@ -252,7 +637,7 @@
                    "value": {
                     "image_value": {
                      "height": 1076,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=png&name=2048x2048_2_exp",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=png&name=2048x2048_2_exp",
                      "width": 1076
                     },
                     "type": "IMAGE"
@@ -263,7 +648,7 @@
                    "value": {
                     "image_value": {
                      "height": 1076,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=jpg&name=orig",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=jpg&name=orig",
                      "width": 1076
                     },
                     "type": "IMAGE"
@@ -282,7 +667,7 @@
                    "value": {
                     "image_value": {
                      "height": 314,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=jpg&name=600x314",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=jpg&name=600x314",
                      "width": 600
                     },
                     "type": "IMAGE"
@@ -414,7 +799,7 @@
                    "value": {
                     "image_value": {
                      "height": 1076,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=png&name=2048x2048_2_exp",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=png&name=2048x2048_2_exp",
                      "width": 1076
                     },
                     "type": "IMAGE"
@@ -425,7 +810,7 @@
                    "value": {
                     "image_value": {
                      "height": 314,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=jpg&name=600x314",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=jpg&name=600x314",
                      "width": 600
                     },
                     "type": "IMAGE"
@@ -486,7 +871,7 @@
                    "value": {
                     "image_value": {
                      "height": 1076,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=png&name=2048x2048_2_exp",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=png&name=2048x2048_2_exp",
                      "width": 1076
                     },
                     "type": "IMAGE"
@@ -505,7 +890,7 @@
                    "value": {
                     "image_value": {
                      "height": 1076,
-                     "url": "https://pbs.twimg.com/card_img/2118298332074254337/DhNUPsQ8?format=jpg&name=orig",
+                     "url": "https://pbs.twimg.com/card_img/2133639287539163136/IQNccB9_?format=jpg&name=orig",
                      "width": 1076
                     },
                     "type": "IMAGE"
@@ -530,7 +915,7 @@
                    "result": {
                     "__typename": "User",
                     "action_counts": {
-                     "favorites_count": 16411
+                     "favorites_count": 16459
                     },
                     "affiliates_highlighted_label": {},
                     "avatar": {
@@ -603,7 +988,7 @@
                      "translator_type": "none"
                     },
                     "relationship_counts": {
-                     "followers": 9461,
+                     "followers": 9458,
                      "following": 432
                     },
                     "relationship_perspectives": {
@@ -619,8 +1004,8 @@
                     "super_followed_by": false,
                     "super_following": false,
                     "tweet_counts": {
-                     "media_tweets": 1245,
-                     "tweets": 10290
+                     "media_tweets": 1248,
+                     "tweets": 10315
                     },
                     "verification": {
                      "verified": false
@@ -695,7 +1080,7 @@
                      "translator_type": "none"
                     },
                     "relationship_counts": {
-                     "followers": 87461,
+                     "followers": 87483,
                      "following": 48
                     },
                     "relationship_perspectives": {
@@ -712,7 +1097,7 @@
                     "super_following": false,
                     "tweet_counts": {
                      "media_tweets": 226,
-                     "tweets": 1799
+                     "tweets": 1800
                     },
                     "verification": {
                      "verified": false
@@ -793,7 +1178,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -810,7 +1195,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -836,7 +1221,7 @@
                },
                "is_translatable": false,
                "legacy": {
-                "bookmark_count": 36,
+                "bookmark_count": 35,
                 "bookmarked": false,
                 "conversation_id_str": "1758219628357333478",
                 "created_at": "Thu Feb 15 20:00:00 +0000 2024",
@@ -893,7 +1278,7 @@
                "rest_id": "1758219628357333478",
                "unmention_data": {},
                "views": {
-                "count": "37890",
+                "count": "37908",
                 "state": "EnabledWithCount"
                }
               }
@@ -901,7 +1286,7 @@
             }
            },
            "entryId": "tweet-1758219628357333478",
-           "sortIndex": "2119539096178130921"
+           "sortIndex": "2134352344043749352"
           },
           {
            "content": {
@@ -988,7 +1373,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -1005,7 +1390,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -1052,7 +1437,7 @@
                   }
                  ]
                 },
-                "favorite_count": 434,
+                "favorite_count": 432,
                 "favorited": false,
                 "full_text": "👀 Have you seen Dart 3.2? Take a look here ↓\nhttps://t.co/paWXTVrpYy",
                 "id_str": "1725590847058780569",
@@ -1070,10 +1455,9 @@
                 "eligibility": "IneligibleNotVerified"
                },
                "rest_id": "1725590847058780569",
-               "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
                "unmention_data": {},
                "views": {
-                "count": "50811",
+                "count": "50822",
                 "state": "EnabledWithCount"
                }
               }
@@ -1081,7 +1465,7 @@
             }
            },
            "entryId": "tweet-1725590847058780569",
-           "sortIndex": "2119539096178130920"
+           "sortIndex": "2134352344043749351"
           },
           {
            "content": {
@@ -1165,7 +1549,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -1182,7 +1566,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -1217,15 +1601,15 @@
                  173
                 ],
                 "entities": {},
-                "favorite_count": 1253,
+                "favorite_count": 1249,
                 "favorited": false,
                 "full_text": "Today is Dart’s 12th birthday! 🎂\n\nThanks to our community for your support over the years — you give us many reasons to celebrate. \n\nWe’re excited for all that’s in store. 💙",
                 "id_str": "1711841372607783062",
                 "is_quote_status": false,
                 "lang": "en",
                 "quote_count": 50,
-                "reply_count": 55,
-                "retweet_count": 234,
+                "reply_count": 54,
+                "retweet_count": 233,
                 "retweeted": false,
                 "user_id_str": "376585411"
                },
@@ -1235,7 +1619,7 @@
                "rest_id": "1711841372607783062",
                "unmention_data": {},
                "views": {
-                "count": "92200",
+                "count": "92227",
                 "state": "EnabledWithCount"
                }
               }
@@ -1243,7 +1627,7 @@
             }
            },
            "entryId": "tweet-1711841372607783062",
-           "sortIndex": "2119539096178130919"
+           "sortIndex": "2134352344043749350"
           },
           {
            "content": {
@@ -1327,7 +1711,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -1344,7 +1728,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -1603,7 +1987,7 @@
                "rest_id": "1691887886264840392",
                "unmention_data": {},
                "views": {
-                "count": "65979",
+                "count": "65993",
                 "state": "EnabledWithCount"
                }
               }
@@ -1611,7 +1995,7 @@
             }
            },
            "entryId": "tweet-1691887886264840392",
-           "sortIndex": "2119539096178130918"
+           "sortIndex": "2134352344043749349"
           },
           {
            "content": {
@@ -1695,7 +2079,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -1712,7 +2096,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -1956,7 +2340,7 @@
                "rest_id": "1656415090822770689",
                "unmention_data": {},
                "views": {
-                "count": "54068",
+                "count": "54079",
                 "state": "EnabledWithCount"
                }
               }
@@ -1964,7 +2348,7 @@
             }
            },
            "entryId": "tweet-1656415090822770689",
-           "sortIndex": "2119539096178130917"
+           "sortIndex": "2134352344043749348"
           },
           {
            "content": {
@@ -1989,7 +2373,7 @@
                    "value": {
                     "image_value": {
                      "height": 278,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=800x419",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=800x419",
                      "width": 530
                     },
                     "type": "IMAGE"
@@ -1998,7 +2382,7 @@
                   {
                    "key": "app_star_rating",
                    "value": {
-                    "string_value": "4.82345",
+                    "string_value": "4.82301",
                     "type": "STRING"
                    }
                   },
@@ -2007,7 +2391,7 @@
                    "value": {
                     "image_value": {
                      "height": 150,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=280x150",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=280x150",
                      "width": 183
                     },
                     "type": "IMAGE"
@@ -2039,7 +2423,7 @@
                    "value": {
                     "image_value": {
                      "height": 320,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=800x320_1",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=800x320_1",
                      "width": 390
                     },
                     "type": "IMAGE"
@@ -2050,7 +2434,7 @@
                    "value": {
                     "image_value": {
                      "height": 202,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=386x202",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=386x202",
                      "width": 386
                     },
                     "type": "IMAGE"
@@ -2061,7 +2445,7 @@
                    "value": {
                     "image_value": {
                      "height": 435,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=orig",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=orig",
                      "width": 530
                     },
                     "type": "IMAGE"
@@ -2083,7 +2467,7 @@
                    "value": {
                     "image_value": {
                      "height": 202,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=386x202",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=386x202",
                      "width": 386
                     },
                     "type": "IMAGE"
@@ -2094,7 +2478,7 @@
                    "value": {
                     "image_value": {
                      "height": 278,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=800x419",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=800x419",
                      "width": 530
                     },
                     "type": "IMAGE"
@@ -2105,7 +2489,7 @@
                    "value": {
                     "image_value": {
                      "height": 82,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=100x100",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=100x100",
                      "width": 100
                     },
                     "type": "IMAGE"
@@ -2114,7 +2498,7 @@
                   {
                    "key": "app_num_ratings",
                    "value": {
-                    "string_value": "157,544",
+                    "string_value": "157,837",
                     "type": "STRING"
                    }
                   },
@@ -2130,7 +2514,7 @@
                    "value": {
                     "image_value": {
                      "height": 435,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=2048x2048_2_exp",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=2048x2048_2_exp",
                      "width": 530
                     },
                     "type": "IMAGE"
@@ -2141,7 +2525,7 @@
                    "value": {
                     "image_value": {
                      "height": 435,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=orig",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=orig",
                      "width": 530
                     },
                     "type": "IMAGE"
@@ -2160,7 +2544,7 @@
                    "value": {
                     "image_value": {
                      "height": 278,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=800x419",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=800x419",
                      "width": 530
                     },
                     "type": "IMAGE"
@@ -2244,7 +2628,7 @@
                    "value": {
                     "image_value": {
                      "height": 435,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=2048x2048_2_exp",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=2048x2048_2_exp",
                      "width": 530
                     },
                     "type": "IMAGE"
@@ -2255,7 +2639,7 @@
                    "value": {
                     "image_value": {
                      "height": 278,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=800x419",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=800x419",
                      "width": 530
                     },
                     "type": "IMAGE"
@@ -2292,7 +2676,7 @@
                    "value": {
                     "image_value": {
                      "height": 435,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=2048x2048_2_exp",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=2048x2048_2_exp",
                      "width": 530
                     },
                     "type": "IMAGE"
@@ -2311,7 +2695,7 @@
                    "value": {
                     "image_value": {
                      "height": 435,
-                     "url": "https://pbs.twimg.com/card_img/2118681641849626624/u5nH9Kdc?format=png&name=orig",
+                     "url": "https://pbs.twimg.com/card_img/2133578335590752257/8ubKGE7r?format=png&name=orig",
                      "width": 530
                     },
                     "type": "IMAGE"
@@ -2397,7 +2781,7 @@
                      "translator_type": "none"
                     },
                     "relationship_counts": {
-                     "followers": 87461,
+                     "followers": 87483,
                      "following": 48
                     },
                     "relationship_perspectives": {
@@ -2414,7 +2798,7 @@
                     "super_following": false,
                     "tweet_counts": {
                      "media_tweets": 226,
-                     "tweets": 1799
+                     "tweets": 1800
                     },
                     "verification": {
                      "verified": false
@@ -2495,7 +2879,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -2512,7 +2896,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -2588,10 +2972,9 @@
                 "eligibility": "IneligibleNotVerified"
                },
                "rest_id": "1623766183458574338",
-               "source": "<a href=\"https://prod8.sprinklr.com/\" rel=\"nofollow\">Sprinklr Care</a>",
                "unmention_data": {},
                "views": {
-                "count": "17963",
+                "count": "17971",
                 "state": "EnabledWithCount"
                }
               }
@@ -2599,7 +2982,7 @@
             }
            },
            "entryId": "tweet-1623766183458574338",
-           "sortIndex": "2119539096178130916"
+           "sortIndex": "2134352344043749347"
           },
           {
            "content": {
@@ -2624,7 +3007,7 @@
                    "value": {
                     "image_value": {
                      "height": 406,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=jpg&name=800x419",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=jpg&name=800x419",
                      "width": 775
                     },
                     "type": "IMAGE"
@@ -2633,7 +3016,7 @@
                   {
                    "key": "app_star_rating",
                    "value": {
-                    "string_value": "4.82345",
+                    "string_value": "4.82301",
                     "type": "STRING"
                    }
                   },
@@ -2642,7 +3025,7 @@
                    "value": {
                     "image_value": {
                      "height": 154,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=jpg&name=400x400",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=jpg&name=400x400",
                      "width": 400
                     },
                     "type": "IMAGE"
@@ -2674,7 +3057,7 @@
                    "value": {
                     "image_value": {
                      "height": 308,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=jpg&name=800x320_1",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=jpg&name=800x320_1",
                      "width": 800
                     },
                     "type": "IMAGE"
@@ -2685,7 +3068,7 @@
                    "value": {
                     "image_value": {
                      "height": 202,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=jpg&name=386x202",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=jpg&name=386x202",
                      "width": 386
                     },
                     "type": "IMAGE"
@@ -2696,7 +3079,7 @@
                    "value": {
                     "image_value": {
                      "height": 406,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=jpg&name=orig",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=jpg&name=orig",
                      "width": 1056
                     },
                     "type": "IMAGE"
@@ -2718,7 +3101,7 @@
                    "value": {
                     "image_value": {
                      "height": 202,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=jpg&name=386x202",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=jpg&name=386x202",
                      "width": 386
                     },
                     "type": "IMAGE"
@@ -2729,7 +3112,7 @@
                    "value": {
                     "image_value": {
                      "height": 406,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=jpg&name=800x419",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=jpg&name=800x419",
                      "width": 775
                     },
                     "type": "IMAGE"
@@ -2740,7 +3123,7 @@
                    "value": {
                     "image_value": {
                      "height": 92,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=jpg&name=240x240",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=jpg&name=240x240",
                      "width": 240
                     },
                     "type": "IMAGE"
@@ -2749,7 +3132,7 @@
                   {
                    "key": "app_num_ratings",
                    "value": {
-                    "string_value": "157,544",
+                    "string_value": "157,837",
                     "type": "STRING"
                    }
                   },
@@ -2765,7 +3148,7 @@
                    "value": {
                     "image_value": {
                      "height": 406,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=png&name=2048x2048_2_exp",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=png&name=2048x2048_2_exp",
                      "width": 1056
                     },
                     "type": "IMAGE"
@@ -2776,7 +3159,7 @@
                    "value": {
                     "image_value": {
                      "height": 406,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=jpg&name=orig",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=jpg&name=orig",
                      "width": 1056
                     },
                     "type": "IMAGE"
@@ -2795,7 +3178,7 @@
                    "value": {
                     "image_value": {
                      "height": 314,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=jpg&name=600x314",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=jpg&name=600x314",
                      "width": 600
                     },
                     "type": "IMAGE"
@@ -2927,7 +3310,7 @@
                    "value": {
                     "image_value": {
                      "height": 406,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=png&name=2048x2048_2_exp",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=png&name=2048x2048_2_exp",
                      "width": 1056
                     },
                     "type": "IMAGE"
@@ -2938,7 +3321,7 @@
                    "value": {
                     "image_value": {
                      "height": 314,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=jpg&name=600x314",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=jpg&name=600x314",
                      "width": 600
                     },
                     "type": "IMAGE"
@@ -2999,7 +3382,7 @@
                    "value": {
                     "image_value": {
                      "height": 406,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=png&name=2048x2048_2_exp",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=png&name=2048x2048_2_exp",
                      "width": 1056
                     },
                     "type": "IMAGE"
@@ -3018,7 +3401,7 @@
                    "value": {
                     "image_value": {
                      "height": 406,
-                     "url": "https://pbs.twimg.com/card_img/2119119596615815168/XCMjeZ9Z?format=jpg&name=orig",
+                     "url": "https://pbs.twimg.com/card_img/2132164227053813760/EI9IeLXj?format=jpg&name=orig",
                      "width": 1056
                     },
                     "type": "IMAGE"
@@ -3104,7 +3487,7 @@
                      "translator_type": "none"
                     },
                     "relationship_counts": {
-                     "followers": 87461,
+                     "followers": 87483,
                      "following": 48
                     },
                     "relationship_perspectives": {
@@ -3121,7 +3504,7 @@
                     "super_following": false,
                     "tweet_counts": {
                      "media_tweets": 226,
-                     "tweets": 1799
+                     "tweets": 1800
                     },
                     "verification": {
                      "verified": false
@@ -3202,7 +3585,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -3219,7 +3602,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -3295,10 +3678,9 @@
                 "eligibility": "IneligibleNotVerified"
                },
                "rest_id": "1618307716136554499",
-               "source": "<a href=\"https://prod8.sprinklr.com/\" rel=\"nofollow\">Sprinklr Care</a>",
                "unmention_data": {},
                "views": {
-                "count": "28348",
+                "count": "28354",
                 "state": "EnabledWithCount"
                }
               }
@@ -3306,7 +3688,7 @@
             }
            },
            "entryId": "tweet-1618307716136554499",
-           "sortIndex": "2119539096178130915"
+           "sortIndex": "2134352344043749346"
           },
           {
            "content": {
@@ -3390,7 +3772,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -3407,7 +3789,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -3714,7 +4096,7 @@
                 "possibly_sensitive_editable": true,
                 "quote_count": 5,
                 "reply_count": 3,
-                "retweet_count": 88,
+                "retweet_count": 87,
                 "retweeted": false,
                 "user_id_str": "376585411"
                },
@@ -3722,10 +4104,9 @@
                 "eligibility": "IneligibleNotVerified"
                },
                "rest_id": "1618001955837583365",
-               "source": "<a href=\"https://prod8.sprinklr.com/\" rel=\"nofollow\">Sprinklr Care</a>",
                "unmention_data": {},
                "views": {
-                "count": "47860",
+                "count": "47872",
                 "state": "EnabledWithCount"
                }
               }
@@ -3733,7 +4114,7 @@
             }
            },
            "entryId": "tweet-1618001955837583365",
-           "sortIndex": "2119539096178130914"
+           "sortIndex": "2134352344043749345"
           },
           {
            "content": {
@@ -3758,7 +4139,7 @@
                    "value": {
                     "image_value": {
                      "height": 144,
-                     "url": "https://pbs.twimg.com/card_img/2117605436278861825/FuvCqhBw?format=jpg&name=144x144_2",
+                     "url": "https://pbs.twimg.com/card_img/2133598397596868608/-lJa7LgN?format=jpg&name=144x144_2",
                      "width": 144
                     },
                     "type": "IMAGE"
@@ -3783,7 +4164,7 @@
                    "value": {
                     "image_value": {
                      "height": 420,
-                     "url": "https://pbs.twimg.com/card_img/2117605436278861825/FuvCqhBw?format=jpg&name=420x420_2",
+                     "url": "https://pbs.twimg.com/card_img/2133598397596868608/-lJa7LgN?format=jpg&name=420x420_2",
                      "width": 420
                     },
                     "type": "IMAGE"
@@ -3794,7 +4175,7 @@
                    "value": {
                     "image_value": {
                      "height": 640,
-                     "url": "https://pbs.twimg.com/card_img/2117605436278861825/FuvCqhBw?format=jpg&name=orig",
+                     "url": "https://pbs.twimg.com/card_img/2133598397596868608/-lJa7LgN?format=jpg&name=orig",
                      "width": 1280
                     },
                     "type": "IMAGE"
@@ -3816,7 +4197,7 @@
                    "value": {
                     "image_value": {
                      "height": 100,
-                     "url": "https://pbs.twimg.com/card_img/2117605436278861825/FuvCqhBw?format=jpg&name=100x100_2",
+                     "url": "https://pbs.twimg.com/card_img/2133598397596868608/-lJa7LgN?format=jpg&name=100x100_2",
                      "width": 100
                     },
                     "type": "IMAGE"
@@ -3827,7 +4208,7 @@
                    "value": {
                     "image_value": {
                      "height": 640,
-                     "url": "https://pbs.twimg.com/card_img/2117605436278861825/FuvCqhBw?format=png&name=2048x2048_2_exp",
+                     "url": "https://pbs.twimg.com/card_img/2133598397596868608/-lJa7LgN?format=png&name=2048x2048_2_exp",
                      "width": 1280
                     },
                     "type": "IMAGE"
@@ -3978,7 +4359,7 @@
                      "translator_type": "none"
                     },
                     "relationship_counts": {
-                     "followers": 87461,
+                     "followers": 87483,
                      "following": 48
                     },
                     "relationship_perspectives": {
@@ -3995,7 +4376,7 @@
                     "super_following": false,
                     "tweet_counts": {
                      "media_tweets": 226,
-                     "tweets": 1799
+                     "tweets": 1800
                     },
                     "verification": {
                      "verified": false
@@ -4076,7 +4457,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -4093,7 +4474,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -4167,10 +4548,9 @@
                 "eligibility": "IneligibleNotVerified"
                },
                "rest_id": "1616118291906412555",
-               "source": "<a href=\"https://prod8.sprinklr.com/\" rel=\"nofollow\">Sprinklr Care</a>",
                "unmention_data": {},
                "views": {
-                "count": "19953",
+                "count": "19961",
                 "state": "EnabledWithCount"
                }
               }
@@ -4178,7 +4558,7 @@
             }
            },
            "entryId": "tweet-1616118291906412555",
-           "sortIndex": "2119539096178130913"
+           "sortIndex": "2134352344043749344"
           },
           {
            "content": {
@@ -4262,7 +4642,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -4279,7 +4659,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -4305,7 +4685,7 @@
                },
                "is_translatable": false,
                "legacy": {
-                "bookmark_count": 21,
+                "bookmark_count": 20,
                 "bookmarked": false,
                 "conversation_id_str": "1600852705806802947",
                 "created_at": "Thu Dec 08 14:00:02 +0000 2022",
@@ -4531,7 +4911,7 @@
                   }
                  ]
                 },
-                "favorite_count": 664,
+                "favorite_count": 661,
                 "favorited": false,
                 "full_text": "🎯 The road to Dart 3 ✨\n\nDart 3, expected by mid 2023, will only support sound null safety.\n\nLearn more about how Dart's sound safety compares to other languages, and how we're preparing for this major release in the blog by @MiSvTh → https://t.co/YPm8KsdIfG https://t.co/XbEawQ1Qi9",
                 "id_str": "1600852705806802947",
@@ -4558,7 +4938,7 @@
             }
            },
            "entryId": "tweet-1600852705806802947",
-           "sortIndex": "2119539096178130912"
+           "sortIndex": "2134352344043749343"
           },
           {
            "content": {
@@ -4642,7 +5022,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -4659,7 +5039,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -4747,7 +5127,7 @@
                    "result": {
                     "__typename": "User",
                     "action_counts": {
-                     "favorites_count": 3437
+                     "favorites_count": 3449
                     },
                     "affiliates_highlighted_label": {},
                     "avatar": {
@@ -4800,7 +5180,7 @@
                      "translator_type": "none"
                     },
                     "relationship_counts": {
-                     "followers": 46005,
+                     "followers": 46348,
                      "following": 99
                     },
                     "relationship_perspectives": {
@@ -4816,8 +5196,8 @@
                     "super_followed_by": false,
                     "super_following": false,
                     "tweet_counts": {
-                     "media_tweets": 890,
-                     "tweets": 7455
+                     "media_tweets": 893,
+                     "tweets": 7480
                     },
                     "verification": {
                      "verified": false
@@ -4842,7 +5222,7 @@
                  },
                  "is_translatable": false,
                  "legacy": {
-                  "bookmark_count": 14,
+                  "bookmark_count": 15,
                   "bookmarked": false,
                   "conversation_id_str": "1598104634505433089",
                   "created_at": "Thu Dec 01 00:00:10 +0000 2022",
@@ -4921,7 +5301,7 @@
             }
            },
            "entryId": "tweet-1598451879285084186",
-           "sortIndex": "2119539096178130911"
+           "sortIndex": "2134352344043749342"
           },
           {
            "content": {
@@ -4939,6 +5319,522 @@
               "result": {
                "__typename": "Tweet",
                "card": {
+                "legacy": {
+                 "binding_values": [
+                  {
+                   "key": "photo_image_full_size_large",
+                   "value": {
+                    "image_value": {
+                     "height": 350,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=800x419",
+                     "width": 668
+                    },
+                    "type": "IMAGE"
+                   }
+                  },
+                  {
+                   "key": "app_star_rating",
+                   "value": {
+                    "string_value": "4.82301",
+                    "type": "STRING"
+                   }
+                  },
+                  {
+                   "key": "thumbnail_image",
+                   "value": {
+                    "image_value": {
+                     "height": 145,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=280x150",
+                     "width": 280
+                    },
+                    "type": "IMAGE"
+                   }
+                  },
+                  {
+                   "key": "description",
+                   "value": {
+                    "string_value": "The Google Summer of Code (GSoC) program focuses on engaging new developers worldwide with open source software development. Google…",
+                    "type": "STRING"
+                   }
+                  },
+                  {
+                   "key": "domain",
+                   "value": {
+                    "string_value": "medium.com",
+                    "type": "STRING"
+                   }
+                  },
+                  {
+                   "key": "app_is_free",
+                   "value": {
+                    "string_value": "true",
+                    "type": "STRING"
+                   }
+                  },
+                  {
+                   "key": "thumbnail_image_large",
+                   "value": {
+                    "image_value": {
+                     "height": 312,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=600x600",
+                     "width": 600
+                    },
+                    "type": "IMAGE"
+                   }
+                  },
+                  {
+                   "key": "summary_photo_image_small",
+                   "value": {
+                    "image_value": {
+                     "height": 202,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=386x202",
+                     "width": 386
+                    },
+                    "type": "IMAGE"
+                   }
+                  },
+                  {
+                   "key": "thumbnail_image_original",
+                   "value": {
+                    "image_value": {
+                     "height": 350,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=orig",
+                     "width": 674
+                    },
+                    "type": "IMAGE"
+                   }
+                  },
+                  {
+                   "key": "site",
+                   "value": {
+                    "scribe_key": "publisher_id",
+                    "type": "USER",
+                    "user_value": {
+                     "id_str": "376585411",
+                     "path": []
+                    }
+                   }
+                  },
+                  {
+                   "key": "photo_image_full_size_small",
+                   "value": {
+                    "image_value": {
+                     "height": 202,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=386x202",
+                     "width": 386
+                    },
+                    "type": "IMAGE"
+                   }
+                  },
+                  {
+                   "key": "summary_photo_image_large",
+                   "value": {
+                    "image_value": {
+                     "height": 350,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=800x419",
+                     "width": 668
+                    },
+                    "type": "IMAGE"
+                   }
+                  },
+                  {
+                   "key": "thumbnail_image_small",
+                   "value": {
+                    "image_value": {
+                     "height": 75,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=144x144",
+                     "width": 144
+                    },
+                    "type": "IMAGE"
+                   }
+                  },
+                  {
+                   "key": "app_num_ratings",
+                   "value": {
+                    "string_value": "157,837",
+                    "type": "STRING"
+                   }
+                  },
+                  {
+                   "key": "app_price_amount",
+                   "value": {
+                    "string_value": "0.0",
+                    "type": "STRING"
+                   }
+                  },
+                  {
+                   "key": "thumbnail_image_x_large",
+                   "value": {
+                    "image_value": {
+                     "height": 350,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=2048x2048_2_exp",
+                     "width": 674
+                    },
+                    "type": "IMAGE"
+                   }
+                  },
+                  {
+                   "key": "photo_image_full_size_original",
+                   "value": {
+                    "image_value": {
+                     "height": 350,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=orig",
+                     "width": 674
+                    },
+                    "type": "IMAGE"
+                   }
+                  },
+                  {
+                   "key": "vanity_url",
+                   "value": {
+                    "scribe_key": "vanity_url",
+                    "string_value": "medium.com",
+                    "type": "STRING"
+                   }
+                  },
+                  {
+                   "key": "photo_image_full_size",
+                   "value": {
+                    "image_value": {
+                     "height": 314,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=600x314",
+                     "width": 600
+                    },
+                    "type": "IMAGE"
+                   }
+                  },
+                  {
+                   "key": "app_name",
+                   "value": {
+                    "string_value": "Medium: Read & Write Stories",
+                    "type": "STRING"
+                   }
+                  },
+                  {
+                   "key": "thumbnail_image_color",
+                   "value": {
+                    "image_color_value": {
+                     "palette": [
+                      {
+                       "percentage": 56.79,
+                       "rgb": {
+                        "blue": 255,
+                        "green": 255,
+                        "red": 255
+                       }
+                      },
+                      {
+                       "percentage": 14.33,
+                       "rgb": {
+                        "blue": 157,
+                        "green": 90,
+                        "red": 5
+                       }
+                      },
+                      {
+                       "percentage": 12.95,
+                       "rgb": {
+                        "blue": 0,
+                        "green": 171,
+                        "red": 249
+                       }
+                      },
+                      {
+                       "percentage": 7.21,
+                       "rgb": {
+                        "blue": 0,
+                        "green": 116,
+                        "red": 227
+                       }
+                      },
+                      {
+                       "percentage": 4.92,
+                       "rgb": {
+                        "blue": 255,
+                        "green": 196,
+                        "red": 65
+                       }
+                      }
+                     ]
+                    },
+                    "type": "IMAGE_COLOR"
+                   }
+                  },
+                  {
+                   "key": "title",
+                   "value": {
+                    "string_value": "Google Summer of Code 2022 Results",
+                    "type": "STRING"
+                   }
+                  },
+                  {
+                   "key": "app_price_currency",
+                   "value": {
+                    "string_value": "USD",
+                    "type": "STRING"
+                   }
+                  },
+                  {
+                   "key": "summary_photo_image_color",
+                   "value": {
+                    "image_color_value": {
+                     "palette": [
+                      {
+                       "percentage": 56.79,
+                       "rgb": {
+                        "blue": 255,
+                        "green": 255,
+                        "red": 255
+                       }
+                      },
+                      {
+                       "percentage": 14.33,
+                       "rgb": {
+                        "blue": 157,
+                        "green": 90,
+                        "red": 5
+                       }
+                      },
+                      {
+                       "percentage": 12.95,
+                       "rgb": {
+                        "blue": 0,
+                        "green": 171,
+                        "red": 249
+                       }
+                      },
+                      {
+                       "percentage": 7.21,
+                       "rgb": {
+                        "blue": 0,
+                        "green": 116,
+                        "red": 227
+                       }
+                      },
+                      {
+                       "percentage": 4.92,
+                       "rgb": {
+                        "blue": 255,
+                        "green": 196,
+                        "red": 65
+                       }
+                      }
+                     ]
+                    },
+                    "type": "IMAGE_COLOR"
+                   }
+                  },
+                  {
+                   "key": "summary_photo_image_x_large",
+                   "value": {
+                    "image_value": {
+                     "height": 350,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=2048x2048_2_exp",
+                     "width": 674
+                    },
+                    "type": "IMAGE"
+                   }
+                  },
+                  {
+                   "key": "summary_photo_image",
+                   "value": {
+                    "image_value": {
+                     "height": 314,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=600x314",
+                     "width": 600
+                    },
+                    "type": "IMAGE"
+                   }
+                  },
+                  {
+                   "key": "photo_image_full_size_color",
+                   "value": {
+                    "image_color_value": {
+                     "palette": [
+                      {
+                       "percentage": 56.79,
+                       "rgb": {
+                        "blue": 255,
+                        "green": 255,
+                        "red": 255
+                       }
+                      },
+                      {
+                       "percentage": 14.33,
+                       "rgb": {
+                        "blue": 157,
+                        "green": 90,
+                        "red": 5
+                       }
+                      },
+                      {
+                       "percentage": 12.95,
+                       "rgb": {
+                        "blue": 0,
+                        "green": 171,
+                        "red": 249
+                       }
+                      },
+                      {
+                       "percentage": 7.21,
+                       "rgb": {
+                        "blue": 0,
+                        "green": 116,
+                        "red": 227
+                       }
+                      },
+                      {
+                       "percentage": 4.92,
+                       "rgb": {
+                        "blue": 255,
+                        "green": 196,
+                        "red": 65
+                       }
+                      }
+                     ]
+                    },
+                    "type": "IMAGE_COLOR"
+                   }
+                  },
+                  {
+                   "key": "photo_image_full_size_x_large",
+                   "value": {
+                    "image_value": {
+                     "height": 350,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=2048x2048_2_exp",
+                     "width": 674
+                    },
+                    "type": "IMAGE"
+                   }
+                  },
+                  {
+                   "key": "card_url",
+                   "value": {
+                    "scribe_key": "card_url",
+                    "string_value": "https://t.co/0o8GTzvkf1",
+                    "type": "STRING"
+                   }
+                  },
+                  {
+                   "key": "summary_photo_image_original",
+                   "value": {
+                    "image_value": {
+                     "height": 350,
+                     "url": "https://pbs.twimg.com/card_img/2133183915091464192/lxkwkDX2?format=png&name=orig",
+                     "width": 674
+                    },
+                    "type": "IMAGE"
+                   }
+                  }
+                 ],
+                 "card_platform": {
+                  "platform": {
+                   "audience": {
+                    "name": "production"
+                   },
+                   "device": {
+                    "name": "Swift",
+                    "version": "12"
+                   }
+                  }
+                 },
+                 "name": "summary_large_image",
+                 "url": "https://t.co/0o8GTzvkf1",
+                 "user_refs_results": [
+                  {
+                   "result": {
+                    "__typename": "User",
+                    "action_counts": {
+                     "favorites_count": 229
+                    },
+                    "affiliates_highlighted_label": {},
+                    "avatar": {
+                     "image_url": "https://pbs.twimg.com/profile_images/993555605078994945/Yr-pWI4G_normal.jpg"
+                    },
+                    "banner": {
+                     "image_url": "https://pbs.twimg.com/profile_banners/376585411/1707434265"
+                    },
+                    "core": {
+                     "created_at": "Tue Sep 20 04:21:29 +0000 2011",
+                     "name": "Dart Language",
+                     "screen_name": "dart_lang"
+                    },
+                    "follow_request_sent": false,
+                    "has_graduated_access": true,
+                    "id": "VXNlcjozNzY1ODU0MTE=",
+                    "is_blue_verified": false,
+                    "location": {
+                     "location": ""
+                    },
+                    "media_permissions": {
+                     "can_media_tag": true
+                    },
+                    "notifications_settings": {
+                     "notifications_enabled": false
+                    },
+                    "parody_commentary_fan_label": "None",
+                    "pinned_items": {},
+                    "possibly_sensitive": false,
+                    "privacy": {
+                     "protected": false
+                    },
+                    "profile_bio": {
+                     "description": "An approachable, portable, and productive language for high-quality apps on any platform",
+                     "entities": {
+                      "description": {},
+                      "url": {
+                       "urls": [
+                        {
+                         "display_url": "dart.dev",
+                         "expanded_url": "http://dart.dev",
+                         "indices": [
+                          0,
+                          23
+                         ],
+                         "url": "https://t.co/R18jZYXgD4"
+                        }
+                       ]
+                      }
+                     }
+                    },
+                    "profile_description_language": "en",
+                    "profile_image_shape": "Circle",
+                    "profile_metadata": {
+                     "profile_interstitial_type": ""
+                    },
+                    "profile_translation": {
+                     "translator_type": "none"
+                    },
+                    "relationship_counts": {
+                     "followers": 87483,
+                     "following": 48
+                    },
+                    "relationship_perspectives": {
+                     "blocked_by": false,
+                     "blocking": false,
+                     "followed_by": false,
+                     "following": false,
+                     "live_following": false,
+                     "muting": false
+                    },
+                    "rest_id": "376585411",
+                    "super_follow_eligible": false,
+                    "super_followed_by": false,
+                    "super_following": false,
+                    "tweet_counts": {
+                     "media_tweets": 226,
+                     "tweets": 1800
+                    },
+                    "verification": {
+                     "verified": false
+                    },
+                    "website": {
+                     "url": "https://t.co/R18jZYXgD4"
+                    }
+                   }
+                  }
+                 ]
+                },
                 "rest_id": "https://t.co/0o8GTzvkf1"
                },
                "cashtag_attachments": [],
@@ -5008,7 +5904,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -5025,7 +5921,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -5082,7 +5978,7 @@
                 "possibly_sensitive_editable": true,
                 "quote_count": 2,
                 "reply_count": 6,
-                "retweet_count": 32,
+                "retweet_count": 31,
                 "retweeted": false,
                 "user_id_str": "376585411"
                },
@@ -5099,7 +5995,7 @@
             }
            },
            "entryId": "tweet-1590405107115433985",
-           "sortIndex": "2119539096178130910"
+           "sortIndex": "2134352344043749341"
           },
           {
            "content": {
@@ -5124,7 +6020,7 @@
                    "value": {
                     "image_value": {
                      "height": 419,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=jpg&name=800x419",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=jpg&name=800x419",
                      "width": 800
                     },
                     "type": "IMAGE"
@@ -5133,7 +6029,7 @@
                   {
                    "key": "app_star_rating",
                    "value": {
-                    "string_value": "4.82345",
+                    "string_value": "4.82301",
                     "type": "STRING"
                    }
                   },
@@ -5142,7 +6038,7 @@
                    "value": {
                     "image_value": {
                      "height": 197,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=jpg&name=400x400",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=jpg&name=400x400",
                      "width": 400
                     },
                     "type": "IMAGE"
@@ -5174,7 +6070,7 @@
                    "value": {
                     "image_value": {
                      "height": 296,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=jpg&name=600x600",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=jpg&name=600x600",
                      "width": 600
                     },
                     "type": "IMAGE"
@@ -5185,7 +6081,7 @@
                    "value": {
                     "image_value": {
                      "height": 202,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=jpg&name=386x202",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=jpg&name=386x202",
                      "width": 386
                     },
                     "type": "IMAGE"
@@ -5196,7 +6092,7 @@
                    "value": {
                     "image_value": {
                      "height": 591,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=jpg&name=orig",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=jpg&name=orig",
                      "width": 1200
                     },
                     "type": "IMAGE"
@@ -5218,7 +6114,7 @@
                    "value": {
                     "image_value": {
                      "height": 202,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=jpg&name=386x202",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=jpg&name=386x202",
                      "width": 386
                     },
                     "type": "IMAGE"
@@ -5229,7 +6125,7 @@
                    "value": {
                     "image_value": {
                      "height": 419,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=jpg&name=800x419",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=jpg&name=800x419",
                      "width": 800
                     },
                     "type": "IMAGE"
@@ -5240,7 +6136,7 @@
                    "value": {
                     "image_value": {
                      "height": 71,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=jpg&name=144x144",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=jpg&name=144x144",
                      "width": 144
                     },
                     "type": "IMAGE"
@@ -5249,7 +6145,7 @@
                   {
                    "key": "app_num_ratings",
                    "value": {
-                    "string_value": "157,544",
+                    "string_value": "157,837",
                     "type": "STRING"
                    }
                   },
@@ -5265,7 +6161,7 @@
                    "value": {
                     "image_value": {
                      "height": 591,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=png&name=2048x2048_2_exp",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=png&name=2048x2048_2_exp",
                      "width": 1200
                     },
                     "type": "IMAGE"
@@ -5276,7 +6172,7 @@
                    "value": {
                     "image_value": {
                      "height": 591,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=jpg&name=orig",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=jpg&name=orig",
                      "width": 1200
                     },
                     "type": "IMAGE"
@@ -5295,7 +6191,7 @@
                    "value": {
                     "image_value": {
                      "height": 314,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=jpg&name=600x314",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=jpg&name=600x314",
                      "width": 600
                     },
                     "type": "IMAGE"
@@ -5427,7 +6323,7 @@
                    "value": {
                     "image_value": {
                      "height": 591,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=png&name=2048x2048_2_exp",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=png&name=2048x2048_2_exp",
                      "width": 1200
                     },
                     "type": "IMAGE"
@@ -5438,7 +6334,7 @@
                    "value": {
                     "image_value": {
                      "height": 314,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=jpg&name=600x314",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=jpg&name=600x314",
                      "width": 600
                     },
                     "type": "IMAGE"
@@ -5499,7 +6395,7 @@
                    "value": {
                     "image_value": {
                      "height": 591,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=png&name=2048x2048_2_exp",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=png&name=2048x2048_2_exp",
                      "width": 1200
                     },
                     "type": "IMAGE"
@@ -5518,7 +6414,7 @@
                    "value": {
                     "image_value": {
                      "height": 591,
-                     "url": "https://pbs.twimg.com/card_img/2119406494806368256/HT8HXKA8?format=jpg&name=orig",
+                     "url": "https://pbs.twimg.com/card_img/2132412336204070912/UGXtufjO?format=jpg&name=orig",
                      "width": 1200
                     },
                     "type": "IMAGE"
@@ -5604,7 +6500,7 @@
                      "translator_type": "none"
                     },
                     "relationship_counts": {
-                     "followers": 87461,
+                     "followers": 87483,
                      "following": 48
                     },
                     "relationship_perspectives": {
@@ -5621,7 +6517,7 @@
                     "super_following": false,
                     "tweet_counts": {
                      "media_tweets": 226,
-                     "tweets": 1799
+                     "tweets": 1800
                     },
                     "verification": {
                      "verified": false
@@ -5702,7 +6598,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -5719,7 +6615,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -5784,7 +6680,6 @@
                 "eligibility": "IneligibleNotVerified"
                },
                "rest_id": "1578087882459254784",
-               "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
                "unmention_data": {},
                "views": {
                 "state": "Enabled"
@@ -5794,7 +6689,7 @@
             }
            },
            "entryId": "tweet-1578087882459254784",
-           "sortIndex": "2119539096178130909"
+           "sortIndex": "2134352344043749340"
           },
           {
            "content": {
@@ -5878,7 +6773,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -5895,7 +6790,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -5959,14 +6854,14 @@
                    "result": {
                     "__typename": "User",
                     "action_counts": {
-                     "favorites_count": 17097
+                     "favorites_count": 17150
                     },
                     "affiliates_highlighted_label": {},
                     "avatar": {
                      "image_url": "https://pbs.twimg.com/profile_images/1321163587679784960/0ZxKlEKB_normal.jpg"
                     },
                     "banner": {
-                     "image_url": "https://pbs.twimg.com/profile_banners/11348282/1788992290"
+                     "image_url": "https://pbs.twimg.com/profile_banners/11348282/1796679836"
                     },
                     "core": {
                      "created_at": "Wed Dec 19 20:20:32 +0000 2007",
@@ -5987,7 +6882,11 @@
                      "notifications_enabled": false
                     },
                     "parody_commentary_fan_label": "None",
-                    "pinned_items": {},
+                    "pinned_items": {
+                     "tweet_ids_str": [
+                      "2130037478379663637"
+                     ]
+                    },
                     "possibly_sensitive": false,
                     "privacy": {
                      "protected": false
@@ -6020,7 +6919,7 @@
                      "translator_type": "regular"
                     },
                     "relationship_counts": {
-                     "followers": 92270316,
+                     "followers": 92016388,
                      "following": 115
                     },
                     "relationship_perspectives": {
@@ -6036,8 +6935,8 @@
                     "super_followed_by": false,
                     "super_following": false,
                     "tweet_counts": {
-                     "media_tweets": 28243,
-                     "tweets": 74523
+                     "media_tweets": 28295,
+                     "tweets": 74667
                     },
                     "verification": {
                      "verified": false,
@@ -6063,7 +6962,7 @@
                  },
                  "is_translatable": false,
                  "legacy": {
-                  "bookmark_count": 3684,
+                  "bookmark_count": 3667,
                   "bookmarked": false,
                   "conversation_id_str": "1574539270987173903",
                   "created_at": "Mon Sep 26 23:19:50 +0000 2022",
@@ -6252,7 +7151,7 @@
                     }
                    ]
                   },
-                  "favorite_count": 228662,
+                  "favorite_count": 228201,
                   "favorited": false,
                   "full_text": "IMPACT SUCCESS! Watch from #DARTMIssion’s DRACO Camera, as the vending machine-sized spacecraft successfully collides with asteroid Dimorphos, which is the size of a football stadium and poses no threat to Earth. https://t.co/7bXipPkjWD",
                   "id_str": "1574539270987173903",
@@ -6260,9 +7159,9 @@
                   "lang": "en",
                   "possibly_sensitive": false,
                   "possibly_sensitive_editable": true,
-                  "quote_count": 12456,
-                  "reply_count": 7432,
-                  "retweet_count": 47829,
+                  "quote_count": 12457,
+                  "reply_count": 7410,
+                  "retweet_count": 47725,
                   "retweeted": false,
                   "user_id_str": "11348282"
                  },
@@ -6283,7 +7182,7 @@
             }
            },
            "entryId": "tweet-1574541834587705344",
-           "sortIndex": "2119539096178130908"
+           "sortIndex": "2134352344043749339"
           },
           {
            "content": {
@@ -6367,7 +7266,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -6384,7 +7283,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -6625,7 +7524,7 @@
                   }
                  ]
                 },
-                "favorite_count": 784,
+                "favorite_count": 783,
                 "favorited": false,
                 "full_text": "🥳 Announcing Dart 2.18!\n\nDive into the all-new features:\n\n🍏 Direct interoperability from Dart to Objective-C and Swift \n⏱ Important null safety language roadmap update\n\nGet the details → https://t.co/bG2HAKFbIe https://t.co/ri3CpJFXV6",
                 "id_str": "1564681851201110019",
@@ -6635,7 +7534,7 @@
                 "possibly_sensitive_editable": true,
                 "quote_count": 14,
                 "reply_count": 10,
-                "retweet_count": 172,
+                "retweet_count": 171,
                 "retweeted": false,
                 "user_id_str": "376585411"
                },
@@ -6652,7 +7551,7 @@
             }
            },
            "entryId": "tweet-1564681851201110019",
-           "sortIndex": "2119539096178130907"
+           "sortIndex": "2134352344043749338"
           },
           {
            "content": {
@@ -6736,7 +7635,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -6753,7 +7652,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -6804,7 +7703,6 @@
                 "eligibility": "IneligibleNotVerified"
                },
                "rest_id": "1559997316886474754",
-               "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
                "unmention_data": {},
                "views": {
                 "state": "Enabled"
@@ -6814,7 +7712,7 @@
             }
            },
            "entryId": "tweet-1559997316886474754",
-           "sortIndex": "2119539096178130906"
+           "sortIndex": "2134352344043749337"
           },
           {
            "content": {
@@ -6898,7 +7796,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -6915,7 +7813,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -7174,7 +8072,6 @@
                 "eligibility": "IneligibleNotVerified"
                },
                "rest_id": "1542900844600983554",
-               "source": "<a href=\"https://www.sprinklr.com\" rel=\"nofollow\">Sprinklr</a>",
                "unmention_data": {},
                "views": {
                 "state": "Enabled"
@@ -7184,7 +8081,7 @@
             }
            },
            "entryId": "tweet-1542900844600983554",
-           "sortIndex": "2119539096178130905"
+           "sortIndex": "2134352344043749336"
           },
           {
            "content": {
@@ -7268,7 +8165,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -7285,7 +8182,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -7536,7 +8433,7 @@
                 "possibly_sensitive_editable": true,
                 "quote_count": 0,
                 "reply_count": 1,
-                "retweet_count": 17,
+                "retweet_count": 16,
                 "retweeted": false,
                 "user_id_str": "376585411"
                },
@@ -7553,7 +8450,7 @@
             }
            },
            "entryId": "tweet-1527001075559047174",
-           "sortIndex": "2119539096178130904"
+           "sortIndex": "2134352344043749335"
           },
           {
            "content": {
@@ -7637,7 +8534,7 @@
                    "translator_type": "none"
                   },
                   "relationship_counts": {
-                   "followers": 87461,
+                   "followers": 87483,
                    "following": 48
                   },
                   "relationship_perspectives": {
@@ -7654,7 +8551,7 @@
                   "super_following": false,
                   "tweet_counts": {
                    "media_tweets": 226,
-                   "tweets": 1799
+                   "tweets": 1800
                   },
                   "verification": {
                    "verified": false
@@ -7997,7 +8894,7 @@
                   }
                  ]
                 },
-                "favorite_count": 519,
+                "favorite_count": 517,
                 "favorited": false,
                 "full_text": "🌟 Introducing Dart 2.17 🌟\n\nLearn all about new Dart SDK features:\n\n✔️ Language features\n✔️ Productivity tools\n✔️ Deeper &amp; broader platform integration\n\nGet started → https://t.co/67PSngV8hF https://t.co/pfjctQcvU0",
                 "id_str": "1524494558268121090",
@@ -8015,7 +8912,6 @@
                 "eligibility": "IneligibleNotVerified"
                },
                "rest_id": "1524494558268121090",
-               "source": "<a href=\"https://www.sprinklr.com\" rel=\"nofollow\">Sprinklr</a>",
                "unmention_data": {},
                "views": {
                 "state": "Enabled"
@@ -8025,731 +8921,27 @@
             }
            },
            "entryId": "tweet-1524494558268121090",
-           "sortIndex": "2119539096178130903"
-          },
-          {
-           "content": {
-            "__typename": "TimelineTimelineItem",
-            "clientEventInfo": {
-             "component": "organic_tweets",
-             "element": "tweet"
-            },
-            "entryType": "TimelineTimelineItem",
-            "itemContent": {
-             "__typename": "TimelineTweet",
-             "itemType": "TimelineTweet",
-             "tweetDisplayType": "Tweet",
-             "tweet_results": {
-              "result": {
-               "__typename": "Tweet",
-               "card": {
-                "legacy": {
-                 "binding_values": [
-                  {
-                   "key": "photo_image_full_size_large",
-                   "value": {
-                    "image_value": {
-                     "height": 213,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=800x419",
-                     "width": 406
-                    },
-                    "type": "IMAGE"
-                   }
-                  },
-                  {
-                   "key": "app_star_rating",
-                   "value": {
-                    "string_value": "4.82345",
-                    "type": "STRING"
-                   }
-                  },
-                  {
-                   "key": "thumbnail_image",
-                   "value": {
-                    "image_value": {
-                     "height": 148,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=240x240",
-                     "width": 240
-                    },
-                    "type": "IMAGE"
-                   }
-                  },
-                  {
-                   "key": "description",
-                   "value": {
-                    "string_value": "Google Summer of Code (GSoC) is a global program focused on bringing student developers into open source software development. Students are…",
-                    "type": "STRING"
-                   }
-                  },
-                  {
-                   "key": "domain",
-                   "value": {
-                    "string_value": "medium.com",
-                    "type": "STRING"
-                   }
-                  },
-                  {
-                   "key": "app_is_free",
-                   "value": {
-                    "string_value": "true",
-                    "type": "STRING"
-                   }
-                  },
-                  {
-                   "key": "thumbnail_image_large",
-                   "value": {
-                    "image_value": {
-                     "height": 627,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=1200x627",
-                     "width": 1200
-                    },
-                    "type": "IMAGE"
-                   }
-                  },
-                  {
-                   "key": "summary_photo_image_small",
-                   "value": {
-                    "image_value": {
-                     "height": 202,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=386x202",
-                     "width": 386
-                    },
-                    "type": "IMAGE"
-                   }
-                  },
-                  {
-                   "key": "thumbnail_image_original",
-                   "value": {
-                    "image_value": {
-                     "height": 250,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=orig",
-                     "width": 406
-                    },
-                    "type": "IMAGE"
-                   }
-                  },
-                  {
-                   "key": "site",
-                   "value": {
-                    "scribe_key": "publisher_id",
-                    "type": "USER",
-                    "user_value": {
-                     "id_str": "376585411",
-                     "path": []
-                    }
-                   }
-                  },
-                  {
-                   "key": "photo_image_full_size_small",
-                   "value": {
-                    "image_value": {
-                     "height": 202,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=386x202",
-                     "width": 386
-                    },
-                    "type": "IMAGE"
-                   }
-                  },
-                  {
-                   "key": "summary_photo_image_large",
-                   "value": {
-                    "image_value": {
-                     "height": 213,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=800x419",
-                     "width": 406
-                    },
-                    "type": "IMAGE"
-                   }
-                  },
-                  {
-                   "key": "thumbnail_image_small",
-                   "value": {
-                    "image_value": {
-                     "height": 62,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=100x100",
-                     "width": 100
-                    },
-                    "type": "IMAGE"
-                   }
-                  },
-                  {
-                   "key": "app_num_ratings",
-                   "value": {
-                    "string_value": "157,544",
-                    "type": "STRING"
-                   }
-                  },
-                  {
-                   "key": "app_price_amount",
-                   "value": {
-                    "string_value": "0.0",
-                    "type": "STRING"
-                   }
-                  },
-                  {
-                   "key": "thumbnail_image_x_large",
-                   "value": {
-                    "image_value": {
-                     "height": 250,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=2048x2048_2_exp",
-                     "width": 406
-                    },
-                    "type": "IMAGE"
-                   }
-                  },
-                  {
-                   "key": "photo_image_full_size_original",
-                   "value": {
-                    "image_value": {
-                     "height": 250,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=orig",
-                     "width": 406
-                    },
-                    "type": "IMAGE"
-                   }
-                  },
-                  {
-                   "key": "vanity_url",
-                   "value": {
-                    "scribe_key": "vanity_url",
-                    "string_value": "medium.com",
-                    "type": "STRING"
-                   }
-                  },
-                  {
-                   "key": "photo_image_full_size",
-                   "value": {
-                    "image_value": {
-                     "height": 213,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=800x419",
-                     "width": 406
-                    },
-                    "type": "IMAGE"
-                   }
-                  },
-                  {
-                   "key": "app_name",
-                   "value": {
-                    "string_value": "Medium: Read & Write Stories",
-                    "type": "STRING"
-                   }
-                  },
-                  {
-                   "key": "thumbnail_image_color",
-                   "value": {
-                    "image_color_value": {
-                     "palette": [
-                      {
-                       "percentage": 6.61,
-                       "rgb": {
-                        "blue": 255,
-                        "green": 214,
-                        "red": 38
-                       }
-                      },
-                      {
-                       "percentage": 4.9,
-                       "rgb": {
-                        "blue": 196,
-                        "green": 187,
-                        "red": 163
-                       }
-                      },
-                      {
-                       "percentage": 4.03,
-                       "rgb": {
-                        "blue": 58,
-                        "green": 64,
-                        "red": 65
-                       }
-                      },
-                      {
-                       "percentage": 2.93,
-                       "rgb": {
-                        "blue": 0,
-                        "green": 131,
-                        "red": 237
-                       }
-                      },
-                      {
-                       "percentage": 2.73,
-                       "rgb": {
-                        "blue": 123,
-                        "green": 189,
-                        "red": 2
-                       }
-                      }
-                     ]
-                    },
-                    "type": "IMAGE_COLOR"
-                   }
-                  },
-                  {
-                   "key": "title",
-                   "value": {
-                    "string_value": "Contributors for Google Summer of Code 2022",
-                    "type": "STRING"
-                   }
-                  },
-                  {
-                   "key": "app_price_currency",
-                   "value": {
-                    "string_value": "USD",
-                    "type": "STRING"
-                   }
-                  },
-                  {
-                   "key": "summary_photo_image_color",
-                   "value": {
-                    "image_color_value": {
-                     "palette": [
-                      {
-                       "percentage": 6.61,
-                       "rgb": {
-                        "blue": 255,
-                        "green": 214,
-                        "red": 38
-                       }
-                      },
-                      {
-                       "percentage": 4.9,
-                       "rgb": {
-                        "blue": 196,
-                        "green": 187,
-                        "red": 163
-                       }
-                      },
-                      {
-                       "percentage": 4.03,
-                       "rgb": {
-                        "blue": 58,
-                        "green": 64,
-                        "red": 65
-                       }
-                      },
-                      {
-                       "percentage": 2.93,
-                       "rgb": {
-                        "blue": 0,
-                        "green": 131,
-                        "red": 237
-                       }
-                      },
-                      {
-                       "percentage": 2.73,
-                       "rgb": {
-                        "blue": 123,
-                        "green": 189,
-                        "red": 2
-                       }
-                      }
-                     ]
-                    },
-                    "type": "IMAGE_COLOR"
-                   }
-                  },
-                  {
-                   "key": "summary_photo_image_x_large",
-                   "value": {
-                    "image_value": {
-                     "height": 250,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=2048x2048_2_exp",
-                     "width": 406
-                    },
-                    "type": "IMAGE"
-                   }
-                  },
-                  {
-                   "key": "summary_photo_image",
-                   "value": {
-                    "image_value": {
-                     "height": 213,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=800x419",
-                     "width": 406
-                    },
-                    "type": "IMAGE"
-                   }
-                  },
-                  {
-                   "key": "photo_image_full_size_color",
-                   "value": {
-                    "image_color_value": {
-                     "palette": [
-                      {
-                       "percentage": 6.61,
-                       "rgb": {
-                        "blue": 255,
-                        "green": 214,
-                        "red": 38
-                       }
-                      },
-                      {
-                       "percentage": 4.9,
-                       "rgb": {
-                        "blue": 196,
-                        "green": 187,
-                        "red": 163
-                       }
-                      },
-                      {
-                       "percentage": 4.03,
-                       "rgb": {
-                        "blue": 58,
-                        "green": 64,
-                        "red": 65
-                       }
-                      },
-                      {
-                       "percentage": 2.93,
-                       "rgb": {
-                        "blue": 0,
-                        "green": 131,
-                        "red": 237
-                       }
-                      },
-                      {
-                       "percentage": 2.73,
-                       "rgb": {
-                        "blue": 123,
-                        "green": 189,
-                        "red": 2
-                       }
-                      }
-                     ]
-                    },
-                    "type": "IMAGE_COLOR"
-                   }
-                  },
-                  {
-                   "key": "photo_image_full_size_x_large",
-                   "value": {
-                    "image_value": {
-                     "height": 250,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=2048x2048_2_exp",
-                     "width": 406
-                    },
-                    "type": "IMAGE"
-                   }
-                  },
-                  {
-                   "key": "card_url",
-                   "value": {
-                    "scribe_key": "card_url",
-                    "string_value": "https://t.co/7OXXx7WHvz",
-                    "type": "STRING"
-                   }
-                  },
-                  {
-                   "key": "summary_photo_image_original",
-                   "value": {
-                    "image_value": {
-                     "height": 250,
-                     "url": "https://pbs.twimg.com/card_img/2117594177882275840/JVdJowC5?format=png&name=orig",
-                     "width": 406
-                    },
-                    "type": "IMAGE"
-                   }
-                  }
-                 ],
-                 "card_platform": {
-                  "platform": {
-                   "audience": {
-                    "name": "production"
-                   },
-                   "device": {
-                    "name": "Swift",
-                    "version": "12"
-                   }
-                  }
-                 },
-                 "name": "summary_large_image",
-                 "url": "https://t.co/7OXXx7WHvz",
-                 "user_refs_results": [
-                  {
-                   "result": {
-                    "__typename": "User",
-                    "action_counts": {
-                     "favorites_count": 229
-                    },
-                    "affiliates_highlighted_label": {},
-                    "avatar": {
-                     "image_url": "https://pbs.twimg.com/profile_images/993555605078994945/Yr-pWI4G_normal.jpg"
-                    },
-                    "banner": {
-                     "image_url": "https://pbs.twimg.com/profile_banners/376585411/1707434265"
-                    },
-                    "core": {
-                     "created_at": "Tue Sep 20 04:21:29 +0000 2011",
-                     "name": "Dart Language",
-                     "screen_name": "dart_lang"
-                    },
-                    "follow_request_sent": false,
-                    "has_graduated_access": true,
-                    "id": "VXNlcjozNzY1ODU0MTE=",
-                    "is_blue_verified": false,
-                    "location": {
-                     "location": ""
-                    },
-                    "media_permissions": {
-                     "can_media_tag": true
-                    },
-                    "notifications_settings": {
-                     "notifications_enabled": false
-                    },
-                    "parody_commentary_fan_label": "None",
-                    "pinned_items": {},
-                    "possibly_sensitive": false,
-                    "privacy": {
-                     "protected": false
-                    },
-                    "profile_bio": {
-                     "description": "An approachable, portable, and productive language for high-quality apps on any platform",
-                     "entities": {
-                      "description": {},
-                      "url": {
-                       "urls": [
-                        {
-                         "display_url": "dart.dev",
-                         "expanded_url": "http://dart.dev",
-                         "indices": [
-                          0,
-                          23
-                         ],
-                         "url": "https://t.co/R18jZYXgD4"
-                        }
-                       ]
-                      }
-                     }
-                    },
-                    "profile_description_language": "en",
-                    "profile_image_shape": "Circle",
-                    "profile_metadata": {
-                     "profile_interstitial_type": ""
-                    },
-                    "profile_translation": {
-                     "translator_type": "none"
-                    },
-                    "relationship_counts": {
-                     "followers": 87461,
-                     "following": 48
-                    },
-                    "relationship_perspectives": {
-                     "blocked_by": false,
-                     "blocking": false,
-                     "followed_by": false,
-                     "following": false,
-                     "live_following": false,
-                     "muting": false
-                    },
-                    "rest_id": "376585411",
-                    "super_follow_eligible": false,
-                    "super_followed_by": false,
-                    "super_following": false,
-                    "tweet_counts": {
-                     "media_tweets": 226,
-                     "tweets": 1799
-                    },
-                    "verification": {
-                     "verified": false
-                    },
-                    "website": {
-                     "url": "https://t.co/R18jZYXgD4"
-                    }
-                   }
-                  }
-                 ]
-                },
-                "rest_id": "https://t.co/7OXXx7WHvz"
-               },
-               "cashtag_attachments": [],
-               "core": {
-                "user_results": {
-                 "result": {
-                  "__typename": "User",
-                  "action_counts": {
-                   "favorites_count": 229
-                  },
-                  "affiliates_highlighted_label": {},
-                  "avatar": {
-                   "image_url": "https://pbs.twimg.com/profile_images/993555605078994945/Yr-pWI4G_normal.jpg"
-                  },
-                  "banner": {
-                   "image_url": "https://pbs.twimg.com/profile_banners/376585411/1707434265"
-                  },
-                  "core": {
-                   "created_at": "Tue Sep 20 04:21:29 +0000 2011",
-                   "name": "Dart Language",
-                   "screen_name": "dart_lang"
-                  },
-                  "follow_request_sent": false,
-                  "has_graduated_access": true,
-                  "id": "VXNlcjozNzY1ODU0MTE=",
-                  "is_blue_verified": false,
-                  "location": {
-                   "location": ""
-                  },
-                  "media_permissions": {
-                   "can_media_tag": true
-                  },
-                  "notifications_settings": {
-                   "notifications_enabled": false
-                  },
-                  "parody_commentary_fan_label": "None",
-                  "pinned_items": {},
-                  "possibly_sensitive": false,
-                  "privacy": {
-                   "protected": false
-                  },
-                  "profile_bio": {
-                   "description": "An approachable, portable, and productive language for high-quality apps on any platform",
-                   "entities": {
-                    "description": {},
-                    "url": {
-                     "urls": [
-                      {
-                       "display_url": "dart.dev",
-                       "expanded_url": "http://dart.dev",
-                       "indices": [
-                        0,
-                        23
-                       ],
-                       "url": "https://t.co/R18jZYXgD4"
-                      }
-                     ]
-                    }
-                   }
-                  },
-                  "profile_description_language": "en",
-                  "profile_image_shape": "Circle",
-                  "profile_metadata": {
-                   "profile_interstitial_type": ""
-                  },
-                  "profile_translation": {
-                   "translator_type": "none"
-                  },
-                  "relationship_counts": {
-                   "followers": 87461,
-                   "following": 48
-                  },
-                  "relationship_perspectives": {
-                   "blocked_by": false,
-                   "blocking": false,
-                   "followed_by": false,
-                   "following": false,
-                   "live_following": false,
-                   "muting": false
-                  },
-                  "rest_id": "376585411",
-                  "super_follow_eligible": false,
-                  "super_followed_by": false,
-                  "super_following": false,
-                  "tweet_counts": {
-                   "media_tweets": 226,
-                   "tweets": 1799
-                  },
-                  "verification": {
-                   "verified": false
-                  },
-                  "website": {
-                   "url": "https://t.co/R18jZYXgD4"
-                  }
-                 }
-                }
-               },
-               "edit_control": {
-                "edit_tweet_ids": [
-                 "1513592722057277456"
-                ],
-                "editable_until_msecs": "1649705400788",
-                "edits_remaining": "5",
-                "is_edit_eligible": true
-               },
-               "grok_analysis_button": true,
-               "grok_annotations": {},
-               "grok_translated_post_with_availability": {
-                "is_available": false
-               },
-               "is_translatable": false,
-               "legacy": {
-                "bookmark_count": 3,
-                "bookmarked": false,
-                "conversation_id_str": "1513592722057277456",
-                "created_at": "Mon Apr 11 19:00:00 +0000 2022",
-                "display_text_range": [
-                 0,
-                 251
-                ],
-                "entities": {
-                 "hashtags": [
-                  {
-                   "indices": [
-                    79,
-                    84
-                   ],
-                   "text": "GSoC"
-                  }
-                 ],
-                 "urls": [
-                  {
-                   "display_url": "medium.com/dartlang/contr…",
-                   "expanded_url": "https://medium.com/dartlang/contributors-for-google-summer-of-code-2022-17e777f043f0",
-                   "indices": [
-                    228,
-                    251
-                   ],
-                   "url": "https://t.co/7OXXx7WHvz"
-                  }
-                 ]
-                },
-                "favorite_count": 66,
-                "favorited": false,
-                "full_text": "✨ Get ready for Google Summer of Code! ✨\n\nWant to write Dart code this summer? #GSoC sponsors new contributors to get mentored while working on an open source project! The application deadline is April 19th.\n\nLearn more here ↓  https://t.co/7OXXx7WHvz",
-                "id_str": "1513592722057277456",
-                "is_quote_status": false,
-                "lang": "en",
-                "possibly_sensitive": false,
-                "possibly_sensitive_editable": true,
-                "quote_count": 2,
-                "reply_count": 1,
-                "retweet_count": 23,
-                "retweeted": false,
-                "user_id_str": "376585411"
-               },
-               "quick_promote_eligibility": {
-                "eligibility": "IneligibleNotVerified"
-               },
-               "rest_id": "1513592722057277456",
-               "source": "<a href=\"https://www.sprinklr.com\" rel=\"nofollow\">Sprinklr</a>",
-               "unmention_data": {},
-               "views": {
-                "state": "Enabled"
-               }
-              }
-             }
-            }
-           },
-           "entryId": "tweet-1513592722057277456",
-           "sortIndex": "2119539096178130902"
+           "sortIndex": "2134352344043749334"
           },
           {
            "content": {
             "__typename": "TimelineTimelineCursor",
             "cursorType": "Top",
             "entryType": "TimelineTimelineCursor",
-            "value": "DAAHCgABHWodlANAJvoLAAIAAAATMTc1ODIxOTYyODM1NzMzMzQ3OAgAAwAAAAEAAA"
+            "value": "DAAHCgABHZ6-JgxAJvoLAAIAAAATMTc2NDkzODkwODc5MjUwODc2MwgAAwAAAAEAAA"
            },
-           "entryId": "cursor-top-2119539096178130922",
-           "sortIndex": "2119539096178130922"
+           "entryId": "cursor-top-2134352344043749354",
+           "sortIndex": "2134352344043749354"
           },
           {
            "content": {
             "__typename": "TimelineTimelineCursor",
             "cursorType": "Bottom",
             "entryType": "TimelineTimelineCursor",
-            "value": "DAAHCgABHWodlAM__9MLAAIAAAATMTUxMzU5MjcyMjA1NzI3NzQ1NQgAAwAAAAIAAA"
+            "value": "DAAHCgABHZ6-Jgw__9MLAAIAAAATMTUyNDQ5NDU1ODI2ODEyMTA4OQgAAwAAAAIAAA"
            },
-           "entryId": "cursor-bottom-2119539096178130901",
-           "sortIndex": "2119539096178130901"
+           "entryId": "cursor-bottom-2134352344043749333",
+           "sortIndex": "2134352344043749333"
           }
          ],
          "type": "TimelineAddEntries"

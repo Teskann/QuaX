@@ -6,12 +6,11 @@ import 'package:quax/tweet/paginated_tweet_list.dart';
 import 'package:quax/tweet/tweet.dart';
 import 'package:quax/ui/dates.dart';
 
-import '../fixtures.dart';
+import '../profile/profile_content_test.dart' show profileTimeline, quaxTestsId;
 import 'pump_tweets.dart';
 import '../ui/pump_app.dart';
 
-List<TweetChain> _recordedLatestPosts() =>
-    Twitter.parseSearchTimeline(fixture('SearchTimeline', 'from-quax-tests').body).chains;
+List<TweetChain> _recordedPosts() => profileTimeline('UserOriginalsTimeline', quaxTestsId);
 
 String _shownTime(WidgetTester tester, TweetTile tile) => tester
     .widget<Text>(
@@ -26,7 +25,7 @@ String _shownTime(WidgetTester tester, TweetTile tile) => tester
 
 void main() {
   testWidgets('Should show the time of each post after a refresh brought a newer one on top', (tester) async {
-    final posts = _recordedLatestPosts();
+    final posts = _recordedPosts();
     final feed = TweetFeedController();
     addTearDown(feed.dispose);
     // Posted weeks before the first one

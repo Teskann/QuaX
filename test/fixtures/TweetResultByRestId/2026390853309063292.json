@@ -13,7 +13,7 @@
   "responsive_web_grok_analyze_post_followups_enabled": true,
   "rweb_cashtags_composer_attachment_enabled": true,
   "responsive_web_jetfuel_frame": true,
-  "rweb_sports_post_context_enabled": true,
+  "rweb_sports_post_context_enabled": false,
   "x_elections_post_context_enabled": true,
   "responsive_web_grok_share_attachment_enabled": true,
   "responsive_web_grok_annotations_enabled": true,
@@ -64,8 +64,8 @@
  "headers": {
   "x-rate-limit-limit": "500",
   "content-type": "application/json",
-  "x-rate-limit-remaining": "467",
-  "x-rate-limit-reset": "1794172356"
+  "x-rate-limit-reset": "1797704091",
+  "x-rate-limit-remaining": "465"
  },
  "body": {
   "data": {
@@ -74,11 +74,11 @@
      "__typename": "Tweet",
      "birdwatch_pivot": {
       "callToAction": {
-       "destinationUrl": "https://twitter.com/i/birdwatch/n/2026433888222904557",
+       "destinationUrl": "https://twitter.com/i/birdwatch/n/2026499345198293272",
        "prompt": "Do you find this helpful?",
        "title": "Rate it"
       },
-      "destinationUrl": "https://twitter.com/i/birdwatch/n/2026433888222904557",
+      "destinationUrl": "https://twitter.com/i/birdwatch/n/2026499345198293272",
       "footer": {
        "entities": [
         {
@@ -94,40 +94,49 @@
        "text": "Context is written by people who use X, and appears when rated helpful by others.  Find out more."
       },
       "footerIconType": "BirdwatchEyeOff",
-      "iconType": "BirdwatchPhoto",
+      "iconType": "BirdwatchV1Icon",
       "note": {
        "grok_translated_community_note_with_availability": {
         "is_available": false
        },
        "is_community_note_translatable": false,
-       "language": "en",
-       "rest_id": "2026433888222904557"
+       "language": "",
+       "rest_id": "2026499345198293272"
       },
       "shorttitle": "Readers added context",
       "subtitle": {
        "entities": [
         {
-         "fromIndex": 226,
+         "fromIndex": 216,
          "ref": {
           "type": "TimelineUrl",
-          "url": "https://t.co/XwyWUwTQLu",
+          "url": "https://t.co/S2l95QlDsc",
           "urlType": "ExternalUrl"
          },
-         "toIndex": 257
+         "toIndex": 237
         },
         {
-         "fromIndex": 259,
+         "fromIndex": 238,
          "ref": {
           "type": "TimelineUrl",
-          "url": "https://t.co/bW5zepHT5W",
+          "url": "https://t.co/0jzScQ20ky",
           "urlType": "ExternalUrl"
          },
-         "toIndex": 287
+         "toIndex": 269
+        },
+        {
+         "fromIndex": 270,
+         "ref": {
+          "type": "TimelineUrl",
+          "url": "https://t.co/F85M48rm5X",
+          "urlType": "ExternalUrl"
+         },
+         "toIndex": 298
         }
        ],
-       "text": "The Opinium/Byline Times poll (fieldwork 16-24 Feb 2026) shows Greens tied with Labour at 28%, Reform 27% among voters stating intention; among likely voters, Greens lead at 30%, Labour/Reform 28% each. Graphic omits Greens.\n\nbylinetimes.com/2026/02/24/exc…\n\nfullfact.org/politics/gorto…"
+       "text": "Opinium poll shows Greens tied with Labour at 28%, Reform at 27% among voters; Greens at 30%, Labour/Reform at 28% among likely voters. Post's graphic omits Greens. Sample of 401; high uncertainty due to small size. x.com/OpiniumResearc… bylinetimes.com/2026/02/24/exc… fullfact.org/politics/gorto…"
       },
-      "title": "Readers added context to this image",
+      "title": "Readers added context they thought people might want to know",
       "visualStyle": "Default"
      },
      "cashtag_attachments": [],
@@ -136,7 +145,7 @@
        "result": {
         "__typename": "User",
         "action_counts": {
-         "favorites_count": 690
+         "favorites_count": 705
         },
         "affiliates_highlighted_label": {},
         "avatar": {
@@ -197,8 +206,8 @@
          "translator_type": "none"
         },
         "relationship_counts": {
-         "followers": 987747,
-         "following": 9990
+         "followers": 985587,
+         "following": 9963
         },
         "relationship_perspectives": {
          "blocked_by": false,
@@ -213,8 +222,8 @@
         "super_followed_by": false,
         "super_following": false,
         "tweet_counts": {
-         "media_tweets": 12050,
-         "tweets": 42159
+         "media_tweets": 12178,
+         "tweets": 42423
         },
         "verification": {
          "verified": false
@@ -243,7 +252,7 @@
      "has_birdwatch_notes": true,
      "is_translatable": false,
      "legacy": {
-      "bookmark_count": 102,
+      "bookmark_count": 100,
       "bookmarked": false,
       "conversation_id_str": "2026390853309063292",
       "created_at": "Tue Feb 24 20:16:42 +0000 2026",
@@ -445,7 +454,7 @@
         }
        ]
       },
-      "favorite_count": 1179,
+      "favorite_count": 1169,
       "favorited": false,
       "full_text": "🚨BREAKING: new poll suggests there is just one point between Labour and Reform in Gorton and Denton.\n\nEvery vote will count on Thursday. Back Labour and choose unity over Reform’s division. https://t.co/q8ocoMqKCP",
       "id_str": "2026390853309063292",
@@ -454,15 +463,15 @@
       "possibly_sensitive": false,
       "possibly_sensitive_editable": true,
       "quote_count": 425,
-      "reply_count": 1984,
-      "retweet_count": 271,
+      "reply_count": 1975,
+      "retweet_count": 269,
       "retweeted": false,
       "user_id_str": "14291684"
      },
      "rest_id": "2026390853309063292",
      "unmention_data": {},
      "views": {
-      "count": "1217661",
+      "count": "1217822",
       "state": "EnabledWithCount"
      }
     }

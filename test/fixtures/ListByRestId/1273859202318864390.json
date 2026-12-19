@@ -20,7 +20,7 @@
  "headers": {
   "x-rate-limit-limit": "500",
   "content-type": "application/json",
-  "x-rate-limit-reset": "1794206742",
+  "x-rate-limit-reset": "1797706149",
   "x-rate-limit-remaining": "499"
  },
  "body": {
@@ -117,7 +117,32 @@
       }
      }
     },
-    "default_banner_media_results": {},
+    "default_banner_media_results": {
+     "result": {
+      "__typename": "ApiMedia",
+      "id": "QXBpTWVkaWE6DAABCgABGkIPUqRX0AAKAAIQF4A+eBQgAAAA",
+      "media_id": "1892091641067982848",
+      "media_info": {
+       "__typename": "ApiImage",
+       "color_info": {
+        "palette": [
+         {
+          "percentage": 99.96,
+          "rgb": {
+           "blue": 255,
+           "green": 227,
+           "red": 151
+          }
+         }
+        ]
+       },
+       "original_img_height": 375,
+       "original_img_url": "https://pbs.twimg.com/media/GkIPUqRX0AAGDxg.png",
+       "original_img_width": 1125
+      },
+      "media_key": "3_1892091641067982848"
+     }
+    },
     "description": "Stay up to date in flutter world.",
     "facepile_urls": [
      "https://pbs.twimg.com/profile_images/1638535193912049665/lvoLpndt_mini.jpg",
@@ -203,7 +228,7 @@
       },
       "relationship_counts": {
        "followers": 314,
-       "following": 442
+       "following": 441
       },
       "relationship_perspectives": {
        "blocked_by": false,
@@ -230,32 +255,6 @@
      }
     }
    }
-  },
-  "errors": [
-   {
-    "code": 214,
-    "extensions": {
-     "code": 214,
-     "kind": "Validation",
-     "name": "BadRequestError",
-     "source": "Client"
-    },
-    "kind": "Validation",
-    "locations": [
-     {
-      "column": 3,
-      "line": 65
-     }
-    ],
-    "message": "BadRequest: com.twitter.strato.serialization.DecodeException",
-    "name": "BadRequestError",
-    "path": [
-     "list",
-     "default_banner_media_results",
-     "result"
-    ],
-    "source": "Client"
-   }
-  ]
+  }
  }
 }

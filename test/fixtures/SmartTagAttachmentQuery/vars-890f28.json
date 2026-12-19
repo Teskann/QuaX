@@ -1,0 +1,1100 @@
+{
+ "scenario": "Home timeline",
+ "sourceUrl": "https://x.com/home",
+ "unstable": true,
+ "operation": "SmartTagAttachmentQuery",
+ "host": "x.com",
+ "queryId": "uV9xFiGgnwgakWfqy4GinA",
+ "features": null,
+ "fieldToggles": null,
+ "variables": {
+  "assetSymbol": "NVDA",
+  "timeframe": "1D",
+  "candleSize": "5m"
+ },
+ "status": 200,
+ "headers": {
+  "x-rate-limit-limit": "500",
+  "content-type": "application/json",
+  "x-rate-limit-reset": "1797705057",
+  "x-rate-limit-remaining": "498"
+ },
+ "body": {
+  "data": {
+   "finance_asset_data": {
+    "asset": {
+     "logo_url": "https://abs.twimg.com/finance/v1/stock/NVDA.png",
+     "name": "NVIDIA Corporation",
+     "quote": {
+      "change_24h_percent": 2.5042,
+      "market_cap": {
+       "currency_code": "USD",
+       "nanos": 754394531,
+       "units": "3389280105106"
+      },
+      "price": {
+       "currency_code": "USD",
+       "nanos": 219999999,
+       "units": "141"
+      }
+     },
+     "stock": {
+      "currency": "USD",
+      "exchange_short_name": "NASDAQ"
+     },
+     "ticker": "NVDA",
+     "trade_disclaimer": "Sponsored. Trading provided by third-party platforms and involves capital loss risks",
+     "trade_disclaimer_placement": "TRAY",
+     "trade_sponsored_label": "Sponsored"
+    }
+   },
+   "finance_chart_data": {
+    "data_points": [
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 949999999,
+       "units": "135"
+      },
+      "timestamp": 1797604200000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 139999999,
+       "units": "136"
+      },
+      "timestamp": 1797604500000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 335599999,
+       "units": "136"
+      },
+      "timestamp": 1797604800000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 560000000,
+       "units": "135"
+      },
+      "timestamp": 1797605100000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 520000000,
+       "units": "135"
+      },
+      "timestamp": 1797605400000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 740000000,
+       "units": "135"
+      },
+      "timestamp": 1797605700000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 509999999,
+       "units": "135"
+      },
+      "timestamp": 1797606000000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 419999999,
+       "units": "135"
+      },
+      "timestamp": 1797606300000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 310000000,
+       "units": "135"
+      },
+      "timestamp": 1797606600000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 150000000,
+       "units": "135"
+      },
+      "timestamp": 1797606900000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 164999999,
+       "units": "136"
+      },
+      "timestamp": 1797607200000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 329700000,
+       "units": "136"
+      },
+      "timestamp": 1797607500000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 665099999,
+       "units": "135"
+      },
+      "timestamp": 1797607800000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 430000000,
+       "units": "136"
+      },
+      "timestamp": 1797608100000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 580000000,
+       "units": "136"
+      },
+      "timestamp": 1797608400000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 650000000,
+       "units": "136"
+      },
+      "timestamp": 1797608700000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 879999999,
+       "units": "136"
+      },
+      "timestamp": 1797609000000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 689999999,
+       "units": "136"
+      },
+      "timestamp": 1797609300000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 729999999,
+       "units": "136"
+      },
+      "timestamp": 1797609600000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 460000000,
+       "units": "137"
+      },
+      "timestamp": 1797609900000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 530000000,
+       "units": "137"
+      },
+      "timestamp": 1797610200000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 479999999,
+       "units": "137"
+      },
+      "timestamp": 1797610500000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 250000000,
+       "units": "137"
+      },
+      "timestamp": 1797610800000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 439999999,
+       "units": "137"
+      },
+      "timestamp": 1797611100000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 909999999,
+       "units": "137"
+      },
+      "timestamp": 1797611400000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 870000000,
+       "units": "137"
+      },
+      "timestamp": 1797611700000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 873300000,
+       "units": "137"
+      },
+      "timestamp": 1797612000000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 280000000,
+       "units": "138"
+      },
+      "timestamp": 1797612300000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 428899999,
+       "units": "138"
+      },
+      "timestamp": 1797612600000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 248999999,
+       "units": "138"
+      },
+      "timestamp": 1797612900000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 37900000,
+       "units": "139"
+      },
+      "timestamp": 1797613200000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 669999999,
+       "units": "138"
+      },
+      "timestamp": 1797613500000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 9999999,
+       "units": "139"
+      },
+      "timestamp": 1797613800000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 520000000,
+       "units": "139"
+      },
+      "timestamp": 1797614100000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 580000000,
+       "units": "139"
+      },
+      "timestamp": 1797614400000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 449500000,
+       "units": "139"
+      },
+      "timestamp": 1797614700000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 659999999,
+       "units": "139"
+      },
+      "timestamp": 1797615000000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 629999999,
+       "units": "139"
+      },
+      "timestamp": 1797615300000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 307199999,
+       "units": "139"
+      },
+      "timestamp": 1797615600000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 55000000,
+       "units": "139"
+      },
+      "timestamp": 1797615900000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 810000000,
+       "units": "138"
+      },
+      "timestamp": 1797616200000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 740000000,
+       "units": "138"
+      },
+      "timestamp": 1797616500000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 11599999,
+       "units": "139"
+      },
+      "timestamp": 1797616800000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 965000000,
+       "units": "138"
+      },
+      "timestamp": 1797617100000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 94999999,
+       "units": "139"
+      },
+      "timestamp": 1797617400000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 229999999,
+       "units": "139"
+      },
+      "timestamp": 1797617700000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 169999999,
+       "units": "139"
+      },
+      "timestamp": 1797618000000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 159999999,
+       "units": "139"
+      },
+      "timestamp": 1797618300000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 199999999,
+       "units": "139"
+      },
+      "timestamp": 1797618600000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 919999999,
+       "units": "138"
+      },
+      "timestamp": 1797618900000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 30000000,
+       "units": "139"
+      },
+      "timestamp": 1797619200000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 896399999,
+       "units": "138"
+      },
+      "timestamp": 1797619500000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 949999999,
+       "units": "138"
+      },
+      "timestamp": 1797619800000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 210000000,
+       "units": "139"
+      },
+      "timestamp": 1797620100000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 110000000,
+       "units": "139"
+      },
+      "timestamp": 1797620400000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 925000000,
+       "units": "138"
+      },
+      "timestamp": 1797620700000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 780000000,
+       "units": "138"
+      },
+      "timestamp": 1797621000000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 759999999,
+       "units": "138"
+      },
+      "timestamp": 1797621300000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 860000000,
+       "units": "138"
+      },
+      "timestamp": 1797621600000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 199999999,
+       "units": "139"
+      },
+      "timestamp": 1797621900000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 189999999,
+       "units": "139"
+      },
+      "timestamp": 1797622200000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 199999999,
+       "units": "139"
+      },
+      "timestamp": 1797622500000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 335000000,
+       "units": "139"
+      },
+      "timestamp": 1797622800000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 370000000,
+       "units": "139"
+      },
+      "timestamp": 1797623100000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 539999999,
+       "units": "139"
+      },
+      "timestamp": 1797623400000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 914999999,
+       "units": "139"
+      },
+      "timestamp": 1797623700000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 99999999,
+       "units": "140"
+      },
+      "timestamp": 1797624000000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 235000000,
+       "units": "140"
+      },
+      "timestamp": 1797624300000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 181800000,
+       "units": "140"
+      },
+      "timestamp": 1797624600000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 830000000,
+       "units": "139"
+      },
+      "timestamp": 1797624900000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 960100000,
+       "units": "139"
+      },
+      "timestamp": 1797625200000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 104999999,
+       "units": "140"
+      },
+      "timestamp": 1797625500000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 111199999,
+       "units": "140"
+      },
+      "timestamp": 1797625800000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 14999999,
+       "units": "140"
+      },
+      "timestamp": 1797626100000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 870000000,
+       "units": "139"
+      },
+      "timestamp": 1797626400000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 889999999,
+       "units": "139"
+      },
+      "timestamp": 1797626700000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 469999999,
+       "units": "140"
+      },
+      "timestamp": 1797627000000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 305000000,
+       "units": "141"
+      },
+      "timestamp": 1797627300000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 955099999,
+       "units": "140"
+      },
+      "timestamp": 1797627600000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 964300000,
+       "units": "140"
+      },
+      "timestamp": 1797627900000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 39999999,
+       "units": "141"
+      },
+      "timestamp": 1797628200000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 960000000,
+       "units": "140"
+      },
+      "timestamp": 1797628500000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 800000000,
+       "units": "140"
+      },
+      "timestamp": 1797628800000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 760099999,
+       "units": "140"
+      },
+      "timestamp": 1797629100000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 640199999,
+       "units": "140"
+      },
+      "timestamp": 1797629400000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 590000000,
+       "units": "140"
+      },
+      "timestamp": 1797629700000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 770000000,
+       "units": "140"
+      },
+      "timestamp": 1797630000000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 889999999,
+       "units": "140"
+      },
+      "timestamp": 1797630300000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 860000000,
+       "units": "140"
+      },
+      "timestamp": 1797630600000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 789999999,
+       "units": "140"
+      },
+      "timestamp": 1797630900000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 840000000,
+       "units": "140"
+      },
+      "timestamp": 1797631200000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 740000000,
+       "units": "140"
+      },
+      "timestamp": 1797631500000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 949999999,
+       "units": "140"
+      },
+      "timestamp": 1797631800000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 929300000,
+       "units": "140"
+      },
+      "timestamp": 1797632100000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 939999999,
+       "units": "140"
+      },
+      "timestamp": 1797632400000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 80000000,
+       "units": "141"
+      },
+      "timestamp": 1797632700000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 20000000,
+       "units": "141"
+      },
+      "timestamp": 1797633000000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 180000000,
+       "units": "141"
+      },
+      "timestamp": 1797633300000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 180000000,
+       "units": "141"
+      },
+      "timestamp": 1797633600000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 137699999,
+       "units": "141"
+      },
+      "timestamp": 1797633900000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 384899999,
+       "units": "141"
+      },
+      "timestamp": 1797634200000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 400000000,
+       "units": "141"
+      },
+      "timestamp": 1797634500000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 379999999,
+       "units": "141"
+      },
+      "timestamp": 1797634800000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 629999999,
+       "units": "141"
+      },
+      "timestamp": 1797635100000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 329700000,
+       "units": "141"
+      },
+      "timestamp": 1797635400000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 20000000,
+       "units": "141"
+      },
+      "timestamp": 1797635700000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 0,
+       "units": "141"
+      },
+      "timestamp": 1797636000000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 229999999,
+       "units": "141"
+      },
+      "timestamp": 1797636300000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 340000000,
+       "units": "141"
+      },
+      "timestamp": 1797636600000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 479899999,
+       "units": "141"
+      },
+      "timestamp": 1797636900000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 469999999,
+       "units": "141"
+      },
+      "timestamp": 1797637200000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 441699999,
+       "units": "141"
+      },
+      "timestamp": 1797637500000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 449500000,
+       "units": "141"
+      },
+      "timestamp": 1797637800000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 280900000,
+       "units": "141"
+      },
+      "timestamp": 1797638100000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 430000000,
+       "units": "141"
+      },
+      "timestamp": 1797638400000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 599999999,
+       "units": "141"
+      },
+      "timestamp": 1797638700000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 419999999,
+       "units": "141"
+      },
+      "timestamp": 1797639000000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 539999999,
+       "units": "141"
+      },
+      "timestamp": 1797639300000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 516799999,
+       "units": "141"
+      },
+      "timestamp": 1797639600000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 430000000,
+       "units": "141"
+      },
+      "timestamp": 1797639900000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 560000000,
+       "units": "141"
+      },
+      "timestamp": 1797640200000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 620000000,
+       "units": "141"
+      },
+      "timestamp": 1797640500000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 669999999,
+       "units": "141"
+      },
+      "timestamp": 1797640800000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 747999999,
+       "units": "141"
+      },
+      "timestamp": 1797641100000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 879999999,
+       "units": "141"
+      },
+      "timestamp": 1797641400000
+     },
+     {
+      "price": {
+       "currency_code": "USD",
+       "nanos": 770000000,
+       "units": "141"
+      },
+      "timestamp": 1797641700000
+     }
+    ],
+    "gaps": [],
+    "sessions": [
+     {
+      "end_timestamp_ms": "1797627600000",
+      "session_type": "REGULAR",
+      "start_timestamp_ms": "1797604200000"
+     },
+     {
+      "end_timestamp_ms": "1797642000000",
+      "session_type": "POST_MARKET",
+      "start_timestamp_ms": "1797627600000"
+     }
+    ]
+   },
+   "smart_tag_by_rest_id": {
+    "id": "U21hcnRUYWc6TlZEQQ==",
+    "info": {
+     "info": {
+      "active": true,
+      "theme_override": "FINANCE_THEME_OVERRIDE_UNSPECIFIED",
+      "tradable_platforms": [
+       {
+        "logo_url": "https://abs.twimg.com/finance/v1/platform/revolut.png",
+        "name": "Revolut",
+        "url": "https://invest.revolut.com/xcashtags?ref=9c452&xticker=NVDA&xname=NVIDIA+Corporation&xtapid=pwQbLqCalsRDLRcV"
+       },
+       {
+        "logo_url": "https://abs.twimg.com/finance/v1/platform/traderepublic.png",
+        "name": "Trade Republic",
+        "url": "https://traderepublic.go.link/instruments/US67066G1040?adj_t=6zteoae&adj_campaign=DE_SOM_TWI_CASHTAG_BROKERAGE&adj_fallback=https%3A%2F%2Ftraderepublic.com%2Fweb-terminal%3Futm_campaign%3DDE_SOM_TWI_CASHTAG_BROKERAGE%26utm_source%3DTWI"
+       }
+      ]
+     }
+    },
+    "rest_id": "NVDA"
+   }
+  }
+ }
+}
