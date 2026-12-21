@@ -298,7 +298,7 @@ void main() {
       install(ScriptedX(answer: (_, _) => xResponse(401)));
 
       await expectLater(fetch(), throwsA(isA<SessionRejectedException>()), reason: 'X refused the session');
-      expect(x!.fetch.status.isExcluded(aliceSearch), isTrue, reason: 'X no longer accepts the session of the account');
+      expect(x!.fetch.status.isRefused(aliceSearch, loginId: alice.id), isTrue, reason: 'X no longer accepts the session of the account');
     });
 
     test('Should not ask to log in again to an account deleted while it was sent', () {
@@ -333,7 +333,7 @@ void main() {
         expect(x!.sent, hasLength(1), reason: 'The request left before the account was deleted');
         expect(request.single, isA<http.Response>(), reason: 'The answer of X still goes back to the caller');
         expect(
-          x!.fetch.status.isExcluded(aliceSearch),
+          x!.fetch.status.isRefused(aliceSearch, loginId: alice.id),
           isFalse,
           reason: 'The account was deleted, so nothing should be kept of it once it logs in again',
         );
@@ -348,7 +348,119 @@ void main() {
       final response = await fetch();
 
       expect(response.statusCode, 404, reason: 'The client turns it into NotFoundException');
-      expect(x!.fetch.status.isExcluded(aliceSearch), isFalse, reason: 'A 404 says nothing against the account');
+      expect(x!.fetch.status.isRefused(aliceSearch, loginId: alice.id), isFalse, reason: 'A 404 says nothing against the account');
+    });
+  });
+
+  group('F63: requests of the user take an account X refused only when there is no other', () {
+    test('Should send with another account after a 403', () async {
+      install(ScriptedX(accounts: [alice], answer: (_, account) => xResponse(account == alice ? 403 : 200)));
+      await fetch();
+      x!.accounts = [alice, bob];
+
+      for (var i = 0; i < 10; i++) {
+        await fetch();
+      }
+
+      expect(x!.sent.skip(1).map((request) => request.account).toSet(), {'bob'},
+          reason: 'X just forbade the search to alice');
+    });
+
+    test('Should still send with an account X refused when it is the only one', () async {
+      install(ScriptedX(accounts: [alice], answer: (_, _) => xResponse(403)));
+      await fetch();
+
+      await fetch();
+
+      expect(x!.sent.map((request) => request.account), ['alice', 'alice'], reason: 'There is no other account to try');
+    });
+
+    test('Should switch to another account when X refuses the account during its wait', () {
+      fakeAsync((async) {
+        install(
+          ScriptedX(
+            accounts: [alice],
+            random: Random(8),
+            answer: (_, account) => account == alice
+                ? Future.delayed(const Duration(seconds: 1), () => xResponse(403))
+                : xResponse(200),
+          ),
+        );
+        fetch();
+        async.elapse(Duration.zero);
+        fetch();
+        async.elapse(Duration.zero);
+        x!.accounts = [alice, bob];
+        async.elapse(const Duration(seconds: 11));
+
+        expect(
+          x!.sent.map((request) => request.account),
+          ['alice', 'bob'],
+          reason: 'Alice got a 403 while the second search waited, and bob was fine',
+        );
+      });
+    });
+
+    test('Should come back to the refused account when the other one is rate limited', () {
+      fakeAsync((async) {
+        install(
+          ScriptedX(
+            accounts: [alice],
+            random: Random(9),
+            answer: (_, account) => account == alice
+                ? Future.delayed(const Duration(seconds: 1), () => xResponse(403))
+                : xResponse(429),
+          ),
+        );
+        fetch();
+        async.elapse(Duration.zero);
+        final second = outcome(fetch());
+        async.elapse(Duration.zero);
+        x!.accounts = [alice, bob];
+        async.elapse(const Duration(seconds: 30));
+
+        expect(
+          x!.sent.map((request) => request.account),
+          ['alice', 'bob', 'alice'],
+          reason: 'Bob got a 429, so alice, though refused, is the only account left to try',
+        );
+        expect(second.single, isA<http.Response>(), reason: 'The search should not end in a rate limit error');
+      });
+    });
+
+    test('Should send with another account after a 401', () async {
+      install(ScriptedX(accounts: [alice], answer: (_, account) => xResponse(account == alice ? 401 : 200)));
+      await expectLater(fetch(), throwsA(isA<SessionRejectedException>()), reason: 'X refused the session');
+      x!.accounts = [alice, bob];
+
+      for (var i = 0; i < 10; i++) {
+        await fetch();
+      }
+
+      expect(x!.sent.skip(1).map((request) => request.account).toSet(), {'bob'},
+          reason: 'A 401 refuses alice on every endpoint');
+    });
+
+    test('Should send once when X refused every account', () async {
+      install(ScriptedX(accounts: [alice], answer: (_, _) => xResponse(403)));
+      await fetch();
+      x!.accounts = [bob];
+      await fetch();
+      x!.accounts = [alice, bob];
+
+      final response = await fetch();
+
+      expect(response.statusCode, 403, reason: 'With no fine account left, the refused one still sends');
+      expect(x!.sent, hasLength(3), reason: 'The request should be sent once, not passed from one account to the other');
+    });
+
+    test('Should forget a refusal once the account logs in again', () async {
+      install(ScriptedX(accounts: [alice], answer: (_, _) => xResponse(401)));
+      await expectLater(fetch(), throwsA(isA<SessionRejectedException>()), reason: 'X refused the session');
+      final loggedInAgain = Account(id: 'new-csrf', authHeader: '{}', screenName: 'alice');
+
+      expect(x!.fetch.status.isRefused(aliceSearch, loginId: loggedInAgain.id), isFalse,
+          reason: 'X refused the old session, not the new one');
     });
   });
 }

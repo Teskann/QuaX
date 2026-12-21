@@ -63,8 +63,8 @@ class AccountEndpoint {
 /// Keeps the quota left and the accounts X refused, for each account and endpoint.
 class AccountEndpointStatus {
   final Map<AccountEndpoint, RateLimit> _limits = {};
-  final Map<String, int> _rejected = {};
-  final Map<AccountEndpoint, int> _forbidden = {};
+  final Map<String, _Refusal> _rejected = {};
+  final Map<AccountEndpoint, _Refusal> _forbidden = {};
 
   RateLimit? limitOf(AccountEndpoint accountEndpoint, DateTime now) {
     final limit = _limits[accountEndpoint];
@@ -80,10 +80,20 @@ class AccountEndpointStatus {
     }
   }
 
-  bool isExcluded(AccountEndpoint accountEndpoint) =>
-      _rejected.containsKey(accountEndpoint.account) || _forbidden.containsKey(accountEndpoint);
+  /// Whether X refused the login [loginId] of the account.
+  bool isRefused(AccountEndpoint accountEndpoint, {required String loginId}) {
+    final refusals = [_rejected[accountEndpoint.account], _forbidden[accountEndpoint]].nonNulls;
+    // A new login gives the account a new id
+    return refusals.any((refusal) => refusal.loginId == loginId);
+  }
 
-  void record(AccountEndpoint accountEndpoint, http.Response response, {required int sent, required DateTime now}) {
+  void record(
+    AccountEndpoint accountEndpoint,
+    http.Response response, {
+    required int sent,
+    required DateTime now,
+    required String loginId,
+  }) {
     final limit = RateLimit.fromHeaders(response.headers, now);
     final status = response.statusCode;
     if (status == 429) {
@@ -92,9 +102,9 @@ class AccountEndpointStatus {
       _recordQuota(accountEndpoint, limit, now);
     }
     if (status == 401) {
-      _rejected[accountEndpoint.account] = sent;
+      _rejected[accountEndpoint.account] = (sent: sent, loginId: loginId);
     } else if (status == 403) {
-      _forbidden[accountEndpoint] = sent;
+      _forbidden[accountEndpoint] = (sent: sent, loginId: loginId);
     } else if (status >= 200 && status < 300) {
       _recordSuccess(accountEndpoint, sent);
     }
@@ -124,11 +134,13 @@ class AccountEndpointStatus {
 
   void _recordSuccess(AccountEndpoint accountEndpoint, int sent) {
     // Only a success sent after the failure ends it
-    if ((_rejected[accountEndpoint.account] ?? sent) < sent) {
+    if ((_rejected[accountEndpoint.account]?.sent ?? sent) < sent) {
       _rejected.remove(accountEndpoint.account);
     }
-    if ((_forbidden[accountEndpoint] ?? sent) < sent) {
+    if ((_forbidden[accountEndpoint]?.sent ?? sent) < sent) {
       _forbidden.remove(accountEndpoint);
     }
   }
 }
+
+typedef _Refusal = ({int sent, String loginId});
