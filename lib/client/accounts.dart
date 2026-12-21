@@ -32,7 +32,7 @@ Future<List<Account>> _readAccounts() async {
 /// Used by one-shot requests (e.g. translation) that don't drive the retry loop.
 Future<Map<dynamic, dynamic>?> pickAuthHeader() async {
   final accounts = await getAccounts();
-  final account = AccountSelector(accounts).pick(exclude: <String>{});
+  final account = AccountSelector(accounts).pick(tried: <String>{});
   if (account == null) {
     return null;
   }

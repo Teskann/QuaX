@@ -91,24 +91,30 @@ class RegulatedFetch {
 
   Future<Account?> _nextAccount(_Request request, Set<String> tried) async {
     while (true) {
-      final saved = await accounts();
       final now = this.now();
-      final account = AccountSelector(
-        saved,
-        hasCredit: (account) => status.hasCredit(request.of(account), now),
-      ).pick(exclude: tried);
+      final account = _selector(await accounts(), request, now).pick(tried: tried);
       if (account == null) {
         return null;
       }
-      tried.add(account.id);
       await _waitUntil(regulator.reserve(request.of(account), RequestOrigin.user, now));
-      final current = await _saved(account);
-      if (current != null && status.hasCredit(request.of(current), this.now())) {
-        tried.add(current.id);
-        return current;
+      final stillSaved = await _saved(account);
+      if (stillSaved != null && await _isStillInPool(stillSaved, request, tried)) {
+        // A new login during the wait gives the account a new id
+        tried.addAll({account.id, stillSaved.id});
+        return stillSaved;
       }
     }
   }
+
+  AccountSelector _selector(List<Account> saved, _Request request, DateTime now) => AccountSelector(
+    saved,
+    hasCredit: (account) => status.hasCredit(request.of(account), now),
+    isRefused: (account) => status.isRefused(request.of(account), loginId: account.id),
+  );
+
+  /// Whether [account] would still be picked after its wait.
+  Future<bool> _isStillInPool(Account account, _Request request, Set<String> tried) async =>
+      _selector(await accounts(), request, now()).pool(tried: tried).any((saved) => saved.id == account.id);
 
   Future<Account?> _saved(Account account) async =>
       (await accounts()).firstWhereOrNull((saved) => accountKey(saved) == accountKey(account));
@@ -120,7 +126,7 @@ class RegulatedFetch {
     final response = await send(request.uri, headers: request.headers, account: account).timeout(request.timeout);
     // It would bring back a deleted account
     if (await _saved(account) != null) {
-      status.record(accountEndpoint, response, sent: sent, now: now());
+      status.record(accountEndpoint, response, sent: sent, now: now(), loginId: account.id);
     }
     return response;
   }
