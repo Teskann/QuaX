@@ -9,6 +9,7 @@ import 'package:quax/group/_feed_shell.dart';
 import 'package:quax/group/feed_scroll_controller.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/group/group_screen.dart';
+import 'package:quax/group/refresh/shown_feed_id.dart';
 
 typedef FeedTabTitleBuilder = String Function(BuildContext context);
 
@@ -42,12 +43,23 @@ class FeedScreen extends StatefulWidget {
 
 class _FeedScreenState extends State<FeedScreen> {
   final TweetFeedController _feedController = TweetFeedController();
-  FeedTab? _tab;
+  late FeedTab _tab;
+
+  @override
+  void initState() {
+    super.initState();
+    _show(feedTabFromId(PrefService.of(context, listen: false).get<String>(optionHomeDefaultFeedTab)));
+  }
+
+  void _show(FeedTab tab) {
+    _tab = tab;
+    context.read<ShownFeedId?>()?.showInMainFeed(following: tab == FeedTab.following);
+  }
 
   @override
   Widget build(BuildContext context) {
     final BasePrefService prefs = PrefService.of(context);
-    final tab = _tab ??= feedTabFromId(prefs.get<String>(optionHomeDefaultFeedTab));
+    final tab = _tab;
 
     return GroupFeedShell(
       scrollController: widget.scrollController,
@@ -62,7 +74,7 @@ class _FeedScreenState extends State<FeedScreen> {
         dropdownMenuEntries:
             feedTabs.map((e) => DropdownMenuEntry(value: e.id, label: e.titleBuilder(context))).toList(),
         onSelected: (value) {
-          setState(() => _tab = value!);
+          setState(() => _show(value!));
         },
       ),
       actionsBuilder: (context) {

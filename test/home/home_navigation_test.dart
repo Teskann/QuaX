@@ -4,11 +4,13 @@ import 'package:quax/constants.dart';
 import 'package:quax/home/home_screen.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
+import 'package:quax/group/refresh/shown_feed_id.dart';
 import 'package:quax/ui/back_interceptors.dart';
 
 import '../ui/pump_app.dart';
 
 final _backInterceptors = BackInterceptors();
+var _shownFeedId = ShownFeedId();
 
 Future<Map<int, FocusNode>> pumpNavigation(WidgetTester tester, List<NavigationPage> pages) async {
   var focusNodes = <int, FocusNode>{};
@@ -26,13 +28,19 @@ Future<Map<int, FocusNode>> pumpNavigation(WidgetTester tester, List<NavigationP
       ),
     ),
     prefs: {optionShowNavigationLabels: true},
-    aboveApp: (app) => Provider.value(value: _backInterceptors, child: app),
+    aboveApp: (app) => MultiProvider(
+      providers: [Provider.value(value: _backInterceptors), Provider.value(value: _shownFeedId)],
+      child: app,
+    ),
   );
   return focusNodes;
 }
 
 void main() {
   final [feed, subscriptions, search, _] = defaultHomePages;
+  final groupTab = NavigationPage('group-42', (_) => 'Group', const Icon(Icons.group), const Icon(Icons.group));
+
+  setUp(() => _shownFeedId = ShownFeedId());
 
   testWidgets('Should give a focus node to a home tab enabled after the start', (tester) async {
     await pumpNavigation(tester, [feed, subscriptions]);
@@ -69,5 +77,33 @@ void main() {
 
     expect(_backInterceptors.shownPage, subscriptions.id,
         reason: 'A search left open in the subscriptions tab should close on back once that tab shows');
+  });
+
+  group('F22 the shown feed', () {
+    testWidgets('Should follow the tab the user swipes to', (tester) async {
+      await pumpNavigation(tester, [feed, groupTab]);
+      expect(_shownFeedId.id, followingFeedId, reason: 'The first tab shows the main feed at start');
+
+      await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
+      await tester.pumpAndSettle();
+
+      expect(_shownFeedId.id, '42', reason: 'Swiping to the group tab shows its feed');
+    });
+
+    testWidgets('Should follow the tab on screen when the tabs change', (tester) async {
+      await pumpNavigation(tester, [feed, subscriptions]);
+      await pumpNavigation(tester, [groupTab, subscriptions]);
+
+      expect(_shownFeedId.id, '42', reason: 'The tab on screen became the group tab');
+    });
+
+    testWidgets('Should not change when a screen opens over the tabs', (tester) async {
+      await pumpNavigation(tester, [feed, subscriptions]);
+
+      Navigator.of(tester.element(find.text('feed'))).push(MaterialPageRoute(builder: (_) => const Text('Profile')));
+      await tester.pumpAndSettle();
+
+      expect(_shownFeedId.id, followingFeedId, reason: 'A profile opened over the feed leaves the feed shown');
+    });
   });
 }

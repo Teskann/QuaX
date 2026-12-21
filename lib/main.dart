@@ -23,6 +23,7 @@ import 'package:quax/group/feed_cache.dart';
 import 'package:quax/group/feed_chunks_changed.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/group/group_screen.dart';
+import 'package:quax/group/refresh/shown_feed_id.dart';
 import 'package:quax/home/_feed.dart';
 import 'package:quax/home/home_model.dart';
 import 'package:quax/home/home_screen.dart';
@@ -307,6 +308,7 @@ Future<void> main() async {
           providers: [
             Provider(create: (context) => groupsModel),
             Provider(create: (context) => feedCache),
+            Provider(create: (context) => ShownFeedId()),
             Provider(create: (context) => groupMembershipsModel),
             Provider(create: (context) => BackInterceptors()),
             Provider(create: (context) => releaseNotesModel),
