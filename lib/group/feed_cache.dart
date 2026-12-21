@@ -92,18 +92,6 @@ Future<String?> readFeedPosition(Database repository, String groupId) async {
 Future<void> storeFeedPosition(Database repository, String groupId, String chainId) =>
     repository.update(tableSubscriptionGroup, {'feed_position': chainId}, where: 'id = ?', whereArgs: [groupId]);
 
-/// Deletes the cache of the chunks that no feed uses anymore.
-Future<void> purgeOrphanFeedChunks(Database repository) async {
-  var ids = (await repository.query(tableSubscriptionGroup, columns: ['id'])).map((e) => e['id'] as String);
-  var groups = await Future.wait(ids.map((id) => readSubscriptionGroup(repository, id)));
-  var hashes = groups.expand(feedChunksOf).map((chunk) => chunk.hash).toSet();
-  var stored = await repository.query(tableFeedGroupChunk, columns: ['hash'], distinct: true);
-  var orphans = stored.map((e) => e['hash'] as String).where((hash) => !hashes.contains(hash)).toList();
-  if (orphans.isEmpty) return;
-  await repository.delete(tableFeedGroupChunk,
-      where: _hashIn(orphans), whereArgs: orphans);
-}
-
 /// A page of a chunk as the cache keeps it. A page without cursor ends the chunk.
 class CachedPage {
   final List<TweetChain> chains;
@@ -168,6 +156,9 @@ class FeedCache {
   final Future<Database> Function() _database;
   final _stored = StreamController<ChunkStored>.broadcast();
 
+  /// The chunks some feed is made of, null until the first purge.
+  Set<String>? _liveHashes;
+
   FeedCache(this._database);
 
   Stream<ChunkStored> get stored => _stored.stream;
@@ -176,6 +167,7 @@ class FeedCache {
   Future<void> storeFirstPage(String hash, TweetStatus firstPage) async {
     final database = await _database();
     final addedIds = await database.transaction((transaction) async {
+      if (!_isLive(hash)) return const <String>{};
       final merged = mergeFirstPage(await readCachedPages(transaction, hash), firstPage);
       if (merged.addedIds.isNotEmpty) {
         await _writePages(transaction, hash, merged.pages);
@@ -193,7 +185,7 @@ class FeedCache {
     final database = await _database();
     final addedIds = await database.transaction((transaction) async {
       final pages = await readCachedPages(transaction, hash);
-      if (pages.lastOrNull?.cursor != cursor) return null;
+      if (!_isLive(hash) || pages.lastOrNull?.cursor != cursor) return null;
       await transaction.insert(tableFeedGroupChunk, _rowOf(hash, CachedPage.fromResponse(nextPage)));
       final cachedIds = _idsOf(pages);
       return nextPage.chains.map((chain) => chain.id).where((id) => !cachedIds.contains(id)).toSet();
@@ -224,6 +216,27 @@ class FeedCache {
     );
     return rows.groupBy((row) => row['hash'] as String).map((hash, rows) => MapEntry(hash, rows.map(_pageOf).toList()));
   }
+
+  /// Deletes the cache of the chunks no feed is made of anymore, and stops storing pages for them.
+  Future<void> purgeOrphans() async {
+    final database = await _database();
+    await database.transaction((transaction) async {
+      final ids = (await transaction.query(tableSubscriptionGroup, columns: ['id'])).map((row) => row['id'] as String);
+      final groups = [for (final id in ids) await readSubscriptionGroup(transaction, id)];
+      final live = groups.expand(feedChunksOf).map((chunk) => chunk.hash).toSet();
+      // Set before the transaction ends, so that no write queued behind it stores a chunk being purged
+      _liveHashes = live;
+      for (final table in [tableFeedGroupChunk, tableFeedGroupChunkRefresh]) {
+        final stored = await transaction.query(table, columns: ['hash'], distinct: true);
+        // One by one, as SQLite limits the number of arguments of a query
+        for (final orphan in stored.map((row) => row['hash'] as String).where((hash) => !live.contains(hash))) {
+          await transaction.delete(table, where: 'hash = ?', whereArgs: [orphan]);
+        }
+      }
+    });
+  }
+
+  bool _isLive(String hash) => _liveHashes?.contains(hash) ?? true;
 
   Future<void> _writePages(DatabaseExecutor database, String hash, List<CachedPage> pages) async {
     await database.delete(tableFeedGroupChunk, where: 'hash = ?', whereArgs: [hash]);
