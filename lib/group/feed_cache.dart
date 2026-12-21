@@ -42,8 +42,11 @@ Future<List<TweetChain>> readStoredChains(Database repository, String hash) asyn
 /// The cached pages of the chunk [hash], in their order.
 Future<List<CachedPage>> readCachedPages(DatabaseExecutor database, String hash) async {
   final rows = await database.query(tableFeedGroupChunk, where: 'hash = ?', whereArgs: [hash], orderBy: 'rowid');
-  return rows.map((row) => CachedPage(chainsFromStoredChunks([row]), row['cursor_bottom'] as String?)).toList();
+  return rows.map(_pageOf).toList();
 }
+
+CachedPage _pageOf(Map<String, Object?> row) =>
+    CachedPage(chainsFromStoredChunks([row]), row['cursor_bottom'] as String?);
 
 Map<String, Object?> _rowOf(String hash, CachedPage page) => {
   'hash': hash,
@@ -62,9 +65,7 @@ Future<void> storeChunkPage(Database repository, String hash, TweetStatus page, 
   if (firstPage) {
     await repository.delete(tableFeedGroupChunk, where: 'hash = ?', whereArgs: [hash]);
   }
-  // An empty page has no cursor, which marks the end of the chunk
-  await repository.insert(
-      tableFeedGroupChunk, _rowOf(hash, CachedPage(page.chains, page.chains.isEmpty ? null : page.cursorBottom)));
+  await repository.insert(tableFeedGroupChunk, _rowOf(hash, CachedPage.fromResponse(page)));
 }
 
 /// Returns null when no chunk has a next page.
@@ -100,7 +101,7 @@ Future<void> purgeOrphanFeedChunks(Database repository) async {
   var orphans = stored.map((e) => e['hash'] as String).where((hash) => !hashes.contains(hash)).toList();
   if (orphans.isEmpty) return;
   await repository.delete(tableFeedGroupChunk,
-      where: 'hash IN (${List.filled(orphans.length, '?').join(', ')})', whereArgs: orphans);
+      where: _hashIn(orphans), whereArgs: orphans);
 }
 
 /// A page of a chunk as the cache keeps it. A page without cursor ends the chunk.
@@ -109,7 +110,14 @@ class CachedPage {
   final String? cursor;
 
   const CachedPage(this.chains, this.cursor);
+
+  /// The page X answered. An empty one has no cursor.
+  CachedPage.fromResponse(TweetStatus page) : this(page.chains, page.chains.isEmpty ? null : page.cursorBottom);
 }
+
+String _hashIn(List<String> hashes) => 'hash IN (${List.filled(hashes.length, '?').join(', ')})';
+
+Set<String> _idsOf(List<CachedPage> pages) => pages.expand((page) => page.chains).map((chain) => chain.id).toSet();
 
 /// The pages of a chunk once a first page is merged in, and the ids of the posts it added.
 typedef MergedChunk = ({List<CachedPage> pages, Set<String> addedIds});
@@ -119,7 +127,7 @@ const maxCachedPostsPerChunk = 100;
 /// Merges a first page into the cached [pages] of a chunk: on top of the cache if they share a post, in its place
 /// if not.
 MergedChunk mergeFirstPage(List<CachedPage> pages, TweetStatus firstPage) {
-  final cachedIds = pages.expand((page) => page.chains).map((chain) => chain.id).toSet();
+  final cachedIds = _idsOf(pages);
   final newChains = firstPage.chains.where((chain) => !cachedIds.contains(chain.id)).toList();
   if (newChains.isEmpty) {
     return (pages: pages, addedIds: const {});
@@ -127,7 +135,7 @@ MergedChunk mergeFirstPage(List<CachedPage> pages, TweetStatus firstPage) {
   final addedIds = newChains.map((chain) => chain.id).toSet();
   final sharesAPost = newChains.length < firstPage.chains.length;
   if (!sharesAPost) {
-    return (pages: [CachedPage(firstPage.chains, firstPage.cursorBottom)], addedIds: addedIds);
+    return (pages: [CachedPage.fromResponse(firstPage)], addedIds: addedIds);
   }
   // Only the cursor of the last page is ever followed
   final merged = [CachedPage(newChains, firstPage.cursorBottom), ...pages];
@@ -148,9 +156,12 @@ List<CachedPage> _trimToMaxPosts(List<CachedPage> pages) {
 class ChunkStored {
   final String hash;
   final Set<String> addedIds;
+  final ChunkStoredKind kind;
 
-  const ChunkStored(this.hash, this.addedIds);
+  const ChunkStored(this.hash, this.addedIds, this.kind);
 }
+
+enum ChunkStoredKind { firstPage, nextPage }
 
 /// Reads and writes the cached pages of the feed chunks. Each write is a transaction, and is announced on [stored].
 class FeedCache {
@@ -172,8 +183,46 @@ class FeedCache {
       return merged.addedIds;
     });
     if (addedIds.isNotEmpty) {
-      _stored.add(ChunkStored(hash, addedIds));
+      _stored.add(ChunkStored(hash, addedIds, ChunkStoredKind.firstPage));
     }
+  }
+
+  /// Adds a next page of X below the cache of the chunk [hash], unless the cache no longer ends at [cursor]. Returns
+  /// whether it did.
+  Future<bool> storeNextPage(String hash, String cursor, TweetStatus nextPage) async {
+    final database = await _database();
+    final addedIds = await database.transaction((transaction) async {
+      final pages = await readCachedPages(transaction, hash);
+      if (pages.lastOrNull?.cursor != cursor) return null;
+      await transaction.insert(tableFeedGroupChunk, _rowOf(hash, CachedPage.fromResponse(nextPage)));
+      final cachedIds = _idsOf(pages);
+      return nextPage.chains.map((chain) => chain.id).where((id) => !cachedIds.contains(id)).toSet();
+    });
+    if (addedIds == null) return false;
+    if (addedIds.isNotEmpty) {
+      _stored.add(ChunkStored(hash, addedIds, ChunkStoredKind.nextPage));
+    }
+    return true;
+  }
+
+  /// The page cached after the page of the chunk [hash] that ends at [cursor], if there is one.
+  Future<CachedPage?> cachedPageAfter(String hash, String cursor) async {
+    final pages = await readCachedPages(await _database(), hash);
+    final index = pages.indexWhere((page) => page.cursor == cursor);
+    return index == -1 || index + 1 == pages.length ? null : pages[index + 1];
+  }
+
+  /// The cached pages of each of the chunks [hashes], read in one query.
+  Future<Map<String, List<CachedPage>>> cachedPagesByChunk(Iterable<String> hashes) async {
+    final hashList = hashes.toList();
+    if (hashList.isEmpty) return {};
+    final rows = await (await _database()).query(
+      tableFeedGroupChunk,
+      where: _hashIn(hashList),
+      whereArgs: hashList,
+      orderBy: 'hash, rowid',
+    );
+    return rows.groupBy((row) => row['hash'] as String).map((hash, rows) => MapEntry(hash, rows.map(_pageOf).toList()));
   }
 
   Future<void> _writePages(DatabaseExecutor database, String hash, List<CachedPage> pages) async {
