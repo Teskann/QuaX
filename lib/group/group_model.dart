@@ -28,6 +28,12 @@ IconData deserializeIconData(String iconData) {
   return Icons.rss_feed;
 }
 
+/// Every group, the main feed included.
+Future<List<SubscriptionGroupGet>> readSubscriptionGroups(DatabaseExecutor database) async {
+  final ids = (await database.query(tableSubscriptionGroup, columns: ['id'])).map((row) => row['id'] as String);
+  return [for (final id in ids) await readSubscriptionGroup(database, id)];
+}
+
 Future<SubscriptionGroupGet> readSubscriptionGroup(DatabaseExecutor database, String id) async {
   var group = (await database.query(tableSubscriptionGroup, where: 'id = ?', whereArgs: [id])).first;
   if (id == '-1') {

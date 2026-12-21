@@ -24,26 +24,27 @@ bool _limitLifted(WidgetTester tester) =>
 
 void main() {
   test('Should only load the first chunk of a feed, and warn about the others', () {
-    final feed = limitFeed(_twoChunks, lifted: false);
+    final chunks = limitChunks(_twoChunks, lifted: false);
 
-    expect(feed.chunks, [_twoChunks.first], reason: 'Only the first chunk should load while the limit is on');
-    final warning = feed.warning as FeedLimitWarning?;
+    expect(chunks, [_twoChunks.first], reason: 'Only the first chunk should load while the limit is on');
+    final warning = feedLimitWarningOf(_twoChunks, chunks) as FeedLimitWarning?;
     expect(warning?.loadedSubscriptions, 1, reason: 'The warning should count the subscriptions that load');
     expect(warning?.totalSubscriptions, 2, reason: 'The warning should count every subscription of the feed');
   });
 
   test('Should not warn about a feed made of one chunk', () {
-    final feed = limitFeed([flutterDevChunk], lifted: false);
+    final chunks = limitChunks([flutterDevChunk], lifted: false);
 
-    expect(feed.chunks, [flutterDevChunk], reason: 'A feed of one chunk loads in full anyway');
-    expect(feed.warning, isNull, reason: 'Nothing is left out, so there is nothing to warn about');
+    expect(chunks, [flutterDevChunk], reason: 'A feed of one chunk loads in full anyway');
+    expect(feedLimitWarningOf([flutterDevChunk], chunks), isNull,
+        reason: 'Nothing is left out, so there is nothing to warn about');
   });
 
   test('Should load the whole feed without warning once the user lifted the limit', () {
-    final feed = limitFeed(_twoChunks, lifted: true);
+    final chunks = limitChunks(_twoChunks, lifted: true);
 
-    expect(feed.chunks, _twoChunks, reason: 'A user who accepted the risk should get the whole feed back');
-    expect(feed.warning, isNull, reason: 'The user already accepted the risk');
+    expect(chunks, _twoChunks, reason: 'A user who accepted the risk should get the whole feed back');
+    expect(feedLimitWarningOf(_twoChunks, chunks), isNull, reason: 'The user already accepted the risk');
   });
 
   testWidgets('Should explain the limit and invite to discuss it on Discord', (tester) async {
