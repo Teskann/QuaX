@@ -1,3 +1,4 @@
+import 'package:http/http.dart' as http;
 import 'package:quax/client/client.dart';
 import 'package:quax/group/feed_cache.dart';
 import 'package:quax/group/feed_chunk.dart';
@@ -34,7 +35,7 @@ Future<ChunkPage> loadChunkPage(Database repository, FeedChunk chunk, {required 
   }
   TweetStatus result;
   try {
-    result = await _loadPage(chunk, firstPage ? null : storedCursor);
+    result = await fetchChunkPage(chunk, firstPage ? null : storedCursor);
   } catch (e, stackTrace) {
     var stored = firstPage ? await readStoredChains(repository, chunk.hash) : const <TweetChain>[];
     return ChunkPage(
@@ -56,10 +57,12 @@ Future<ChunkPage> loadChunkPage(Database repository, FeedChunk chunk, {required 
       unrelated: _containsUnrelatedTweets(chunk, result));
 }
 
-Future<TweetStatus> _loadPage(FeedChunk chunk, String? cursor) => switch (chunk) {
-      SearchFeedChunk(:final query) => Twitter.searchTweets(query, cursor: cursor),
+/// Asks X for one page of [chunk], without storing it.
+Future<TweetStatus> fetchChunkPage(FeedChunk chunk, String? cursor, {Future<http.Response> Function(Uri uri)? send}) =>
+    switch (chunk) {
+      SearchFeedChunk(:final query) => Twitter.searchTweets(query, cursor: cursor, send: send),
       CommunityFeedChunk(:final community) =>
-        Twitter.getCommunityTweets(community.id, cursor: cursor, ranking: CommunityRanking.latest),
+        Twitter.getCommunityTweets(community.id, cursor: cursor, ranking: CommunityRanking.latest, send: send),
     };
 
 bool _containsUnrelatedTweets(FeedChunk chunk, TweetStatus page) => switch (chunk) {
