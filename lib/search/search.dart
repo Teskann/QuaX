@@ -332,7 +332,7 @@ class _UserSearchResultList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ScopedBuilder<SearchUsersModel, List<UserWithExtra>?>.transition(
+    return ScopedBuilder<SearchUsersModel, List<UserWithExtra>>.transition(
       store: store,
       onLoading: (_) => const Center(child: CircularProgressIndicator()),
       onError: (_, error) => FullPageErrorWidget(
@@ -342,9 +342,6 @@ class _UserSearchResultList extends StatelessWidget {
         onRetry: onRetry,
       ),
       onState: (_, items) {
-        if (items == null) {
-          return const Center(child: CircularProgressIndicator());
-        }
         if (items.isEmpty) {
           return Center(child: Text(L10n.of(context).no_results));
         }

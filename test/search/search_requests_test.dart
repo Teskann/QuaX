@@ -27,7 +27,7 @@ void main() {
   Future<void> type(WidgetTester tester, String words) async {
     await tester.enterText(find.byType(TextField), words);
     // The search waits for the typing to stop
-    await tester.pump(const Duration(milliseconds: 750));
+    await tester.pump(const Duration(milliseconds: 800));
     await pumpUntilLoaded(tester);
   }
 
@@ -60,7 +60,8 @@ void main() {
       final fixtures = <String, Fixture>{};
       await pumpScreen(tester, const ResultsScreen(),
           arguments: SearchArguments(SearchTab.people, query: 'quax'), fixtures: fixtures, requestedUris: uris);
-      // The first load fails, as no answer is recorded yet
+      expect(find.text('Retry'), findsOneWidget, reason: 'The first load fails, as no answer is recorded yet');
+
       fixtures['SearchTimeline'] = people;
       await tester.tap(find.text('Retry'));
       await pumpUntilLoaded(tester);
@@ -96,6 +97,42 @@ void main() {
       }
 
       expect(peopleSearchedIn(uris), ['flutter'], reason: 'The people of a search should be asked for once');
+    });
+
+    testWidgets('Should hide the people of the last words while the new ones load', (tester) async {
+      await pumpScreen(tester, const ResultsScreen(),
+          arguments: SearchArguments(SearchTab.people, query: 'quax'), fixtures: {'SearchTimeline': people});
+      await tester.enterText(find.byType(TextField), 'flutter');
+      // Past the wait for the typing to stop, before the answer of X
+      await tester.pump(const Duration(milliseconds: 760));
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget, reason: 'The people found for quax do not match flutter, so the new ones show as loading');
+      await pumpUntilLoaded(tester);
+    });
+
+    testWidgets('Should load People again when it is opened after an error', (tester) async {
+      final fixtures = <String, Fixture>{};
+      await pumpScreen(tester, const ResultsScreen(),
+          arguments: SearchArguments(SearchTab.people, query: 'quax'), fixtures: fixtures);
+
+      expect(find.text('Retry'), findsOneWidget, reason: 'The first load fails, as no answer is recorded yet');
+
+      fixtures['SearchTimeline'] = people;
+      for (final icon in [Icons.trending_up, Icons.person_search]) {
+        await tester.tap(find.byIcon(icon));
+        await pumpUntilLoaded(tester);
+      }
+
+      expect(find.byType(UserTile), findsWidgets, reason: 'Coming back to People after an error should try again');
+    });
+
+    testWidgets('Should show no people without a request when the bar is empty', (tester) async {
+      final uris = <Uri>[];
+      await pumpScreen(tester, const ResultsScreen(),
+          arguments: SearchArguments(SearchTab.people), fixtures: {'SearchTimeline': people}, requestedUris: uris);
+
+      expect(peopleSearchedIn(uris), isEmpty, reason: 'There are no words to search');
+      expect(find.text('No results'), findsOneWidget, reason: 'An empty bar finds nobody');
     });
   });
 }

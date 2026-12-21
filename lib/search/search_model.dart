@@ -104,24 +104,41 @@ class SearchListsPagination extends SearchPagination<XList> {
   SearchListsPagination({super.initialQuery}) : super((query, cursor) => Twitter.searchLists(query, cursor: cursor));
 }
 
-/// The people found for a query, null until they are asked for.
-class SearchUsersModel extends Store<List<UserWithExtra>?> {
-  SearchUsersModel() : super(null);
+/// The people found for a search.
+class SearchUsersModel extends Store<List<UserWithExtra>> {
+  SearchUsersModel() : super([]) {
+    // Until the first search
+    setLoading(true);
+  }
 
   String? _query;
+  bool _failed = false;
 
-  /// Loads the people found for [query], unless they were already asked for.
+  /// Loads the people found for [query], unless they are already loaded.
   Future<void> load(String query) async {
-    if (query == _query) return;
+    if (query == _query && !_failed) return;
     _query = query;
-    // The people of the last query would show until the new ones load
-    update(null);
     await reload();
   }
 
+  /// Loads the people found for the last query again.
   Future<void> reload() async {
     final query = _query ?? '';
-    await execute(() async => query.isEmpty ? [] : await Twitter.searchUsers(query));
+    _failed = false;
+    // The people of the last query would show until the new ones load
+    setLoading(true);
+    await execute(() => _search(query));
+  }
+
+  Future<List<UserWithExtra>> _search(String query) async {
+    if (query.isEmpty) return [];
+    try {
+      return await Twitter.searchUsers(query);
+    } catch (_) {
+      // A search replaced meanwhile does not count
+      if (query == _query) _failed = true;
+      rethrow;
+    }
   }
 }
 
