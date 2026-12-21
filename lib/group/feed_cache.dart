@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:quax/client/client.dart';
 import 'package:quax/database/repository.dart';
@@ -34,11 +36,20 @@ List<TweetChain> unseenChains(Iterable<TweetChain> chains, [Iterable<TweetChain>
   return chains.where((c) => seen.add(c.id)).toList();
 }
 
-Future<List<TweetChain>> readStoredChains(Database repository, String hash) async {
-  var storedChunks =
-      await repository.query(tableFeedGroupChunk, where: 'hash = ?', whereArgs: [hash], orderBy: 'rowid');
-  return chainsFromStoredChunks(storedChunks);
+Future<List<TweetChain>> readStoredChains(Database repository, String hash) async =>
+    (await readCachedPages(repository, hash)).expand((page) => page.chains).toList();
+
+/// The cached pages of the chunk [hash], in their order.
+Future<List<CachedPage>> readCachedPages(DatabaseExecutor database, String hash) async {
+  final rows = await database.query(tableFeedGroupChunk, where: 'hash = ?', whereArgs: [hash], orderBy: 'rowid');
+  return rows.map((row) => CachedPage(chainsFromStoredChunks([row]), row['cursor_bottom'] as String?)).toList();
 }
+
+Map<String, Object?> _rowOf(String hash, CachedPage page) => {
+  'hash': hash,
+  'cursor_bottom': page.cursor,
+  'response': jsonEncode(page.chains.map((chain) => chain.toJson()).toList()),
+};
 
 /// Returns the cursor of the last page stored for this chunk.
 Future<String?> readChunkCursor(Database repository, String hash) async {
@@ -52,11 +63,8 @@ Future<void> storeChunkPage(Database repository, String hash, TweetStatus page, 
     await repository.delete(tableFeedGroupChunk, where: 'hash = ?', whereArgs: [hash]);
   }
   // An empty page has no cursor, which marks the end of the chunk
-  await repository.insert(tableFeedGroupChunk, {
-    'hash': hash,
-    'cursor_bottom': page.chains.isEmpty ? null : page.cursorBottom,
-    'response': jsonEncode(page.chains.map((e) => e.toJson()).toList()),
-  });
+  await repository.insert(
+      tableFeedGroupChunk, _rowOf(hash, CachedPage(page.chains, page.chains.isEmpty ? null : page.cursorBottom)));
 }
 
 /// Returns null when no chunk has a next page.
@@ -93,4 +101,85 @@ Future<void> purgeOrphanFeedChunks(Database repository) async {
   if (orphans.isEmpty) return;
   await repository.delete(tableFeedGroupChunk,
       where: 'hash IN (${List.filled(orphans.length, '?').join(', ')})', whereArgs: orphans);
+}
+
+/// A page of a chunk as the cache keeps it. A page without cursor ends the chunk.
+class CachedPage {
+  final List<TweetChain> chains;
+  final String? cursor;
+
+  const CachedPage(this.chains, this.cursor);
+}
+
+/// The pages of a chunk once a first page is merged in, and the ids of the posts it added.
+typedef MergedChunk = ({List<CachedPage> pages, Set<String> addedIds});
+
+const maxCachedPostsPerChunk = 100;
+
+/// Merges a first page into the cached [pages] of a chunk: on top of the cache if they share a post, in its place
+/// if not.
+MergedChunk mergeFirstPage(List<CachedPage> pages, TweetStatus firstPage) {
+  final cachedIds = pages.expand((page) => page.chains).map((chain) => chain.id).toSet();
+  final newChains = firstPage.chains.where((chain) => !cachedIds.contains(chain.id)).toList();
+  if (newChains.isEmpty) {
+    return (pages: pages, addedIds: const {});
+  }
+  final addedIds = newChains.map((chain) => chain.id).toSet();
+  final sharesAPost = newChains.length < firstPage.chains.length;
+  if (!sharesAPost) {
+    return (pages: [CachedPage(firstPage.chains, firstPage.cursorBottom)], addedIds: addedIds);
+  }
+  // Only the cursor of the last page is ever followed
+  final merged = [CachedPage(newChains, firstPage.cursorBottom), ...pages];
+  return (pages: _trimToMaxPosts(merged), addedIds: addedIds);
+}
+
+/// Keeps the newest pages within [maxCachedPostsPerChunk] posts, and at least the first one.
+List<CachedPage> _trimToMaxPosts(List<CachedPage> pages) {
+  final postsUpToEachPage = pages.fold(
+    <int>[],
+    (totals, page) => [...totals, (totals.lastOrNull ?? 0) + page.chains.length],
+  );
+  final keptCount = postsUpToEachPage.where((posts) => posts <= maxCachedPostsPerChunk).length;
+  return pages.take(max(keptCount, 1)).toList();
+}
+
+/// The posts a write added to the cache of a chunk.
+class ChunkStored {
+  final String hash;
+  final Set<String> addedIds;
+
+  const ChunkStored(this.hash, this.addedIds);
+}
+
+/// Reads and writes the cached pages of the feed chunks. Each write is a transaction, and is announced on [stored].
+class FeedCache {
+  final Future<Database> Function() _database;
+  final _stored = StreamController<ChunkStored>.broadcast();
+
+  FeedCache(this._database);
+
+  Stream<ChunkStored> get stored => _stored.stream;
+
+  /// Adds a first page of X to the cache of the chunk [hash].
+  Future<void> storeFirstPage(String hash, TweetStatus firstPage) async {
+    final database = await _database();
+    final addedIds = await database.transaction((transaction) async {
+      final merged = mergeFirstPage(await readCachedPages(transaction, hash), firstPage);
+      if (merged.addedIds.isNotEmpty) {
+        await _writePages(transaction, hash, merged.pages);
+      }
+      return merged.addedIds;
+    });
+    if (addedIds.isNotEmpty) {
+      _stored.add(ChunkStored(hash, addedIds));
+    }
+  }
+
+  Future<void> _writePages(DatabaseExecutor database, String hash, List<CachedPage> pages) async {
+    await database.delete(tableFeedGroupChunk, where: 'hash = ?', whereArgs: [hash]);
+    for (final page in pages) {
+      await database.insert(tableFeedGroupChunk, _rowOf(hash, page));
+    }
+  }
 }
