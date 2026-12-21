@@ -11,6 +11,9 @@ const sameEndpointGap = RandomDelay(
   cap: Duration(seconds: 10),
 );
 
+/// Extra wait drawn for each background request, added by the pacer.
+const normalRhythmJitter = RandomDelay(floor: Duration.zero, median: Duration(seconds: 1));
+
 const userAfterBackgroundGap = RandomDelay(
   floor: Duration(milliseconds: 500),
   median: Duration(milliseconds: 500),
@@ -22,19 +25,30 @@ class RequestRegulator {
   final Random _random;
   final RandomDelay _sameEndpointGap;
   final RandomDelay _userAfterBackgroundGap;
+  final RandomDelay _normalRhythmJitter;
 
   final Map<AccountEndpoint, DateTime> _endpointOpensAt = {};
   final Map<String, DateTime> _userOpensAt = {};
   final Map<String, DateTime> _backgroundOpensAt = {};
+  final Map<String, LastBackgroundRequest> _lastBackground = {};
 
   RequestRegulator(
     this._random, {
     this._sameEndpointGap = sameEndpointGap,
     this._userAfterBackgroundGap = userAfterBackgroundGap,
+    this._normalRhythmJitter = normalRhythmJitter,
   });
 
   RequestRegulator.unthrottled()
-    : this(Random(), sameEndpointGap: RandomDelay.none, userAfterBackgroundGap: RandomDelay.none);
+    : this(
+        Random(),
+        sameEndpointGap: RandomDelay.none,
+        userAfterBackgroundGap: RandomDelay.none,
+        normalRhythmJitter: RandomDelay.none,
+      );
+
+  /// The last background request reserved for [account], if any.
+  LastBackgroundRequest? lastBackground(String account) => _lastBackground[account];
 
   DateTime earliestStart(AccountEndpoint accountEndpoint, RequestOrigin origin, DateTime now) {
     final originOpensAt = switch (origin) {
@@ -49,15 +63,20 @@ class RequestRegulator {
     final account = accountEndpoint.account;
     // Each gap is drawn once, here, and kept
     _endpointOpensAt[accountEndpoint] = start.add(_sameEndpointGap.draw(_random));
-    switch (origin) {
-      case RequestOrigin.user:
-        final backgroundOpensAt = start.add(_sameEndpointGap.draw(_random));
-        _backgroundOpensAt[account] = _latest(_backgroundOpensAt[account] ?? backgroundOpensAt, backgroundOpensAt);
-      case RequestOrigin.background:
-        _userOpensAt[account] = start.add(_userAfterBackgroundGap.draw(_random));
+    // Any request of the account holds its next background request
+    _holdBackground(account, start.add(_sameEndpointGap.draw(_random)));
+    if (origin == RequestOrigin.background) {
+      _userOpensAt[account] = start.add(_userAfterBackgroundGap.draw(_random));
+      _lastBackground[account] = (start: start, jitter: _normalRhythmJitter.draw(_random));
     }
     return start;
   }
+
+  void _holdBackground(String account, DateTime time) =>
+      _backgroundOpensAt[account] = _latest(_backgroundOpensAt[account] ?? time, time);
 }
 
 DateTime _latest(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
+
+/// When the last background request of an account left, and the jitter drawn for the wait after it.
+typedef LastBackgroundRequest = ({DateTime start, Duration jitter});

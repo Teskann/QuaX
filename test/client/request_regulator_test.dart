@@ -154,4 +154,29 @@ void main() {
       }
     });
   });
+
+  group('F4: two background requests of an account are always spaced', () {
+    test('Should space two background requests of an account on different endpoints by 2 to 10 s', () {
+      final regulator = RequestRegulator(Random(11));
+      final first = regulator.reserve(search, background, now);
+      final second = regulator.reserve(profile, background, now);
+
+      expect(
+        gap(first, second),
+        between(const Duration(seconds: 2), const Duration(seconds: 10)),
+        reason: 'The background refresh never sends two requests of an account together, whatever their type',
+      );
+    });
+  });
+
+  group('F28: the normal rhythm of the loop', () {
+    test('Should draw the jitter of the normal rhythm once, when the background request is reserved', () {
+      final regulator = RequestRegulator(Random(12));
+      final start = regulator.reserve(search, background, now);
+      final asked = List.generate(5, (_) => regulator.lastBackground('alice'));
+
+      expect(asked.toSet(), hasLength(1), reason: 'Drawing again at each question would bring the gap to its floor');
+      expect(asked.first?.start, start, reason: 'The normal rhythm counts from the last background request');
+    });
+  });
 }
