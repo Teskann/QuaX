@@ -1,4 +1,6 @@
 import 'dart:convert';
+
+import 'package:clock/clock.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 import 'package:quax/client/chrome.dart';
@@ -21,7 +23,7 @@ Future<String> getToken(Logger log) async {
     }
 
     // Check if the token we have hasn't expired yet
-    if (DateTime.now().millisecondsSinceEpoch < _expiresAt) {
+    if (clock.now().millisecondsSinceEpoch < _expiresAt) {
       // Check if the token we have still has usages remaining
       if (_tokenRemaining < _tokenLimit) {
         // TODO: Null safety with concurrent threads

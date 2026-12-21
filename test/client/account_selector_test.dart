@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quax/client/account_selector.dart';
-import 'package:quax/client/rate_limit_tracker.dart';
+import 'package:http/http.dart' as http;
+import 'package:quax/client/account_endpoint_status.dart';
 import 'package:quax/database/entities.dart';
 
 void main() {
@@ -28,18 +29,21 @@ void main() {
 
     test('Should not send more requests than the credits left, even in a parallel batch', () {
       final resetAt = now.add(const Duration(minutes: 15));
-      AccountEndpoint batch(String accountId) => AccountEndpoint(accountId: accountId, endpoint: '/Batch');
-      RateLimitTracker.record(batch('batchA'), RateLimit(5, resetAt));
-      RateLimitTracker.record(batch('batchB'), RateLimit(5, resetAt));
+      AccountEndpoint batch(String account) => AccountEndpoint(account: account, endpoint: '/Batch');
+      final quota = http.Response('{}', 200,
+          headers: {'x-rate-limit-remaining': '5', 'x-rate-limit-reset': '${resetAt.millisecondsSinceEpoch ~/ 1000}'});
+      final status = AccountEndpointStatus()
+        ..record(batch('batchA'), quota, sent: 1, now: now)
+        ..record(batch('batchB'), quota, sent: 2, now: now);
       final selector = AccountSelector([account('batchA'), account('batchB')],
-          hasCredit: (a) => RateLimitTracker.hasCredit(batch(a.id), now));
+          hasCredit: (a) => status.hasCredit(batch(a.id), now));
 
-      // What fetch() does for each request of a batch, before any answer comes back
+      // What RegulatedFetch does for each request of a batch, before any answer comes back
       var sent = 0;
       for (var i = 0; i < 15; i++) {
         final picked = selector.pick(exclude: {});
         if (picked != null) {
-          RateLimitTracker.consume(batch(picked.id), now);
+          status.consume(batch(picked.id), now);
           sent++;
         }
       }
