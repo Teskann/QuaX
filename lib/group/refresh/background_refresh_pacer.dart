@@ -16,11 +16,14 @@ const provisionalWindow = Duration(minutes: 15);
 /// Whether the background refresh may spend a credit of [limit], an unknown quota counting as enough.
 bool backgroundMayUseCredit(RateLimit? limit) => limit == null || limit.remaining > reservedCredits;
 
+/// When the background refresh may send a catch-up request: at once, or at the end of the window once only the
+/// reserve is left.
+DateTime catchUpStart(RateLimit? limit, DateTime now) => backgroundMayUseCredit(limit) ? now : limit!.resetAt;
+
 /// When the background refresh may send its next request of an account at the normal rhythm: the credits left,
 /// reserve aside, spread over the rest of the quota window, never faster than [normalRhythmFloor].
 DateTime normalRhythmStart({required LastBackgroundRequest? last, required RateLimit? limit, required DateTime now}) {
-  if (!backgroundMayUseCredit(limit)) return limit!.resetAt;
-  if (last == null) return now;
+  if (!backgroundMayUseCredit(limit) || last == null) return catchUpStart(limit, now);
   final creditSpacing = limit == null
       ? Duration.zero
       : limit.resetAt.difference(last.start) ~/ (limit.remaining - reservedCredits);
