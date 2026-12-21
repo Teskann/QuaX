@@ -10,19 +10,20 @@ import 'package:quax/utils/urls.dart';
 
 const optionUnlimitedFeeds = 'feeds.unlimited';
 
-bool feedLimitLifted(BuildContext context) => PrefService.of(context).get<bool>(optionUnlimitedFeeds) ?? false;
+bool feedLimitLifted(BasePrefService prefs) => prefs.get<bool>(optionUnlimitedFeeds) ?? false;
 
-/// The chunks to load, and the warning to show above the feed when some were left out
-({List<FeedChunk> chunks, Widget? warning}) limitFeed(List<FeedChunk> allChunks, {required bool lifted}) {
-  final chunks = lifted ? allChunks : allChunks.take(1).toList();
-  final warning = chunks.length < allChunks.length
-      ? FeedLimitWarning(
-          loadedSubscriptions: subscriptionCountOf(chunks),
-          totalSubscriptions: subscriptionCountOf(allChunks),
-        )
-      : null;
-  return (chunks: chunks, warning: warning);
-}
+/// The chunks of a feed to load while the limit is on.
+List<FeedChunk> limitChunks(List<FeedChunk> allChunks, {required bool lifted}) =>
+    lifted ? allChunks : allChunks.take(1).toList();
+
+/// The warning to show above a feed that loads only [loadedChunks] of [allChunks].
+Widget? feedLimitWarningOf(List<FeedChunk> allChunks, List<FeedChunk> loadedChunks) =>
+    loadedChunks.length < allChunks.length
+        ? FeedLimitWarning(
+            loadedSubscriptions: subscriptionCountOf(loadedChunks),
+            totalSubscriptions: subscriptionCountOf(allChunks),
+          )
+        : null;
 
 class FeedLimitWarning extends StatelessWidget {
   final int loadedSubscriptions;

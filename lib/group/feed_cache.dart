@@ -221,9 +221,7 @@ class FeedCache {
   Future<void> purgeOrphans() async {
     final database = await _database();
     await database.transaction((transaction) async {
-      final ids = (await transaction.query(tableSubscriptionGroup, columns: ['id'])).map((row) => row['id'] as String);
-      final groups = [for (final id in ids) await readSubscriptionGroup(transaction, id)];
-      final live = groups.expand(feedChunksOf).map((chunk) => chunk.hash).toSet();
+      final live = (await readSubscriptionGroups(transaction)).expand(feedChunksOf).map((chunk) => chunk.hash).toSet();
       // Set before the transaction ends, so that no write queued behind it stores a chunk being purged
       _liveHashes = live;
       for (final table in [tableFeedGroupChunk, tableFeedGroupChunkRefresh]) {
