@@ -20,6 +20,7 @@ import 'package:quax/tweet/tweet_actions.dart';
 import 'package:quax/tweet/video_controller_pool.dart';
 import 'package:quax/tweet/video_player_budget.dart';
 import 'package:quax/group/feed_cache.dart';
+import 'package:quax/group/feed_chunks_changed.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/group/group_screen.dart';
 import 'package:quax/home/_feed.dart';
@@ -287,7 +288,9 @@ Future<void> main() async {
 
     var subscriptionsModel = SubscriptionsModel(prefService, groupsModel);
     await subscriptionsModel.reloadSubscriptions();
-    unawaited(Repository.writable().then(purgeOrphanFeedChunks));
+    final feedCache = FeedCache(Repository.writable);
+    FeedChunksChanged.changes.listen((_) => feedCache.purgeOrphans());
+    unawaited(feedCache.purgeOrphans());
 
     await _decideOnboarding(prefService, subscriptionsModel);
 
@@ -303,6 +306,7 @@ Future<void> main() async {
         child: MultiProvider(
           providers: [
             Provider(create: (context) => groupsModel),
+            Provider(create: (context) => feedCache),
             Provider(create: (context) => groupMembershipsModel),
             Provider(create: (context) => BackInterceptors()),
             Provider(create: (context) => releaseNotesModel),

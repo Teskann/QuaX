@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/database/repository.dart';
+import 'package:quax/group/feed_chunks_changed.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/subscriptions/refreshed_profiles.dart';
 import 'package:quax/user.dart';
@@ -43,6 +44,7 @@ class SubscriptionsModel extends Store<List<Subscription>> {
       await order.reload(subscriptions);
       return order.state.apply(subscriptions);
     });
+    FeedChunksChanged.emit();
     for (final callback in _onSubscriptionsReloaded.values) {
       callback();
     }
