@@ -112,7 +112,7 @@ A search is a `SearchQuery`: the words left in the bar plus `SearchFilters`, wri
 
 ### Database (`lib/database/`)
 
-`repository.dart` is the single access point for SQLite (via `sqflite`). Schema changes must go through `sqflite_migration_plan` migrations — never alter the schema outside of a migration. Key entities: `Subscription`, `SubscriptionGroup`, `SavedTweet`.
+`repository.dart` is the single access point for SQLite (via `sqflite`). Schema changes must go through `sqflite_migration_plan` migrations — never alter the schema outside of a migration. Key entities: `Subscription`, `SubscriptionGroup`, `SavedTweet`. `feed_group_chunk_refresh` keeps, for each feed chunk, when X last answered it (`refreshed_at`), when it was last asked for (`attempted_at`), and whether its last answer held unrelated posts (`has_unrelated_posts`).
 
 Accounts hold the authentication cookies, so they are not in SQLite: `accounts.dart` is their single access point, and keeps them in `flutter_secure_storage`, encrypted by a key the Android Keystore holds. Their keys are named after a hash of the account id, which is the CSRF token. It caches them in memory, as every request to X reads them. Migration 34 copies them out of the old `accounts` table, then drops it even if the copy failed, so that no cookie stays in the database: the user then logs in again. Android backups leave the secure storage out (`res/xml/*_rules.xml`, named after the files of flutter_secure_storage 11): its key never leaves the device, so after a restore the user logs in again. The login webview forgets its cookies when it opens and closes, and when an account is deleted (`forgetLoginSession()`), and backups leave its files out too, so that the cookies are kept in the secure storage only.
 
