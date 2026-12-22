@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build & Development Commands
 
-Use `fvm flutter` instead of raw `flutter` to enforce the pinned SDK version (3.50.3).
+Use `fvm flutter` instead of raw `flutter` to enforce the pinned SDK version (3.50.4).
 
 ```bash
 # Install the pinned Flutter SDK and activate it for this project
@@ -27,7 +27,7 @@ fvm flutter build apk --debug --no-tree-shake-icons
 ### F-Droid (reproducible build)
 
 F-Droid builds each release from source with the recipe in `fdroid/com.teskann.quax.yml` (copy of the one in fdroiddata), one ABI at a time, and publishes the APK of the GitHub release only if its own build is identical byte for byte. To keep it so:
-- the compiled Dart code holds the path of the project, so `release.yml` builds in F-Droid's, `/home/vagrant/build/com.teskann.quax` (Flutter 3.50.3 cannot map it: its Gradle plugin reads `filesystem-roots` but never forwards it to the compiler);
+- the compiled Dart code holds the path of the project, so `release.yml` builds in F-Droid's, `/home/vagrant/build/com.teskann.quax` (Flutter 3.50.4 cannot map it: its Gradle plugin reads `filesystem-roots` but never forwards it to the compiler);
 - an APK lists the ABIs built with it, so `build.sh` builds each ABI alone, like F-Droid;
 - the recipe checks out the Flutter version of `.fvmrc`, so bumping Flutter needs no change in fdroiddata. It puts the checkout on a branch named `stable`, as Flutter turns some options on outside that channel;
 - native libraries are linked without build id (`android/build.gradle`), as it hashes their paths;
