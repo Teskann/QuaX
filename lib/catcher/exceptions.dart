@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:http/http.dart';
 
 class HttpException {
@@ -9,6 +11,16 @@ class HttpException {
   String? get reasonPhrase => response.reasonPhrase;
   String get body => response.body;
   String? get uri => response.request?.url.toString();
+
+  /// The errors X listed in the body, or null when it holds none, such as a web page.
+  XApiError? get apiError {
+    try {
+      final json = jsonDecode(body);
+      return json is Map<String, dynamic> ? XApiError.fromBody(json) : null;
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   String toString() {
@@ -56,6 +68,31 @@ class SessionRejectedException with SyntheticException implements Exception {
 
   @override
   String toString() => 'X rejected the session of $screenName';
+}
+
+const _suspendedCode = 64;
+
+/// The gate X names when it refuses a search because the account is suspended.
+const _suspendedGate = 'DenySuspendedUsers';
+
+/// Whether [answer] says that X suspended the account that asked, not the one a page is about.
+bool isSuspension(HttpException answer) => switch (answer.statusCode) {
+  403 => answer.apiError?.errors.any((error) => error['code'] == _suspendedCode) ?? false,
+  // Looks for the text first, as decoding every answer would be slow
+  200 when answer.body.contains(_suspendedGate) =>
+    answer.apiError?.errors.any((error) => '${error['message']}'.contains(_suspendedGate)) ?? false,
+  _ => false,
+};
+
+/// Thrown when X suspended the account a request was sent with.
+class AccountSuspendedException with SyntheticException implements Exception {
+  final String? screenName;
+  final HttpException answer;
+
+  AccountSuspendedException(this.screenName, this.answer);
+
+  @override
+  String toString() => 'X suspended the account: $answer';
 }
 
 /// Thrown when X answers 404, which happens now and then in normal use. Surfaced

@@ -85,6 +85,10 @@ class _QuackerTwitterClient extends TwitterClient {
       if (response.statusCode == 401) {
         throw SessionRejectedException(account.screenName);
       }
+      final answer = HttpException(response);
+      if (isSuspension(answer)) {
+        throw AccountSuspendedException(account.screenName, answer);
+      }
       if (response.statusCode != 429) {
         return response;
       }

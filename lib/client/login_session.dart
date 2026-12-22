@@ -47,6 +47,21 @@ Map<String, String> authHeaderOf(Iterable<Cookie> cookies, String csrfToken) => 
   "x-csrf-token": csrfToken,
 };
 
+List<Cookie> sessionCookiesOf(Account account) {
+  final headers = jsonDecode(account.authHeader as String) as Map<String, dynamic>;
+  // Older accounts saved a "Cookie" header
+  final header = headers['cookie'] ?? headers['Cookie'] ?? '';
+  return '$header'.split(';').map((pair) => pair.trim()).where((pair) => pair.contains('=')).map((pair) {
+    final separator = pair.indexOf('=');
+    return Cookie(pair.substring(0, separator), pair.substring(separator + 1))
+      ..domain = '.x.com'
+      ..path = '/'
+      ..secure = true
+      // As X sets them: its pages read the others, but no script should read what logs in
+      ..httpOnly = pair.startsWith('auth_token=');
+  }).toList();
+}
+
 /// Asks X for the screen name of [userId], which its home page no longer always holds.
 Future<String?> _fetchScreenName(String userId, Map<String, String> authHeader) async {
   try {
