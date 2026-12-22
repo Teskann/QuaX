@@ -217,7 +217,7 @@ void main() {
 
     await tapText(tester, 'Import from @me');
 
-    expect(importer.requests, [('me', 3)], reason: 'Every account followed by the logged in user should be imported');
+    expect(importer.requests, [('id-me', 3)], reason: 'Every account followed by the logged in user should be imported');
     expect(find.text('3 subscriptions imported'), findsOneWidget, reason: 'The page should say how many were imported');
     expectNoPopup();
 
@@ -238,7 +238,7 @@ void main() {
     await tester.pump();
     await tapText(tester, 'Import');
 
-    expect(importer.requests, [('someone_else', 2)], reason: 'The typed account should be the one imported');
+    expect(importer.requests, [('id-someone_else', 2)], reason: 'The typed account should be the one imported');
     expect(find.text('2 subscriptions imported'), findsOneWidget, reason: 'The step should say how many were imported');
     expectNoPopup();
     await tapText(tester, 'Next');
@@ -355,7 +355,7 @@ void main() {
     expectNoPopup();
     expect(find.text('Import 600 subscriptions'), findsOneWidget, reason: 'Importing everything should stay possible');
     await tapText(tester, 'Import 300 subscriptions');
-    expect(importer.requests, [('me', 300)], reason: 'Only the chosen number of accounts should be imported');
+    expect(importer.requests, [('id-me', 300)], reason: 'Only the chosen number of accounts should be imported');
   });
 
   testWidgets('Should offer a retry when the import fails', (tester) async {
