@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:quax/catcher/exceptions.dart';
+import 'package:quax/client/account_status.dart';
 import 'package:quax/client/accounts.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/database/entities.dart';
@@ -48,12 +49,13 @@ Future<T> _answeredWith<T>(http.Response answer, Future<T> Function() request) {
 
 Matcher _suspensionOf(String? screenName, String message) => throwsA(
   isA<AccountSuspendedException>()
-      .having((error) => error.screenName, 'screenName', screenName)
+      .having((error) => error.account.screenName, 'screenName', screenName)
       .having((error) => '$error', 'text', contains(message)),
 );
 
 void main() {
   useFreshAccounts();
+  setUp(AccountStatusTracker.forget);
 
   Future<void> logIn(String? screenName) =>
       saveAccount(Account(id: 'csrf-$screenName', screenName: screenName, authHeader: '{}'));
@@ -76,6 +78,23 @@ void main() {
       _suspensionOf('alice', 'DenySuspendedUsers'),
       reason: 'X answers 200 to a search it refuses, so the status does not tell',
     );
+  });
+
+  test('Should remember which account X refused, and why', () async {
+    await logIn('alice');
+
+    await _answeredWith(_json(200, _refusedSearch), () => Twitter.searchTweets('from:flutterdev'))
+        .then<void>((_) {}, onError: (_) {});
+    expect(AccountStatusTracker.of('csrf-alice'), AccountStatus.suspended, reason: 'The page of the accounts shows it');
+
+    AccountStatusTracker.forget();
+    await _answeredWith(_json(401, {}), () => Twitter.getProfileByScreenName('flutterdev'))
+        .then<void>((_) {}, onError: (_) {});
+    expect(AccountStatusTracker.of('csrf-alice'), AccountStatus.sessionExpired, reason: 'Only a new login fixes it');
+
+    await _answeredWith(_json(200, _anotherSuspendedUser), () => Twitter.getProfileByScreenName('flutterdev'))
+        .then<void>((_) {}, onError: (_) {});
+    expect(AccountStatusTracker.of('csrf-alice'), isNull, reason: 'X answers the account again');
   });
 
   test('Should still tell the suspension of an account saved without its name', () async {

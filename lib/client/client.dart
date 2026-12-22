@@ -8,6 +8,7 @@ import 'package:ffcache/ffcache.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:quax/catcher/exceptions.dart';
 import 'package:quax/client/account_selector.dart';
+import 'package:quax/client/account_status.dart';
 import 'package:quax/client/accounts.dart';
 import 'package:quax/client/client_regular_account.dart';
 import 'package:quax/client/client_unauthenticated.dart';
@@ -83,11 +84,16 @@ class _QuackerTwitterClient extends TwitterClient {
           .fetch(uri, headers: headers, log: log, authHeader: json.decode(account.authHeader));
       _recordQuota(accountEndpoint, response);
       if (response.statusCode == 401) {
+        AccountStatusTracker.recordRefusal(accountEndpoint, AccountStatus.sessionExpired);
         throw SessionRejectedException(account.screenName);
       }
       final answer = HttpException(response);
       if (isSuspension(answer)) {
-        throw AccountSuspendedException(account.screenName, answer);
+        AccountStatusTracker.recordRefusal(accountEndpoint, AccountStatus.suspended);
+        throw AccountSuspendedException(account, answer);
+      }
+      if (response.statusCode == 200) {
+        AccountStatusTracker.recordAnswer(accountEndpoint);
       }
       if (response.statusCode != 429) {
         return response;

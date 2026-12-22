@@ -22,6 +22,16 @@ void main() {
             'picked again, while the other accounts stay');
   });
 
+  test('Should keep the name of an account suspended since when logging in again with it', () async {
+    await saveAccount(Account(id: 'stale-session', authHeader: '{}', screenName: 'alice', name: 'Alice', userId: '42'));
+
+    await saveAccount(Account(id: 'fresh-session', authHeader: '{}', screenName: null, userId: '42'));
+
+    final saved = (await getAccounts()).map((a) => (a.id, a.screenName, a.name, a.userId));
+    expect(saved, [('fresh-session', 'alice', 'Alice', '42')],
+        reason: 'X gives no profile for a suspended account, so only its id tells that it is the same one');
+  });
+
   test('Should keep every account saved without a screen name', () async {
     await saveAccount(account('first', null));
 
@@ -40,6 +50,15 @@ void main() {
 
     expect((await getAccounts()).map((a) => a.id), ['kept'],
         reason: 'A deleted account should no longer be picked for requests, even though the accounts are cached');
+  });
+
+  test('Should not bring back an account deleted while its profile loaded', () async {
+    await saveAccount(account('deleted', 'alice'));
+    await deleteAccount('deleted');
+
+    await updateAccount(account('deleted', 'alice').withProfile(name: 'Alice', pictureUrl: null));
+
+    expect(await getAccounts(), isEmpty, reason: 'Its session cookies must not be written again');
   });
 
   test('Should not write the id of an account in the name of its key', () async {

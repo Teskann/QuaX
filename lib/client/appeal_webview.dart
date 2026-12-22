@@ -3,36 +3,25 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:quax/client/accounts.dart';
 import 'package:quax/client/login_session.dart';
 import 'package:quax/client/login_webview.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/utils/appeal_message.dart';
-import 'package:quax/utils/iterables.dart';
-import 'package:quax/utils/urls.dart';
 import 'package:webview_cookie_manager_plus/webview_cookie_manager_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 final _log = Logger('appeal_webview');
 
-/// Copies a message to appeal the suspension of [screenName], then opens the appeal form of X, logged in with that
-/// account. Opens it in the browser when the account is not saved in the app.
-Future<void> openAppeal(BuildContext context, String? screenName) async {
-  final account = accountNamed(screenName, await getAccounts());
-  await Clipboard.setData(ClipboardData(text: appealMessage(screenName)));
+/// Copies a message to appeal the suspension of [account], then opens the appeal form of X, logged in with it.
+Future<void> openAppeal(BuildContext context, Account account) async {
+  await Clipboard.setData(ClipboardData(text: appealMessage(account.screenName)));
   if (!context.mounted) return;
   // Android may show what was copied, but not what it is for
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L10n.of(context).appeal_message_copied)));
-  if (account == null) return openUri(context, suspensionAppealUrl);
   await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => _AppealWebview(account: account)));
 }
-
-@visibleForTesting
-Account? accountNamed(String? screenName, List<Account> accounts) => screenName == null
-    ? null
-    : accounts.firstWhereOrNull((saved) => saved.screenName?.toLowerCase() == screenName.toLowerCase());
 
 class _AppealWebview extends StatefulWidget {
   final Account account;

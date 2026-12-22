@@ -18,6 +18,7 @@ import 'package:quax/client/client.dart';
 import 'package:quax/client/appeal_webview.dart';
 import 'package:quax/client/login_webview.dart';
 import 'package:quax/constants.dart';
+import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/home/home_model.dart';
@@ -159,8 +160,8 @@ class EmojiErrorWidget extends FritterErrorWidget {
 }
 
 /// Opens the X login flow to add another account.
-void openAddAccount(BuildContext context) =>
-    Navigator.push(context, MaterialPageRoute(builder: (_) => const TwitterLoginWebview()));
+Future<void> openAddAccount(BuildContext context) =>
+    Navigator.push<void>(context, MaterialPageRoute(builder: (_) => const TwitterLoginWebview()));
 
 class InlineErrorWidget extends FritterErrorWidget {
   final Object? error;
@@ -189,13 +190,15 @@ class AlertErrorWidget extends FritterErrorWidget {
   final Object? error;
   final StackTrace? stackTrace;
   final ErrorPrefix prefix;
+  final Function? onRetry;
 
-  const AlertErrorWidget({super.key, required this.error, required this.stackTrace, required this.prefix});
+  const AlertErrorWidget(
+      {super.key, required this.error, required this.stackTrace, required this.prefix, this.onRetry});
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      content: FullPageErrorWidget(error: error, prefix: prefix, stackTrace: stackTrace),
+      content: FullPageErrorWidget(error: error, prefix: prefix, stackTrace: stackTrace, onRetry: onRetry),
     );
   }
 }
@@ -335,7 +338,7 @@ class ErrorCard extends StatelessWidget {
           details: l10n.session_rejected_message,
           primary: _PrimaryAction.logIn,
         ),
-      AccountSuspendedException(:final screenName) => (
+      AccountSuspendedException(account: Account(:final screenName)) => (
           icon: Icons.block,
           title: [l10n.account_suspended_title, if (screenName != null) '(@$screenName)'].join(' '),
           details: l10n.account_suspended_message,
@@ -435,7 +438,7 @@ class ErrorCard extends StatelessWidget {
           child: Text(l10n.log_in_again),
         ),
       _PrimaryAction.appeal => FilledButton(
-          onPressed: () => openAppeal(context, (error as AccountSuspendedException).screenName),
+          onPressed: () => openAppeal(context, (error as AccountSuspendedException).account),
           child: Text(l10n.appeal),
         ),
       _PrimaryAction.retry => FilledButton(

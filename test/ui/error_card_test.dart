@@ -24,7 +24,8 @@ Future<void> pumpCard(WidgetTester tester, Object error) =>
     pumpInApp(tester, ErrorCard(error: error, stackTrace: null, prefix: (_) => 'Unable to load', onRetry: () {}));
 
 AccountSuspendedException suspensionOf(String? screenName) => AccountSuspendedException(
-    screenName, HttpException(Response('{"errors":[{"code":64,"message":"Your account is suspended."}]}', 403)));
+    Account(id: 'csrf', authHeader: '{}', screenName: screenName),
+    HttpException(Response('{"errors":[{"code":64,"message":"Your account is suspended."}]}', 403)));
 
 /// Records the text copied and the links opened in the browser.
 ({List<String> copied, List<String> opened}) recordAppeals(WidgetTester tester) {
@@ -141,30 +142,23 @@ void main() {
     expect(find.text('𝕏 suspended your account'), findsOneWidget, reason: 'The title needs no name');
   });
 
-  testWidgets('Should copy a message and open the form in the browser to appeal for an unknown account',
-      (tester) async {
-    final appeals = recordAppeals(tester);
-    await pumpCard(tester, suspensionOf(null));
+  for (final (screenName, mention) in [('alice', '@alice'), (null, 'my account')]) {
+    testWidgets('Should appeal in the app for ${screenName ?? 'an account without a name'}', (tester) async {
+      final appeals = recordAppeals(tester);
+      await pumpCard(tester, suspensionOf(screenName));
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Appeal'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Appeal'));
+      await tester.pump();
+      await tester.pump();
 
-    expect(appeals.copied.single, contains('my account'), reason: 'The user pastes it in the form');
-    expect(find.text('Appeal message copied, paste it in the form'), findsOneWidget,
-        reason: 'The user should know what the message copied is for');
-    expect(appeals.opened, [suspensionAppealUrl], reason: 'Without the session of the account, the user logs in there');
-  });
-
-  testWidgets('Should appeal for the account named, in the browser when it is no longer saved', (tester) async {
-    final appeals = recordAppeals(tester);
-    await pumpCard(tester, suspensionOf('alice'));
-
-    await tester.tap(find.text('Appeal'));
-    await tester.pumpAndSettle();
-
-    expect(appeals.copied.single, contains('@alice'), reason: 'X should know which account the appeal is for');
-    expect(appeals.opened, [suspensionAppealUrl], reason: 'No session is left to open the form with');
-  });
+      expect(appeals.copied.single, contains(mention), reason: 'The user pastes it in the form');
+      expect(find.text('Appeal message copied, paste it in the form', skipOffstage: false), findsWidgets,
+          reason: 'The user should know what the message copied is for');
+      expect('${tester.takeException()}', contains('WebViewPlatform'),
+          reason: 'The form opens in a WebView, which tests have none of');
+      expect(appeals.opened, isEmpty, reason: 'The browser does not have the session of the account');
+    });
+  }
 
   testWidgets('Should copy statistics without any name and open the issue about suspensions', (tester) async {
     final reports = recordAppeals(tester);

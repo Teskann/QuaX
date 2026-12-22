@@ -385,15 +385,37 @@ class Account with ToMappable {
   final String id;
   final dynamic authHeader;
   final String? screenName;
+  final String? name;
+  final String? pictureUrl;
 
-  Account({required this.id, required this.authHeader, required this.screenName});
+  /// The id of the account on X, which stays the same from one login to the next. Unknown for those saved before.
+  final String? userId;
+
+  Account(
+      {required this.id,
+      required this.authHeader,
+      required this.screenName,
+      this.name,
+      this.pictureUrl,
+      this.userId});
 
   factory Account.fromMap(Map<String, Object?> map) {
     return Account(
         id: map['id'] as String,
         authHeader: map['auth_header'],
-        screenName: map['screen_name'] as String?);
+        screenName: map['screen_name'] as String?,
+        name: map['name'] as String?,
+        pictureUrl: map['picture_url'] as String?,
+        userId: map['user_id'] as String?);
   }
+
+  Account withProfile({String? screenName, String? name, String? pictureUrl}) => Account(
+      id: id,
+      authHeader: authHeader,
+      screenName: screenName ?? this.screenName,
+      name: name,
+      pictureUrl: pictureUrl,
+      userId: userId);
 
   @override
   bool operator ==(Object other) =>
@@ -404,6 +426,13 @@ class Account with ToMappable {
 
   @override
   Map<String, dynamic> toMap() {
-    return {'id': id, 'auth_header': authHeader, 'screen_name': screenName};
+    return {
+      'id': id,
+      'auth_header': authHeader,
+      'screen_name': screenName,
+      'name': name,
+      'picture_url': pictureUrl,
+      'user_id': userId,
+    };
   }
 }
