@@ -10,14 +10,23 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:quax/ui/locale_fallback.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:provider/provider.dart';
 import 'package:quax/catcher/exceptions.dart';
 
+import 'package:quax/client/accounts.dart';
 import 'package:quax/client/client.dart';
+import 'package:quax/client/appeal_webview.dart';
 import 'package:quax/client/login_webview.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/group/group_model.dart';
+import 'package:quax/home/home_model.dart';
+import 'package:quax/settings/_account.dart';
+import 'package:quax/subscriptions/users_model.dart';
 import 'package:quax/tweet/tweet.dart';
 import 'package:quax/utils/bug_report.dart';
+import 'package:quax/utils/suspension_report.dart';
+import 'package:quax/utils/toast.dart';
 import 'package:quax/utils/urls.dart';
 
 void showSnackBar(BuildContext context, {required String icon, required String message, bool clearBefore = true}) {
@@ -259,7 +268,28 @@ Future<void> reportBug(BuildContext context,
   await openUri(context, uri.toString());
 }
 
-enum _PrimaryAction { report, addAccount, logIn, retry }
+/// Copies statistics on the use of QuaX, then opens the issue about suspensions, where the user can paste them.
+Future<void> reportSuspension(BuildContext context, AccountSuspendedException error) async {
+  final homeTabs = context.read<HomeModel>().state.where((page) => page.selected).map((page) => page.id).toList();
+  final groups = context.read<GroupsModel>().state;
+  final subscriptions = context.read<SubscriptionsModel>().state.length;
+  final confirmation = L10n.of(context).suspension_statistics_copied;
+  final report = suspensionReport(
+    version: (await PackageInfo.fromPlatform()).version,
+    answer: error.answer,
+    accounts: (await getAccounts()).length,
+    subscriptions: subscriptions,
+    groups: groups.map((group) {
+      final tab = homeTabs.indexOf('group-${group.id}');
+      return (subscriptions: group.numberOfMembers, tab: tab < 0 ? null : tab + 1);
+    }),
+  );
+  await Clipboard.setData(ClipboardData(text: report));
+  await showToast(confirmation);
+  if (context.mounted) await openUri(context, suspensionIssueUrl);
+}
+
+enum _PrimaryAction { report, addAccount, logIn, appeal, retry }
 
 typedef _CardContent = ({IconData icon, String title, String details, _PrimaryAction? primary});
 
@@ -305,6 +335,12 @@ class ErrorCard extends StatelessWidget {
           details: l10n.session_rejected_message,
           primary: _PrimaryAction.logIn,
         ),
+      AccountSuspendedException(:final screenName) => (
+          icon: Icons.block,
+          title: [l10n.account_suspended_title, if (screenName != null) '(@$screenName)'].join(' '),
+          details: l10n.account_suspended_message,
+          primary: _PrimaryAction.appeal,
+        ),
       FeedRateLimitedException(:final availableAt, :final loaded, :final total) => (
           icon: Icons.hourglass_empty,
           title: l10n.feed_rate_limited_title,
@@ -349,6 +385,12 @@ class ErrorCard extends StatelessWidget {
           details: l10n.this_took_too_long_to_load_please_check_your_network_connection,
           primary: null,
         ),
+      HttpException(:final apiError?) when apiError.message.trim().isNotEmpty => (
+          icon: Icons.error_outline,
+          title: prefix(l10n),
+          details: apiError.message,
+          primary: _PrimaryAction.report,
+        ),
       _ => (icon: Icons.error_outline, title: prefix(l10n), details: '$error', primary: _PrimaryAction.report),
     };
   }
@@ -359,11 +401,15 @@ class ErrorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     final content = _content(l10n);
+    final error = this.error;
     final onRetry = this.onRetry;
     final primary = content.primary == _PrimaryAction.retry && onRetry == null ? null : content.primary;
 
     return StatusCard(icon: content.icon, title: content.title, details: content.details, actions: [
-      if (onRetry != null && primary != _PrimaryAction.retry)
+      if (error is AccountSuspendedException) ...[
+        TextButton(onPressed: () => reportSuspension(context, error), child: Text(l10n.report)),
+        TextButton(onPressed: () => openAccountSettings(context), child: Text(l10n.account)),
+      ] else if (onRetry != null && primary != _PrimaryAction.retry)
         TextButton(
           onPressed: () => onRetry(),
           child: Text(retryText ?? l10n.retry),
@@ -387,6 +433,10 @@ class ErrorCard extends StatelessWidget {
       _PrimaryAction.logIn => FilledButton(
           onPressed: () => openAddAccount(context),
           child: Text(l10n.log_in_again),
+        ),
+      _PrimaryAction.appeal => FilledButton(
+          onPressed: () => openAppeal(context, (error as AccountSuspendedException).screenName),
+          child: Text(l10n.appeal),
         ),
       _PrimaryAction.retry => FilledButton(
           onPressed: () => onRetry?.call(),

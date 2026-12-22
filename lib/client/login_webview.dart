@@ -12,6 +12,8 @@ import 'package:webview_cookie_manager_plus/webview_cookie_manager_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
+final _log = Logger('login_webview');
+
 /// Logs in to X, then closes with the account. When [guided], another screen already explained the login and offers
 /// the next steps, so no dialog is shown.
 class TwitterLoginWebview extends StatefulWidget {
@@ -25,8 +27,6 @@ class TwitterLoginWebview extends StatefulWidget {
 
 class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
   static const _channel = MethodChannel('browser_resolver');
-  static const _userAgentMetadataChannel = MethodChannel('webview_user_agent_metadata');
-  static final _log = Logger('TwitterLoginWebview');
 
   final _webviewCookieManager = WebviewCookieManager();
   final _webviewController = WebViewController();
@@ -70,15 +70,14 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
   /// A setting that fails is only logged, so that the login page still loads.
   Future<void> _setUpWebview() async {
     // Another account, or a login left halfway, may still be logged in there
-    await forgetLoginSession(_webviewController);
+    await forgetLoginSession();
     try {
-      await _webviewController.setJavaScriptMode(JavaScriptMode.unrestricted);
-      await _webviewController.setUserAgent(chromeUserAgent);
-      await _setUserAgentMetadata();
+      await setUpAsChrome(_webviewController);
       await _webviewController.setNavigationDelegate(_navigationDelegate());
     } catch (error) {
       _log.warning('Could not set up the login page', error);
     }
+    if (!mounted) return;
     // Last, so that the page loads with the user agent and metadata of Chrome
     await _webviewController.loadRequest(Uri.https("x.com", "i/flow/login"));
   }
@@ -130,20 +129,6 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
     },
   );
 
-  /// Logging in works without it, so a failure is only logged.
-  Future<void> _setUserAgentMetadata() async {
-    try {
-      final webViewIdentifier = (_webviewController.platform as AndroidWebViewController).webViewIdentifier;
-      final applied = await _userAgentMetadataChannel.invokeMethod<bool>(
-        'set',
-        _userAgentMetadataArguments(webViewIdentifier),
-      );
-      if (applied != true) _log.warning('This WebView cannot take the user agent metadata of Chrome');
-    } catch (error) {
-      _log.warning('Could not set the user agent metadata of the login page', error);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -153,18 +138,44 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
   }
 }
 
-/// Forgets the session X left in the login page. Its cookies belong in the secure storage only: the files of the WebView
-/// are not encrypted, and they outlive the account
+/// Makes [controller] look to X like the Chrome that the requests of the app imitate.
+Future<void> setUpAsChrome(WebViewController controller) async {
+  await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+  await controller.setUserAgent(chromeUserAgent);
+  await _setUserAgentMetadata(controller);
+}
+
+Future<void> _setUserAgentMetadata(WebViewController controller) async {
+  try {
+    final webViewIdentifier = (controller.platform as AndroidWebViewController).webViewIdentifier;
+    final applied = await const MethodChannel(
+      'webview_user_agent_metadata',
+    ).invokeMethod<bool>('set', _userAgentMetadataArguments(webViewIdentifier));
+    if (applied != true) _log.warning('This WebView cannot take the user agent metadata of Chrome');
+  } catch (error) {
+    // Pages work without it
+    _log.warning('Could not set the user agent metadata of a page', error);
+  }
+}
+
+/// Clears the cookies and the local storage X left in the WebView, after leaving the page of [controller] if any.
 Future<void> forgetLoginSession([WebViewController? controller]) async {
+  // The cookies belong in the secure storage only: the files of the WebView are not encrypted, and outlive the account
+  try {
+    // A page still loading would get new cookies once they are cleared
+    await controller?.loadRequest(Uri.parse('about:blank'));
+  } catch (error) {
+    _log.warning('Could not leave a page of X', error);
+  }
   try {
     await WebviewCookieManager().clearCookies();
     await (controller ?? WebViewController()).clearLocalStorage();
   } catch (error) {
-    Logger('TwitterLoginWebview').warning('Could not clear the session of the login page', error);
+    _log.warning('Could not clear the session of a page of X', error);
   }
 }
 
-// Keys read by WebViewUserAgentMetadata.kt
+/// The user agent metadata of Chrome for the WebView [webViewIdentifier], as WebViewUserAgentMetadata.kt reads it.
 Map<String, Object> _userAgentMetadataArguments(int webViewIdentifier) => {
   'webViewIdentifier': webViewIdentifier,
   'brands': [

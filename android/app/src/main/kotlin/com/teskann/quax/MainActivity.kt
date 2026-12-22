@@ -7,6 +7,7 @@ import android.media.MediaCodecList
 import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -64,6 +65,9 @@ class MainActivity : FlutterActivity() {
                     }
                 } else if (call.method == "enableWebViewPopups") {
                     WebViewPopups.install(this)
+                    result.success(null)
+                } else if (call.method == "showToast") {
+                    Toast.makeText(this, call.arguments as String, Toast.LENGTH_LONG).show()
                     result.success(null)
                 } else if (call.method == "getSdkInt") {
                     result.success(Build.VERSION.SDK_INT)

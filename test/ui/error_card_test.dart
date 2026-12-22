@@ -1,17 +1,49 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' show Response;
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:pref/pref.dart';
+import 'package:provider/provider.dart';
 import 'package:quax/catcher/exceptions.dart';
+import 'package:quax/constants.dart';
+import 'package:quax/database/entities.dart';
+import 'package:quax/group/group_model.dart';
+import 'package:quax/home/home_model.dart';
+import 'package:quax/settings/_account.dart';
+import 'package:quax/subscriptions/users_model.dart';
 import 'package:quax/tweet/tweet.dart';
 import 'package:quax/ui/errors.dart';
 
+import '../client/fresh_accounts.dart';
 import 'pump_app.dart';
 
 Future<void> pumpCard(WidgetTester tester, Object error) =>
     pumpInApp(tester, ErrorCard(error: error, stackTrace: null, prefix: (_) => 'Unable to load', onRetry: () {}));
 
+AccountSuspendedException suspensionOf(String? screenName) => AccountSuspendedException(
+    screenName, HttpException(Response('{"errors":[{"code":64,"message":"Your account is suspended."}]}', 403)));
+
+/// Records the text copied and the links opened in the browser.
+({List<String> copied, List<String> opened}) recordAppeals(WidgetTester tester) {
+  final appeals = (copied: <String>[], opened: <String>[]);
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    if (call.method == 'Clipboard.setData') appeals.copied.add((call.arguments as Map)['text'] as String);
+    return null;
+  });
+  messenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/url_launcher'), (call) async {
+    appeals.opened.add((call.arguments as Map)['url'] as String);
+    return true;
+  });
+  return appeals;
+}
+
 void main() {
+  useFreshAccounts();
+
   testWidgets('Should offer to report an unexpected error, and to retry', (tester) async {
     await pumpCard(tester, StateError('boom'));
 
@@ -73,6 +105,112 @@ void main() {
         reason: 'The message of X should be shown, it is what a bug report needs');
     expect(find.widgetWithText(FilledButton, 'Report'), findsOneWidget,
         reason: 'X may answer an error because QuaX sent a wrong request, so it should be reported');
+  });
+
+  testWidgets('Should show the message of X rather than the whole answer to a refused request', (tester) async {
+    await pumpCard(
+        tester, HttpException(Response('{"errors":[{"code":200,"message":"Forbidden for this account."}]}', 403)));
+
+    expect(find.text('Forbidden for this account.'), findsOneWidget, reason: 'X says what is wrong in plain words');
+    expect(find.textContaining('statusCode'), findsNothing, reason: 'The raw answer means nothing to the user');
+    expect(find.widgetWithText(FilledButton, 'Report'), findsOneWidget, reason: 'The refusal can come from QuaX');
+  });
+
+  testWidgets('Should show the raw answer when X gives no message', (tester) async {
+    await pumpCard(tester, HttpException(Response('<html>Over capacity</html>', 503)));
+
+    expect(find.textContaining('statusCode: 503'), findsOneWidget, reason: 'Nothing else tells what happened');
+  });
+
+  testWidgets('Should name the account X suspended, and offer to report it, to open the accounts and to appeal',
+      (tester) async {
+    await pumpCard(tester, suspensionOf('alice'));
+
+    expect(find.text('𝕏 suspended your account (@alice)'), findsOneWidget,
+        reason: 'The user should know at once which account');
+    expect(find.widgetWithText(FilledButton, 'Appeal'), findsOneWidget, reason: 'It is the only way back');
+    expect(find.widgetWithText(TextButton, 'Report'), findsOneWidget,
+        reason: 'Suspensions are known already, but numbers help to find what causes them');
+    expect(find.widgetWithText(TextButton, 'Accounts'), findsOneWidget, reason: 'The user can drop the account');
+    expect(find.text('Retry'), findsNothing, reason: 'X refuses every search of a suspended account');
+  });
+
+  testWidgets('Should say that X suspended the account when its name is unknown', (tester) async {
+    await pumpCard(tester, suspensionOf(null));
+
+    expect(find.text('𝕏 suspended your account'), findsOneWidget, reason: 'The title needs no name');
+  });
+
+  testWidgets('Should copy a message and open the form in the browser to appeal for an unknown account',
+      (tester) async {
+    final appeals = recordAppeals(tester);
+    await pumpCard(tester, suspensionOf(null));
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Appeal'));
+    await tester.pumpAndSettle();
+
+    expect(appeals.copied.single, contains('my account'), reason: 'The user pastes it in the form');
+    expect(find.text('Appeal message copied, paste it in the form'), findsOneWidget,
+        reason: 'The user should know what the message copied is for');
+    expect(appeals.opened, [suspensionAppealUrl], reason: 'Without the session of the account, the user logs in there');
+  });
+
+  testWidgets('Should appeal for the account named, in the browser when it is no longer saved', (tester) async {
+    final appeals = recordAppeals(tester);
+    await pumpCard(tester, suspensionOf('alice'));
+
+    await tester.tap(find.text('Appeal'));
+    await tester.pumpAndSettle();
+
+    expect(appeals.copied.single, contains('@alice'), reason: 'X should know which account the appeal is for');
+    expect(appeals.opened, [suspensionAppealUrl], reason: 'No session is left to open the form with');
+  });
+
+  testWidgets('Should copy statistics without any name and open the issue about suspensions', (tester) async {
+    final reports = recordAppeals(tester);
+    final toasts = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('browser_resolver'), (call) async {
+      if (call.method == 'showToast') toasts.add(call.arguments as String);
+      return null;
+    });
+    PackageInfo.setMockInitialValues(
+        appName: 'QuaX', packageName: 'quax', version: '4.24.5', buildNumber: '1', buildSignature: '');
+    final groups = GroupsModel()
+      ..update([
+        SubscriptionGroup(
+            id: 'g1', name: 'Secret', icon: 'rss', color: null, numberOfMembers: 12, createdAt: DateTime(2026)),
+      ]);
+    final home = HomeModel(
+        PrefServiceCache(defaults: {
+          optionHomePages: ['feed', 'group-deleted', 'group-g1']
+        }),
+        groups);
+    await tester.runAsync(home.loadPages);
+    await pumpInApp(tester, ErrorCard(error: suspensionOf('alice'), stackTrace: null, prefix: (_) => 'Unable to load'),
+        aboveApp: (app) => MultiProvider(providers: [
+              Provider.value(value: groups),
+              Provider.value(value: home),
+              Provider(create: (_) => SubscriptionsModel(PrefServiceCache(), groups)),
+            ], child: app));
+
+    await tester.tap(find.text('Report'));
+    await tester.pumpAndSettle();
+
+    expect(reports.copied.single, contains('Group 1: 12 subscriptions, on home tab 2'),
+        reason: 'The user pastes the statistics in the issue, where a deleted group must not shift the tabs');
+    expect(reports.copied.single, isNot(anyOf(contains('alice'), contains('Secret'))), reason: 'The issue is public');
+    expect(toasts, ['Statistics copied, paste them if you want to share them'],
+        reason: 'The user should know what was copied, and that nothing was sent');
+    expect(reports.opened, [suspensionIssueUrl], reason: 'One issue gathers the suspensions, rather than one each');
+  });
+
+  testWidgets('Should open the accounts from the card of a suspension', (tester) async {
+    await pumpCard(tester, suspensionOf('alice'));
+
+    await tester.tap(find.text('Accounts'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SettingsAccountFragment), findsOneWidget, reason: 'The suspended account is deleted there');
   });
 
   testWidgets('Should explain a search X refused, without offering to report it', (tester) async {
