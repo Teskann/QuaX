@@ -34,10 +34,10 @@ List<Widget> _tooLarge(L10n l10n, ImportTooLarge progress, SubscriptionImportMod
       const SizedBox(height: 16),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
         FilledButton(
-            onPressed: () => importModel.start(progress.screenName, progress.limit),
+            onPressed: () => importModel.start(progress.userId, progress.limit),
             child: Text(l10n.import_count_subscriptions(progress.limit))),
         FilledButton.tonal(
-            onPressed: () => importModel.start(progress.screenName, progress.count),
+            onPressed: () => importModel.start(progress.userId, progress.count),
             child: Text(l10n.import_count_subscriptions(progress.count))),
         TextButton(onPressed: importModel.reset, child: Text(l10n.cancel)),
       ]),

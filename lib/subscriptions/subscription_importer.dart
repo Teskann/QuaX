@@ -9,12 +9,13 @@ import 'package:quax/group/group_model.dart';
 import 'package:quax/import_data_model.dart';
 import 'package:quax/subscriptions/users_model.dart';
 
-/// How many accounts [screenName] follows, and how many QuaX can follow before X rate limits the feeds.
+/// How many accounts the user [userId] follows, and how many QuaX can follow before X rate limits the feeds.
 class SubscriptionImportSize {
+  final String userId;
   final int? count;
   final int limit;
 
-  const SubscriptionImportSize({required this.count, required this.limit});
+  const SubscriptionImportSize({required this.userId, required this.count, required this.limit});
 
   bool get exceedsLimit => count != null && count! > limit;
 }
@@ -32,19 +33,20 @@ class SubscriptionImporter {
   const SubscriptionImporter(this.importModel, this.groupsModel, this.subscriptionsModel);
 
   Future<SubscriptionImportSize> size(String screenName) async {
-    final count = (await Twitter.getProfileByScreenName(screenName)).user.friendsCount;
-    return SubscriptionImportSize(count: count, limit: subscriptionLimit((await getAccounts()).length));
+    final user = (await Twitter.getProfileByScreenName(screenName)).user;
+    return SubscriptionImportSize(
+        userId: user.idStr!, count: user.friendsCount, limit: subscriptionLimit((await getAccounts()).length));
   }
 
-  /// Imports at most [maxCount] followed accounts, emitting how many were imported so far.
-  Stream<int> import(String screenName, int maxCount) async* {
+  /// Imports at most [maxCount] of the accounts the user [userId] follows, emitting how many were imported so far.
+  Stream<int> import(String userId, int maxCount) async* {
     String? cursor;
     int total = 0;
     final seenIds = <String>{};
     final createdAt = DateTime.now();
 
     while (true) {
-      final response = await Twitter.getProfileFollows(screenName, 'following', cursor: cursor);
+      final response = await Twitter.getProfileFollows(userId, 'following', cursor: cursor);
 
       final next = response.cursorBottom;
       final fresh =

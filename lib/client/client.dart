@@ -405,16 +405,14 @@ class Twitter {
 
 
   static Future<Follows> getProfileFollows(
-    String screenName,
+    String userId,
     String type, {
     String? cursor,
-    int? count = 200,
-    String? id,
+    int count = 200,
   }) async {
-    id ??= (await getProfileByScreenName(screenName)).user.idStr;
     var response = type == 'following'
-        ? await friendsList(id!, count!, cursor: cursor)
-        : await followersList(id!, count!, cursor: cursor);
+        ? await friendsList(userId, count, cursor: cursor)
+        : await followersList(userId, count, cursor: cursor);
 
     return Follows(
       cursorBottom: response.nextCursorStr,

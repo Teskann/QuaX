@@ -41,8 +41,8 @@ class _ProfileFollowsState extends State<ProfileFollows> with AutomaticKeepAlive
   }
 
   Future<CursorPage<String, UserWithExtra>> _fetchPage(String? cursor) async {
-    var result = await Twitter.getProfileFollows(widget.user.screenName!, widget.type,
-        cursor: cursor, count: _pageSize, id: widget.user.idStr);
+    var result = await Twitter.getProfileFollows(widget.user.idStr!, widget.type,
+        cursor: cursor, count: _pageSize);
 
     final next = result.cursorBottom;
     final fresh = result.users.where((u) => u.idStr != null && _seenIds.add(u.idStr!)).toList();

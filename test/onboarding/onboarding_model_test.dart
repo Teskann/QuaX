@@ -113,7 +113,7 @@ void main() {
 
       await model.prepare('me');
 
-      expect(importer.requests, [('me', 3)], reason: 'Every followed account should be imported');
+      expect(importer.requests, [('id-me', 3)], reason: 'Every followed account should be imported');
       expect(model.state, isA<ImportFinished>(), reason: 'The import should be over');
       expect((model.state as ImportFinished).imported, 3, reason: 'The summary should count every imported account');
     });

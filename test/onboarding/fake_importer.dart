@@ -14,12 +14,12 @@ class FakeImporter implements SubscriptionImporter {
     if (error != null) {
       throw error!;
     }
-    return SubscriptionImportSize(count: following, limit: limit);
+    return SubscriptionImportSize(userId: 'id-$screenName', count: following, limit: limit);
   }
 
   @override
-  Stream<int> import(String screenName, int maxCount) async* {
-    requests.add((screenName, maxCount));
+  Stream<int> import(String userId, int maxCount) async* {
+    requests.add((userId, maxCount));
     final total = following < maxCount ? following : maxCount;
     for (var imported = 1; imported <= total; imported++) {
       yield imported;

@@ -114,10 +114,11 @@ class ImportNotStarted extends SubscriptionImportProgress {
 /// The account follows more accounts than QuaX can load without being rate limited, so the user picks how many.
 class ImportTooLarge extends SubscriptionImportProgress {
   final String screenName;
+  final String userId;
   final int count;
   final int limit;
 
-  const ImportTooLarge(this.screenName, this.count, this.limit);
+  const ImportTooLarge(this.screenName, this.userId, this.count, this.limit);
 }
 
 class Importing extends SubscriptionImportProgress {
@@ -143,19 +144,19 @@ class SubscriptionImportModel extends Store<SubscriptionImportProgress> {
     try {
       final size = await importer.size(screenName);
       if (size.exceedsLimit) {
-        update(ImportTooLarge(screenName, size.count!, size.limit));
+        update(ImportTooLarge(screenName, size.userId, size.count!, size.limit));
         return;
       }
-      await start(screenName, size.count ?? 1 << 31);
+      await start(size.userId, size.count ?? 1 << 31);
     } catch (e) {
       setError(e);
     }
   }
 
-  Future<void> start(String screenName, int maxCount) async {
+  Future<void> start(String userId, int maxCount) async {
     update(const Importing(0));
     try {
-      await for (final imported in importer.import(screenName, maxCount)) {
+      await for (final imported in importer.import(userId, maxCount)) {
         update(Importing(imported));
       }
       final progress = state;

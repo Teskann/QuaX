@@ -44,14 +44,15 @@ class _SubscriptionImportScreenState extends State<SubscriptionImportScreen> {
       var importer = SubscriptionImporter(
           context.read<ImportDataModel>(), context.read<GroupsModel>(), context.read<SubscriptionsModel>());
 
-      var maxCount = await _chooseHowMany(await importer.size(screenName));
+      var size = await importer.size(screenName);
+      var maxCount = await _chooseHowMany(size);
       if (maxCount == null) {
         if (mounted) setState(() => _streamController = null);
         return;
       }
 
       _streamController?.add(0);
-      await _streamController?.addStream(importer.import(screenName, maxCount));
+      await _streamController?.addStream(importer.import(size.userId, maxCount));
       _streamController?.close();
     } catch (e, stackTrace) {
       _streamController?.addError(e, stackTrace);
