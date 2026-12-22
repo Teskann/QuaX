@@ -39,7 +39,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    var key = widget.key ?? const Key("Settings");
     var appVersion = 'v${_packageInfo.version}+${_packageInfo.buildNumber}';
 
     return Scaffold(
@@ -98,7 +97,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontStyle: FontStyle.italic),
             ),
-            onTap: () => openAccountSettings(context, key: key),
+            onTap: () => openAccountSettings(context),
           ),
           ListTile(
             title: Text(L10n.of(context).home),

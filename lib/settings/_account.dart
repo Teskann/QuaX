@@ -1,56 +1,98 @@
+import 'dart:async';
+
+import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:quax/client/login_webview.dart';
+import 'package:quax/client/appeal_webview.dart';
+import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
-import 'package:quax/client/accounts.dart';
+import 'package:quax/profile/profile.dart';
+import 'package:quax/settings/account_card.dart';
+import 'package:quax/settings/accounts_model.dart';
+import 'package:quax/ui/errors.dart';
 
-void openAccountSettings(BuildContext context, {Key key = const Key('Settings')}) =>
-    Navigator.push(context, MaterialPageRoute(builder: (_) => SettingsAccountFragment(key: key)));
+void openAccountSettings(BuildContext context) =>
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsAccountFragment()));
 
 class SettingsAccountFragment extends StatefulWidget {
-  const SettingsAccountFragment({super.key});
+  final AccountsModel? model;
+  final Future<void> Function(BuildContext context) logIn;
+
+  const SettingsAccountFragment({super.key, this.model, this.logIn = openAddAccount});
 
   @override
   State<SettingsAccountFragment> createState() => _SettingsAccountFragment();
 }
 
 class _SettingsAccountFragment extends State<SettingsAccountFragment> {
+  late final _model = widget.model ?? AccountsModel();
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_model.load().then((_) => _model.fetchMissingProfiles()));
+  }
+
+  @override
+  void dispose() {
+    _model.destroy();
+    super.dispose();
+  }
+
+  /// Opens a page, then reloads the accounts, which it may have changed.
+  Future<void> _openThenReload(Future<void> Function() page) async {
+    await page();
+    if (mounted) await _model.load();
+  }
+
+  Future<void> _run(AccountAction action, Account account) => switch (action) {
+        AccountAction.appeal => _openThenReload(() => openAppeal(context, account)),
+        AccountAction.logIn => _openThenReload(() => widget.logIn(context)),
+        AccountAction.viewProfile => _openThenReload(() => Navigator.pushNamed(context, routeProfile,
+            arguments: ProfileScreenArguments.fromScreenName(account.screenName!, null))),
+        AccountAction.remove => _remove(account),
+      };
+
+  Future<void> _remove(Account account) async {
+    if (await confirmAccountRemoval(context, account) && mounted) await _model.remove(account);
+  }
+
+  Future<void> _showActions(Account account) async {
+    final action = await showAccountActions(context, account);
+    if (action != null && mounted) await _run(action, account);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(L10n.current.account),
-        actions: [
-          IconButton(
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TwitterLoginWebview())),
-              icon: Icon(Icons.add, semanticLabel: L10n.of(context).add_account))
-        ],
+      appBar: AppBar(title: Text(l10n.account)),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _openThenReload(() => widget.logIn(context)),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.add_account),
       ),
-      body: FutureBuilder(
-          future: getAccounts(),
-          builder: (BuildContext listContext, AsyncSnapshot snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const LinearProgressIndicator();
-            } else {
-              List<Account> data = snapshot.data;
-              return ListView.builder(
-                  itemCount: data.length,
-                  itemBuilder: (BuildContext itemContext, int index) {
-                    return Dismissible(
-                        key: widget.key!,
-                        onDismissed: (DismissDirection direction) async {
-                          await deleteAccount(data[index].id);
-                          await forgetLoginSession();
-                          setState(() {});
-                        },
-                        child: Card(
-                            child: ListTile(
-                          title: Text(data[index].screenName ?? L10n.of(context).unknown_username),
-                          leading: const Icon(Icons.account_circle),
-                        )));
-                  });
-            }
-          }),
+      body: TripleBuilder<AccountsModel, List<Account>>(
+        store: _model,
+        builder: (context, triple) {
+          if (triple.state.isNotEmpty) return _cards(triple.state);
+          if (triple.isLoading) return const LinearProgressIndicator();
+          if (triple.error != null) return InlineErrorWidget(error: triple.error);
+          return Padding(padding: const EdgeInsets.all(16), child: Text(l10n.no_account_available_message));
+        },
+      ),
     );
   }
+
+  Widget _cards(List<Account> accounts) => ListView.builder(
+        // Leaves the last card clear of the button
+        padding: EdgeInsets.fromLTRB(12, 0, 12, 96 + MediaQuery.paddingOf(context).bottom),
+        itemCount: accounts.length,
+        itemBuilder: (context, index) => AccountCard(
+          key: ValueKey(accounts[index].id),
+          account: accounts[index],
+          onAction: (action) => _run(action, accounts[index]),
+          onShowActions: () => _showActions(accounts[index]),
+        ),
+      );
 }

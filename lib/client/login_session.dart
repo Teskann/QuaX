@@ -1,30 +1,63 @@
 import 'dart:convert';
-import 'dart:io';
+import 'dart:io' show Cookie;
 
 import 'package:flutter/foundation.dart';
-import 'package:logging/logging.dart';
+import 'package:quax/catcher/exceptions.dart';
+import 'package:quax/client/account_status.dart';
 import 'package:quax/client/client.dart';
+import 'package:quax/client/rate_limit_tracker.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
-
-final _log = Logger('login_session');
+import 'package:quax/user.dart';
 
 const _sessionCookies = {"guest_id", "gt", "att", "auth_token", "ct0"};
+
+// The user asked for is suspended, or the account that asks: here, they are the same
+const _suspensionCodes = {63, 64};
 
 // X sets twid to "u=<id>", URL encoded, for the account logged in
 final _twidUserId = RegExp(r'u=(\d+)');
 
-/// The account that the cookies of the login page log in, once X told its screen name. Null, and logged, otherwise.
-Future<Account?> accountOf(List<Cookie> cookies) async {
+/// The account that the cookies of the login page log in, with the profile X gives for it. It has no name when X
+/// suspended it.
+Future<Account> accountOf(List<Cookie> cookies) async {
   final csrfToken = _valueOf(cookies, 'ct0');
   final userId = userIdOf(cookies);
   if (csrfToken == null || userId == null) {
-    _log.warning('The login page has no ct0 or twid cookie');
-    return null;
+    throw StateError('The login page has no ct0 or twid cookie');
   }
   final authHeader = authHeaderOf(cookies, csrfToken);
-  final screenName = await _fetchScreenName(userId, authHeader);
-  return screenName == null ? null : Account(id: csrfToken, screenName: screenName, authHeader: jsonEncode(authHeader));
+  final user = await _profileOf(userId, authHeader);
+  if (user == null) {
+    AccountStatusTracker.recordRefusal(
+      AccountEndpoint(accountId: csrfToken, endpoint: 'login'),
+      AccountStatus.suspended,
+    );
+  }
+  return Account(
+    id: csrfToken,
+    authHeader: jsonEncode(authHeader),
+    screenName: user?.screenName,
+    name: user?.name,
+    pictureUrl: user?.profileImageUrlHttps,
+    userId: userId,
+  );
+}
+
+/// Asks X for the profile of [userId], the account that logs in. Null when X suspended it.
+Future<UserWithExtra?> _profileOf(String userId, Map<String, String> authHeader) async {
+  try {
+    // The home page of X does not always hold the screen name
+    final user = (await Twitter.getProfileByIdWithAuthHeader(userId, authHeader)).user;
+    if (user.screenName?.isNotEmpty ?? false) return user;
+  } on HttpException catch (error) {
+    if (isSuspension(error)) return null;
+    rethrow;
+  } on TwitterError catch (error) {
+    if (_suspensionCodes.contains(error.code)) return null;
+    rethrow;
+  }
+  throw StateError('X gave no screen name for the account that logged in');
 }
 
 @visibleForTesting
@@ -60,17 +93,6 @@ List<Cookie> sessionCookiesOf(Account account) {
       // As X sets them: its pages read the others, but no script should read what logs in
       ..httpOnly = pair.startsWith('auth_token=');
   }).toList();
-}
-
-/// Asks X for the screen name of [userId], which its home page no longer always holds.
-Future<String?> _fetchScreenName(String userId, Map<String, String> authHeader) async {
-  try {
-    final screenName = (await Twitter.getProfileByIdWithAuthHeader(userId, authHeader)).user.screenName;
-    return screenName == null || screenName.isEmpty ? null : screenName;
-  } catch (error, stackTrace) {
-    _log.severe('Could not fetch the screen name of the account that logged in', error, stackTrace);
-    return null;
-  }
 }
 
 String? _valueOf(Iterable<Cookie> cookies, String name) =>

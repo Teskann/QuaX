@@ -1,12 +1,67 @@
 import 'dart:convert';
-import 'dart:io' show Cookie;
+import 'dart:io' show Cookie, File;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:quax/catcher/exceptions.dart';
+import 'package:quax/client/account_status.dart';
 import 'package:quax/client/login_session.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 
+import '../fixtures.dart';
+
+const _transactionFixtures = 'test/fixtures/XClientTransactionId';
+
+/// Logs in while X answers [status] and [body] to the request for the profile, and the files that sign it as recorded.
+Future<Account> _logIn(int status, Map<String, dynamic> body) {
+  final files = jsonDecode(File('$_transactionFixtures/sources.json').readAsStringSync()) as Map<String, dynamic>;
+  return http.runWithClient(
+    () => accountOf([Cookie('ct0', 'abc'), Cookie('twid', 'u%3D42'), Cookie('auth_token', 'def')]),
+    () => MockClient((sent) async {
+      final file = files['${sent.url}'];
+      return file == null
+          ? http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json; charset=utf-8'})
+          : http.Response.bytes(File('$_transactionFixtures/$file').readAsBytesSync(), 200);
+    }),
+  );
+}
+
 void main() {
+  group('accountOf', () {
+    setUp(AccountStatusTracker.forget);
+
+    const error = {'code': 64, 'message': 'Your account is suspended and is not permitted to access this feature.'};
+    const unavailable = {'__typename': 'UserUnavailable', 'reason': 'Suspended'};
+    for (final (answer, status, body) in [
+      ('a 403', 403, {'errors': [error]}),
+      ('an error in a 200', 200, {'errors': [error]}),
+      ('no profile', 200, {'data': {'user': {'result': unavailable}}}),
+    ]) {
+      test('Should log in with a suspended account when X answers $answer', () async {
+        final account = await _logIn(status, body);
+
+        expect(account.id, 'abc', reason: 'The login must end, or the user stays on the home page of X');
+        expect(AccountStatusTracker.of('abc'), AccountStatus.suspended, reason: 'Its card offers to appeal');
+      });
+    }
+
+    test('Should log in with the name and picture X gives', () async {
+      final account = await _logIn(200, fixture('UserByScreenName', 'quax-tests').body);
+
+      expect((account.id, account.screenName, account.name), ('abc', 'quax_tests', 'QuaX Tests'),
+          reason: 'The page of the accounts tells them apart by their names');
+      expect(account.pictureUrl, contains('profile_images'), reason: 'The card shows the picture');
+      expect(AccountStatusTracker.of('abc'), isNull, reason: 'The account works');
+    });
+
+    test('Should fail when X refuses the profile for another reason', () async {
+      await expectLater(_logIn(503, {}), throwsA(isA<HttpException>()), reason: 'The user can then retry');
+      expect(AccountStatusTracker.of('abc'), isNull, reason: 'Nothing says that the account is suspended');
+    });
+  });
+
   group('userIdOf', () {
     test('Should read the id of the account from the twid cookie', () {
       final cookies = [Cookie('ct0', 'abc'), Cookie('twid', 'u%3D1234567890'), Cookie('auth_token', 'def')];

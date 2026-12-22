@@ -39,15 +39,27 @@ Future<Map<dynamic, dynamic>?> pickAuthHeader() async {
   return json.decode(account.authHeader);
 }
 
-/// Saves [account] in place of any account saved before under the same screen name, so logging in again with an
-/// account leaves a single, fresh session for it.
+/// Saves [account] in place of any session saved before for the same account of X, so logging in again leaves a single,
+/// fresh one. It keeps the profile saved before when X gave none, as for a suspended account.
 Future<void> saveAccount(Account account) async {
-  final screenName = account.screenName?.toLowerCase();
-  final sameScreenName =
-      (await getAccounts()).where((saved) => screenName != null && saved.screenName?.toLowerCase() == screenName);
-  for (final saved in sameScreenName) {
+  final replaced = (await getAccounts()).where((saved) => _isSameUser(saved, account)).toList();
+  for (final saved in replaced) {
     await _secureStorage.delete(key: _accountKey(saved.id));
   }
+  final known = replaced.firstOrNull;
+  await _writeAccount(account.screenName == null && known != null
+      ? account.withProfile(screenName: known.screenName, name: known.name, pictureUrl: known.pictureUrl)
+      : account);
+  _accounts = null;
+}
+
+bool _isSameUser(Account a, Account b) =>
+    a.userId != null && a.userId == b.userId ||
+    a.screenName != null && a.screenName?.toLowerCase() == b.screenName?.toLowerCase();
+
+/// Saves [account] over its saved version, unless it was deleted meanwhile.
+Future<void> updateAccount(Account account) async {
+  if (!await _secureStorage.containsKey(key: _accountKey(account.id))) return;
   await _writeAccount(account);
   _accounts = null;
 }

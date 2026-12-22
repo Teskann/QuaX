@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/chrome.dart';
 import 'package:quax/client/login_session.dart';
 import 'package:quax/client/accounts.dart';
+import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/subscriptions/_import.dart' show SubscriptionImportScreen;
+import 'package:quax/ui/errors.dart';
 import 'package:webview_cookie_manager_plus/webview_cookie_manager_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -86,48 +88,80 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
     // Lets "Sign in with Google" open its popup, which webview_flutter does not support
     onPageStarted: (_) => _channel.invokeMethod<void>('enableWebViewPopups'),
     onUrlChange: (change) async {
-      if (change.url == "https://x.com/home" && !_loggingIn) {
-        _loggingIn = true;
-        final account = await accountOf(await _webviewCookieManager.getCookies("https://x.com/i/flow/login"));
-        if (account == null) {
-          _loggingIn = false;
-          return;
-        }
-        final screenName = account.screenName ?? '';
-
-        try {
-          await saveAccount(account);
-          if (mounted && widget.guided) {
-            Navigator.pop(context, account);
-          } else if (mounted) {
-            Navigator.pop(context);
-            await showDialog(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: Text(L10n.of(context).import_subscriptions),
-                content: Text(L10n.of(context).import_subscriptions_text(screenName)),
-                actions: [
-                  TextButton(onPressed: () => Navigator.pop(context), child: Text(L10n.of(context).no)),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => SubscriptionImportScreen(screenName: screenName)),
-                      );
-                    },
-                    child: Text(L10n.of(context).yes),
-                  ),
-                ],
-              ),
-            );
-          }
-        } catch (e) {
-          throw Exception(e);
-        }
-      }
+      if (_isHome(change.url)) await _logIn();
     },
   );
+
+  bool _isHome(String? url) {
+    final uri = Uri.tryParse(url ?? '');
+    return uri?.host == 'x.com' && uri?.path == '/home';
+  }
+
+  /// Whether the user has not left the page, which stays mounted while it slides away.
+  bool get _isOpen => mounted && (ModalRoute.of(context)?.isActive ?? false);
+
+  /// Saves the account that just logged in, then closes the page.
+  Future<void> _logIn() async {
+    if (_loggingIn) return;
+    _loggingIn = true;
+    var retry = false;
+    try {
+      final cookies = await _webviewCookieManager.getCookies("https://x.com/i/flow/login");
+      // X may pass by its home page before asking to log in
+      if (cookies.any((cookie) => cookie.name == 'auth_token')) {
+        final account = await accountOf(cookies);
+        if (!_isOpen) return;
+        await saveAccount(account);
+        if (_isOpen) await _close(account);
+        return;
+      }
+    } catch (error, stackTrace) {
+      _log.severe('Could not save the account that logged in', error, stackTrace);
+      if (_isOpen) retry = await _offerRetry(error, stackTrace);
+    }
+    _loggingIn = false;
+    if (retry && _isOpen) await _logIn();
+  }
+
+  Future<bool> _offerRetry(Object error, StackTrace stackTrace) async =>
+      await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertErrorWidget(
+          error: error,
+          stackTrace: stackTrace,
+          prefix: (l10n) => l10n.unable_to_load_the_profile,
+          onRetry: () => Navigator.pop(context, true),
+        ),
+      ) ??
+      false;
+
+  Future<void> _close(Account account) async {
+    if (widget.guided) return Navigator.pop(context, account);
+    Navigator.pop(context);
+    final screenName = account.screenName;
+    if (screenName == null) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(L10n.of(context).import_subscriptions),
+        content: Text(L10n.of(context).import_subscriptions_text(screenName)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(L10n.of(context).no)),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => SubscriptionImportScreen(screenName: screenName)),
+              );
+            },
+            child: Text(L10n.of(context).yes),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart';
+import 'package:quax/database/entities.dart';
 
 class HttpException {
   final Response response;
@@ -86,10 +87,10 @@ bool isSuspension(HttpException answer) => switch (answer.statusCode) {
 
 /// Thrown when X suspended the account a request was sent with.
 class AccountSuspendedException with SyntheticException implements Exception {
-  final String? screenName;
+  final Account account;
   final HttpException answer;
 
-  AccountSuspendedException(this.screenName, this.answer);
+  AccountSuspendedException(this.account, this.answer);
 
   @override
   String toString() => 'X suspended the account: $answer';
