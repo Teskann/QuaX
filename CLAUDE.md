@@ -26,7 +26,7 @@ fvm flutter build apk --debug --no-tree-shake-icons
 
 ### F-Droid (reproducible build)
 
-F-Droid builds each release from source with the recipe in `fdroid/com.teskann.quax.yml` (copy of the one in fdroiddata), one ABI at a time, and publishes the APK of the GitHub release only if its own build is identical byte for byte. To keep it so:
+F-Droid builds each release from source with the recipe in `fdroid/com.teskann.quax.yml` (copy of the one in fdroiddata, but for the tags in `commit`), one ABI at a time, and publishes the APK of the GitHub release only if its own build is identical byte for byte. To keep it so:
 - the compiled Dart code holds the path of the project, so `release.yml` builds in F-Droid's, `/home/vagrant/build/com.teskann.quax` (Flutter 3.50.4 cannot map it: its Gradle plugin reads `filesystem-roots` but never forwards it to the compiler);
 - an APK lists the ABIs built with it, so `build.sh` builds each ABI alone, like F-Droid;
 - the recipe checks out the Flutter version of `.fvmrc`, so bumping Flutter needs no change in fdroiddata. It puts the checkout on a branch named `stable`, as Flutter turns some options on outside that channel;
@@ -36,6 +36,8 @@ F-Droid builds each release from source with the recipe in `fdroid/com.teskann.q
 - the build steps live in `build.sh`, which the CI, `release.yml` and the recipe all run: a new build step goes there, never in one of them alone. The recipe only sets up what F-Droid prepares before it (JDK, NDK, Flutter).
 
 F-Droid shows the changelog of `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`: `generate_changelog_and_release_notes.py` writes the three of each release in the version bump commit.
+
+The version bump also moves the recipe to the new version (`tool/update_fdroid_recipe.py`). Until F-Droid accepts QuaX, `release.yml` does the same on GitLab, in the branch of the merge request, with the hash of the commit instead of its tag. Any other change to the recipe has to be made in both.
 
 ## Architecture
 

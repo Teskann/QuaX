@@ -76,11 +76,16 @@ jobs:
       - name: Update the Chrome version QuaX imitates
         run: python3 tool/update_chrome.py
 
+      # With the tag, as a commit cannot hold its own hash: release.yml writes the hash on GitLab
+      - name: Update the F-Droid recipe
+        continue-on-error: true
+        run: python3 tool/update_fdroid_recipe.py fdroid/com.teskann.quax.yml "v$VERSION"
+
       - name: Commit and tag
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add pubspec.yaml changelog.md release-notes.md assets/release_notes.json lib/client/chrome.dart fastlane/metadata/android/en-US/changelogs
+          git add pubspec.yaml changelog.md release-notes.md assets/release_notes.json lib/client/chrome.dart fdroid/com.teskann.quax.yml fastlane/metadata/android/en-US/changelogs
           git commit -m "Bumped to version $VERSION"
           git tag "v$VERSION"
           git push origin HEAD:master

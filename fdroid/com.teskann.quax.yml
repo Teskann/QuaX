@@ -98,6 +98,6 @@ VercodeOperation:
   - '%c * 10 + 1'
   - '%c * 10 + 2'
   - '%c * 10 + 3'
-UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+UpdateCheckData: pubspec.yaml|version:\s.+\+(?=\d{8}\s)(\d+)|.|version:\s(.+)\+
 CurrentVersion: 4.24.5
 CurrentVersionCode: 400003003
