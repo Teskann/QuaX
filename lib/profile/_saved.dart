@@ -6,6 +6,7 @@ import 'package:quax/profile/profile.dart';
 import 'package:quax/saved/saved_tweet_model.dart';
 import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/skeleton.dart';
 import 'package:quax/user.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:quax/utils/paging.dart';
@@ -66,6 +67,7 @@ class _ProfileSavedState extends State<ProfileSaved> {
           fetchNextPage: fetchNextPage,
           addAutomaticKeepAlives: false,
           builderDelegate: PagedChildBuilderDelegate(
+            animateTransitions: animationsEnabled(context),
             itemBuilder: (context, savedTweet, index) => SavedTweetTile(id: savedTweet.id, content: savedTweet.content),
             firstPageProgressIndicatorBuilder: (_) => const TweetsSkeletonPage(),
             newPageProgressIndicatorBuilder: (_) => const NextTweetsSkeleton(),

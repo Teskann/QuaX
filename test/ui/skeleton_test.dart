@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/article/article.dart';
 import 'package:quax/article/entities/entity_value.dart';
@@ -13,15 +14,12 @@ import 'package:quax/tweet/_photo.dart';
 import 'package:quax/tweet/tweet_actions.dart';
 import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/image_skeleton.dart';
+import 'package:quax/ui/paged_results.dart';
 import 'package:quax/ui/skeleton.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../tweet/pump_tweets.dart';
 import 'pump_app.dart';
-
-double _opacity(WidgetTester tester) => tester
-    .widget<Opacity>(find.descendant(of: find.byType(LoadingSkeleton), matching: find.byType(Opacity)).first)
-    .opacity;
 
 // extended_image draws the spinner of Flutter itself, not the one of material_ui
 final _spinner = find.byWidgetPredicate((widget) => '${widget.runtimeType}' == 'CircularProgressIndicator');
@@ -43,12 +41,17 @@ Future<void> _pumpImage(WidgetTester tester, {required bool fullScreen}) => pump
 
 void main() {
   group('LoadingSkeleton', () {
-    testWidgets('Should stay hidden at first, so that a quick load does not flash', (tester) async {
-      await pumpInApp(tester, const LoadingSkeleton(child: Bone(width: 10, height: 10)), settle: false);
-      expect(_opacity(tester), 0, reason: 'Nothing should show during the first moments of a load');
+    testWidgets('Should show as soon as a load starts', (tester) async {
+      const key = Key('skeleton');
+      Future<Uint8List> pixelsAtStart(Widget child) async {
+        await pumpInApp(tester, RepaintBoundary(key: key, child: child), settle: false);
+        return _pixels(tester, key);
+      }
 
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(_opacity(tester), 1, reason: 'A load that lasts should show the shapes');
+      final empty = await pixelsAtStart(const SizedBox(width: 300, height: 20));
+      final skeleton = await pixelsAtStart(const LoadingSkeleton(child: Bone(width: 300, height: 20)));
+
+      expect(skeleton, isNot(empty), reason: 'The page should not look empty when a load starts');
     });
 
     testWidgets('Should not move when the animations are disabled', (tester) async {
@@ -58,37 +61,44 @@ void main() {
         prefs: {optionDisableAnimations: true},
       );
 
-      expect(_opacity(tester), 1, reason: 'The shapes should show without any animation');
       expect(tester.hasRunningAnimations, isFalse, reason: 'No light should sweep across the shapes');
     });
   });
 
   group('SkeletonLight', () {
-    testWidgets('Should light together the skeletons that appear at different times', (tester) async {
-      final showSecond = ValueNotifier(false);
-      addTearDown(showSecond.dispose);
-      Widget skeleton(String key) => RepaintBoundary(
-        key: Key(key),
-        child: const LoadingSkeleton(child: Bone(width: 300, height: 20)),
-      );
+    testWidgets('Should come in from the left as soon as a load starts, then move', (tester) async {
+      const key = Key('skeleton');
+      final loading = ValueNotifier(true);
+      addTearDown(loading.dispose);
       await pumpInApp(
         tester,
         ValueListenableBuilder(
-          valueListenable: showSecond,
-          builder: (_, shown, _) => Column(children: [skeleton('first'), if (shown) skeleton('second')]),
+          valueListenable: loading,
+          builder: (_, shown, _) => RepaintBoundary(
+            key: key,
+            child: SizedBox(
+              width: 300,
+              height: 20,
+              child: shown ? const LoadingSkeleton(child: Bone(width: 300, height: 20)) : null,
+            ),
+          ),
         ),
         settle: false,
       );
-      await tester.pump(const Duration(milliseconds: 700));
-      showSecond.value = true;
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 450));
 
-      final first = await _pixels(tester, const Key('first'));
-      expect(await _pixels(tester, const Key('second')), first, reason: 'The light should be at the same place in both');
+      loading.value = false;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 900));
+      loading.value = true;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final start = await _pixels(tester, key);
+      int alphaAt(int x) => start[(10 * 300 + x) * 4 + 3];
+      expect(alphaAt(10), lessThan(alphaAt(290)), reason: 'The light, more transparent, should show on the left');
 
       await tester.pump(const Duration(milliseconds: 300));
-      expect(await _pixels(tester, const Key('first')), isNot(first), reason: 'The light should move');
+      expect(await _pixels(tester, key), isNot(start), reason: 'The light should move');
     });
   });
 
@@ -113,17 +123,85 @@ void main() {
     });
   });
 
+  group('FadeFromSkeleton', () {
+    testWidgets('Should show the content at once when the animations are disabled', (tester) async {
+      await pumpInApp(
+        tester,
+        const FadeFromSkeleton(skeleton: Text('skeleton'), child: Text('content')),
+        settle: false,
+        prefs: {optionDisableAnimations: true},
+      );
+
+      expect(find.text('skeleton'), findsNothing, reason: 'Nothing should fade');
+      expect(find.text('content'), findsOneWidget, reason: 'The content should show');
+    });
+  });
+
+  group('PagedResults', () {
+    for (final disabled in [false, true]) {
+      testWidgets('Should ${disabled ? 'not ' : ''}fade with the animations ${disabled ? 'dis' : 'en'}abled', (
+        tester,
+      ) async {
+        final controller = PagingController<int, String>(getNextPageKey: (_) => null, fetchPage: (_) => []);
+        addTearDown(controller.dispose);
+        await pumpInApp(
+          tester,
+          PagedResults<String>(
+            controller: controller,
+            itemBuilder: (_, item) => Text(item),
+            skeleton: const Text('skeleton'),
+            errorPrefix: (l10n) => '',
+          ),
+          settle: false,
+          prefs: {optionDisableAnimations: disabled},
+        );
+
+        controller.value = PagingState(
+          pages: const [
+            ['content'],
+          ],
+          keys: const [1],
+          hasNextPage: false,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(find.text('content'), findsOneWidget, reason: 'The content is loaded');
+        expect(
+          find.byType(SkeletonPage),
+          disabled ? findsNothing : findsOneWidget,
+          reason: 'The skeleton should fade out only when animations are allowed',
+        );
+      });
+    }
+  });
+
   group('TweetsSkeleton', () {
     testWidgets('Should be drawn in a list that has no height of its own, such as an opened post', (tester) async {
       await pumpInApp(
         tester,
-        withAppModels(
-          const SingleChildScrollView(child: LoadingSkeleton(child: TweetsSkeleton(count: 2))),
-        ),
+        withAppModels(const SingleChildScrollView(child: LoadingSkeleton(child: TweetsSkeleton(count: 2)))),
         settle: false,
       );
 
       expect(tester.takeException(), isNull, reason: 'The posts should be laid out at their own height');
+    });
+
+    testWidgets('Should fit a small screen with a big text', (tester) async {
+      tester.view
+        ..physicalSize = const Size(320, 640)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpInApp(
+        tester,
+        const MediaQuery(
+          data: MediaQueryData(size: Size(320, 640), textScaler: TextScaler.linear(2)),
+          child: TweetsSkeletonPage(),
+        ),
+        settle: false,
+      );
+
+      expect(tester.takeException(), isNull, reason: 'No shape should overflow');
     });
 
     testWidgets('Should show the buttons the user chose under each post', (tester) async {
@@ -160,11 +238,15 @@ void main() {
 
   group('ArticleWidget', () {
     for (final loading in [true, false]) {
-      testWidgets('Should ${loading ? '' : 'not '}show a skeleton for its text when loading is $loading', (tester) async {
+      testWidgets('Should ${loading ? '' : 'not '}show a skeleton for its text when loading is $loading', (
+        tester,
+      ) async {
         final article = Article('Title', '', [], {}, null);
         await pumpInApp(
           tester,
-          SingleChildScrollView(child: ArticleWidget(article: article, expand: true, loading: loading, onTap: null)),
+          SingleChildScrollView(
+            child: ArticleWidget(article: article, expand: true, loading: loading, onTap: null),
+          ),
           settle: false,
         );
 

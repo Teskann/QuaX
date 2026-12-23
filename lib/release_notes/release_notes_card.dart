@@ -4,7 +4,7 @@ import 'package:pref/pref.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/release_notes/release_notes.dart';
-import 'package:quax/tweet/tweet.dart';
+import 'package:quax/tweet/tweet_card_style.dart';
 import 'package:quax/ui/link_style.dart';
 import 'package:quax/user.dart';
 import 'package:quax/utils/urls.dart';

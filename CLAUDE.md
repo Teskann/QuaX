@@ -121,7 +121,7 @@ With the "Keep the feed position" option, a feed opens on the tweet stored in `s
 
 ### Loading skeletons
 
-What loads from X shows a skeleton (`ui/skeleton.dart`): the real widget with made-up content. Videos, buttons, full-screen photos and real progress keep their indicator.
+What loads from X shows a skeleton (`ui/skeleton.dart`): the real widget with made-up content, except for posts, which are too slow to build: `tweet/tweet_skeleton.dart` copies their layout, so change both together. Videos, buttons, full-screen photos and real progress keep their indicator.
 
 ### Search filters (`lib/search/`)
 
@@ -150,6 +150,10 @@ Strings live in `lib/l10n/*.arb` files. The `L10n` class in `lib/generated/l10n.
 - Avoid functions of more than 30 lines (except for some widget builders)
 - NEVER insert raw strings in the code if they are displayed on the UI, always use translated strings in arb files
 - Anytime when you are about to copy/paste code from somewhere, think about refactoring instead. Ask me first what to do in such cases.
+- No timers or made-up durations. Never hide, delay or postpone something on the screen, never use a duration as a
+  threshold to guess a state, and never fix a glitch by waiting: react to the event itself (the data is in, the widget
+  is shown). Ask before adding any `Timer`, `Future.delayed` or animation; an approved animation has a single duration
+  and starts at once.
 - Go easy on comments. Avoid comments that are obvious or redundant, or that simply describe the code you're about to write.
 - Put a comment right above the line it explains. The documentation of a function is optional, but it must document the function, not just a special case or a detail of its implementation.
 

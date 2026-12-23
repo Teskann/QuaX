@@ -479,6 +479,9 @@ class _FritterAppState extends State<FritterApp> {
     });
   }
 
+  PageTransitionsTheme get _pageTransitions =>
+      _disableAnimations ? _noAnimationPageTransitionsTheme : _livePageTransitionsTheme;
+
   @override
   Widget build(BuildContext context) {
     ThemeMode themeMode;
@@ -521,11 +524,13 @@ class _FritterAppState extends State<FritterApp> {
                             seedColor: themeColors[_themeColor]!
                                 .harmonizeWith(lightDynamic?.primary ?? Colors.transparent),
                             brightness: Brightness.light),
-                    pageTransitionsTheme: _disableAnimations == true ? _noAnimationPageTransitionsTheme : null,
+                    pageTransitionsTheme: _pageTransitions,
                     fontFamilyFallback: appFontFamilyFallback,
                     useMaterial3: true,
                   ),
                   darkTheme: ThemeData(
+                    // The colors of the phone come after the first frame, which would be light without this
+                    brightness: Brightness.dark,
                     colorScheme: (_trueBlack == true
                         ? (_themeColor == 'accent'
                                 ? darkDynamic
@@ -544,7 +549,7 @@ class _FritterAppState extends State<FritterApp> {
                         (_trueBlack == true ? NavigationBarThemeData(backgroundColor: Colors.black) : null),
                     scaffoldBackgroundColor: (_trueBlack == true ? Colors.black : null),
                     appBarTheme: (_trueBlack == true ? AppBarThemeData(backgroundColor: Colors.black) : null),
-                    pageTransitionsTheme: _disableAnimations == true ? _noAnimationPageTransitionsTheme : null,
+                    pageTransitionsTheme: _pageTransitions,
                     fontFamilyFallback: appFontFamilyFallback,
                     useMaterial3: true,
                   ),
@@ -718,6 +723,14 @@ class _DefaultPageState extends State<DefaultPage> {
     super.dispose();
   }
 }
+
+/// The default transitions of Android, but drawing the page that opens rather than a still picture of it, which would
+/// freeze its skeletons.
+const _livePageTransitionsTheme = PageTransitionsTheme(
+  builders: {
+    TargetPlatform.android: PredictiveBackPageTransitionsBuilder(allowSnapshotting: false),
+  },
+);
 
 const _noAnimationPageTransitionsTheme = PageTransitionsTheme(
   builders: {

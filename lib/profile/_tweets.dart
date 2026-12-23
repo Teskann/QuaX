@@ -8,6 +8,7 @@ import 'package:quax/ui/errors.dart';
 import 'package:quax/user.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/ui/skeleton.dart';
 import 'package:quax/utils/paging.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
@@ -104,6 +105,7 @@ class _ProfileTweetsState extends State<ProfileTweets> with AutomaticKeepAliveCl
             fetchNextPage: fetchNextPage,
             addAutomaticKeepAlives: false,
             builderDelegate: PagedChildBuilderDelegate(
+              animateTransitions: animationsEnabled(context),
               itemBuilder: (context, chain, index) {
                 return TweetConversation(
                     id: chain.id, tweets: chain.tweets, username: widget.user.screenName!, isPinned: chain.isPinned);

@@ -21,6 +21,7 @@ import 'package:quax/tweet/conversation.dart';
 import 'package:quax/tweet/top_item.dart';
 import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/skeleton.dart';
 
 /// How close to the bottom of the list the next page starts loading, in posts.
 const _loadMoreAhead = 5;
@@ -53,6 +54,8 @@ class _FeedTweetListState extends State<FeedTweetList> {
   final GlobalKey _aboveKey = GlobalKey();
   final GlobalKey _belowKey = GlobalKey();
   final GlobalKey _viewportKey = GlobalKey();
+  // Shared by every place that shows the skeleton, so that its light goes on while it fades out
+  final GlobalKey _skeletonKey = GlobalKey();
   final GlobalKey _topEdgeKey = GlobalKey();
   // A new key at each move of the anchor: the list kept would correct the scroll with the offsets of its old children
   Key _centerKey = UniqueKey();
@@ -188,7 +191,7 @@ class _FeedTweetListState extends State<FeedTweetList> {
       store: widget.model,
       onState: (context, view) {
         // The list opens once it is built from the cache
-        if (view.feed.generation == 0) return const TweetsSkeletonPage();
+        if (view.feed.generation == 0) return TweetsSkeletonPage(key: _skeletonKey);
         _placeAnchorOnce(view.feed.shown);
         return RefreshIndicator(
           key: _refreshKey,
@@ -208,7 +211,14 @@ class _FeedTweetListState extends State<FeedTweetList> {
 
   Widget _scrollView(ShownFeedView view) {
     final posts = view.feed.shown;
-    if (posts.isEmpty) return _EmptyFeed(view: view, chunks: widget.model.chunks, emptyMessage: widget.emptyMessage);
+    if (posts.isEmpty) {
+      return _EmptyFeed(
+        view: view,
+        chunks: widget.model.chunks,
+        emptyMessage: widget.emptyMessage,
+        skeletonKey: _skeletonKey,
+      );
+    }
     // The list can shrink before the anchor is reset
     final anchor = _anchor < posts.length ? _anchor : 0;
     final warnUnrelated =
@@ -220,37 +230,40 @@ class _FeedTweetListState extends State<FeedTweetList> {
       // Above the newest post only, so that the list keeps its heights when laid out from another post
       const SliverToBoxAdapter(child: SizedBox(height: _postsTopPadding)),
     ];
-    return CustomScrollView(
-      key: _viewportKey,
-      // Everything before the center is laid out above it: the cards of errors show up without moving the posts
-      center: _centerKey,
-      physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [
-        SliverToBoxAdapter(child: BackgroundRefreshErrorCards(chunks: widget.model.chunks)),
-        if (anchor > 0) ...[
-          SliverToBoxAdapter(key: _topEdgeKey),
-          ...top,
-          SliverList.builder(
-            key: _aboveKey,
-            itemCount: anchor,
-            itemBuilder: (context, index) => _post(posts[anchor - 1 - index]),
-          ),
-        ],
-        SliverMainAxisGroup(
-          key: _centerKey,
-          slivers: [
-            if (anchor == 0) ...top,
-            SliverPadding(
-              padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
-              sliver: SliverList.builder(
-                key: _belowKey,
-                itemCount: posts.length - anchor + 1,
-                itemBuilder: (context, index) => _below(view, anchor + index),
-              ),
+    return FadeFromSkeleton(
+      skeleton: _skeletonKey.currentContext == null ? null : TweetsSkeletonPage(key: _skeletonKey),
+      child: CustomScrollView(
+        key: _viewportKey,
+        // Everything before the center is laid out above it: the cards of errors show up without moving the posts
+        center: _centerKey,
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverToBoxAdapter(child: BackgroundRefreshErrorCards(chunks: widget.model.chunks)),
+          if (anchor > 0) ...[
+            SliverToBoxAdapter(key: _topEdgeKey),
+            ...top,
+            SliverList.builder(
+              key: _aboveKey,
+              itemCount: anchor,
+              itemBuilder: (context, index) => _post(posts[anchor - 1 - index]),
             ),
           ],
-        ),
-      ],
+          SliverMainAxisGroup(
+            key: _centerKey,
+            slivers: [
+              if (anchor == 0) ...top,
+              SliverPadding(
+                padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+                sliver: SliverList.builder(
+                  key: _belowKey,
+                  itemCount: posts.length - anchor + 1,
+                  itemBuilder: (context, index) => _below(view, anchor + index),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -295,8 +308,9 @@ class _EmptyFeed extends StatelessWidget {
   final ShownFeedView view;
   final List<FeedChunk> chunks;
   final String emptyMessage;
+  final GlobalKey skeletonKey;
 
-  const _EmptyFeed({required this.view, required this.chunks, required this.emptyMessage});
+  const _EmptyFeed({required this.view, required this.chunks, required this.emptyMessage, required this.skeletonKey});
 
   @override
   Widget build(BuildContext context) {
@@ -323,7 +337,7 @@ class _EmptyFeed extends StatelessWidget {
         if (failed)
           SliverToBoxAdapter(child: BackgroundRefreshErrorCards(chunks: chunks))
         else if (loading)
-          const SliverFillRemaining(child: TweetsSkeletonPage())
+          SliverFillRemaining(child: TweetsSkeletonPage(key: skeletonKey))
         else
           SliverToBoxAdapter(
             child: Padding(

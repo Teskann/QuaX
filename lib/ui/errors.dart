@@ -24,7 +24,7 @@ import 'package:quax/group/group_model.dart';
 import 'package:quax/home/home_model.dart';
 import 'package:quax/settings/_account.dart';
 import 'package:quax/subscriptions/users_model.dart';
-import 'package:quax/tweet/tweet.dart';
+import 'package:quax/tweet/tweet_card_style.dart';
 import 'package:quax/utils/bug_report.dart';
 import 'package:quax/utils/suspension_report.dart';
 import 'package:quax/utils/toast.dart';
