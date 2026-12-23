@@ -7,6 +7,7 @@ import 'package:quax/group/_settings.dart';
 import 'package:quax/group/feed_refresh_controller.dart';
 import 'package:quax/group/feed_scroll_controller.dart';
 import 'package:quax/group/group_model.dart';
+import 'package:quax/group/shown_feed_model.dart';
 import 'package:quax/subscriptions/users_model.dart';
 
 class GroupFeedShell extends StatefulWidget {
@@ -32,7 +33,7 @@ class GroupFeedShell extends StatefulWidget {
 class _GroupFeedShellState extends State<GroupFeedShell> with AutomaticKeepAliveClientMixin<GroupFeedShell> {
   late final GroupModel _groupModel;
   final FeedRefreshController _feedRefreshController = FeedRefreshController();
-  int _refreshCounter = 0;
+  final ShownFeedHolder _shownFeed = ShownFeedHolder();
   // Cached refs captured in didChangeDependencies — accessing the InheritedWidget
   // tree via context.read in dispose() triggers a framework warning, since
   // ancestors may already be unmounted by then.
@@ -65,20 +66,17 @@ class _GroupFeedShellState extends State<GroupFeedShell> with AutomaticKeepAlive
     }
   }
 
-  // Triggered when subscriptions or group memberships change. Refresh the group
-  // state and bump the counter to remount the body on its new chunks.
+  // Triggered when subscriptions or group memberships change: the feed follows its new chunks without losing its list
   void _onReload() {
     if (!mounted) return;
-    setState(() {
-      _groupModel.loadGroup();
-      _refreshCounter++;
-    });
+    _groupModel.loadGroup();
   }
 
   @override
   void dispose() {
     _subscriptionsModel?.removeReloadListener(_callbackKey);
     _groupsModel?.removeReloadListener(_callbackKey);
+    _shownFeed.dispose();
     super.dispose();
   }
 
@@ -91,6 +89,7 @@ class _GroupFeedShellState extends State<GroupFeedShell> with AutomaticKeepAlive
         return MultiProvider(
           providers: [
             Provider<FeedRefreshController>.value(value: _feedRefreshController),
+            Provider<ShownFeedHolder>.value(value: _shownFeed),
             InheritedProvider<FeedScrollController>.value(value: widget.scrollController),
           ],
           child: NestedScrollView(
@@ -108,10 +107,7 @@ class _GroupFeedShellState extends State<GroupFeedShell> with AutomaticKeepAlive
                 ),
               ];
             },
-            body: KeyedSubtree(
-              key: ValueKey(_refreshCounter),
-              child: widget.bodyBuilder(context),
-            ),
+            body: widget.bodyBuilder(context),
           ),
         );
       },

@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+import 'dart:math' show Random;
 
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_portal/flutter_portal.dart';
 import 'package:quax/client/accounts.dart';
+import 'package:quax/client/regulated_fetch.dart';
 
 import 'package:quax/constants.dart';
 import 'package:quax/database/repository.dart';
@@ -21,8 +23,12 @@ import 'package:quax/tweet/tweet_actions.dart';
 import 'package:quax/tweet/video_controller_pool.dart';
 import 'package:quax/tweet/video_player_budget.dart';
 import 'package:quax/group/feed_cache.dart';
+import 'package:quax/group/feed_chunks_changed.dart';
+import 'package:quax/group/feed_source.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/group/group_screen.dart';
+import 'package:quax/group/refresh/background_refresh_model.dart';
+import 'package:quax/group/refresh/shown_feed_id.dart';
 import 'package:quax/home/_feed.dart';
 import 'package:quax/home/home_model.dart';
 import 'package:quax/home/home_screen.dart';
@@ -197,6 +203,23 @@ Future<void> _decideOnboarding(BasePrefService prefs, SubscriptionsModel subscri
   await prefs.set(optionOnboardingDone, setUp);
 }
 
+BackgroundRefreshModel _backgroundRefresh(
+  FeedCache feedCache,
+  ShownFeedId shownFeedId,
+  SubscriptionsModel subscriptionsModel,
+) {
+  return BackgroundRefreshModel(
+    cache: feedCache,
+    fetch: RegulatedFetch.instance,
+    accounts: () => mockXServer.isEmpty ? knownAccounts : [mockAccount],
+    accountsChanged: accountsChanged,
+    feeds: () async => readFeedChunks(await Repository.readOnly()),
+    shownFeed: shownFeedId,
+    onAuthors: (authors) => unawaited(subscriptionsModel.refreshSubscriptions(authors)),
+    random: Random(),
+  );
+}
+
 Future<void> main() async {
   Logger.root.onRecord.listen((event) async {
     log(event.message, error: event.error, stackTrace: event.stackTrace);
@@ -289,7 +312,23 @@ Future<void> main() async {
 
     var subscriptionsModel = SubscriptionsModel(prefService, groupsModel);
     await subscriptionsModel.reloadSubscriptions();
-    unawaited(Repository.writable().then(purgeOrphanFeedChunks));
+    final feedCache = FeedCache(Repository.writable);
+    FeedChunksChanged.changes.listen((_) => feedCache.purgeOrphans());
+    unawaited(feedCache.purgeOrphans());
+    final defaultTab = feedTabFromId(prefService.get<String>(optionHomeDefaultFeedTab));
+    final shownFeedId = ShownFeedId(mainFeedShowsFollowing: defaultTab == FeedTab.following);
+    final backgroundRefresh = _backgroundRefresh(feedCache, shownFeedId, subscriptionsModel);
+    // Starts the loop once the accounts are read, without making the launch wait for them
+    unawaited(
+      getAccounts()
+          .then((_) {}, onError: (Object error) => log('Could not read the accounts', error: error))
+          .then((_) {
+            final started = backgroundRefresh.start(WidgetsBinding.instance.lifecycleState);
+            // Follows each change from now on, even those that come while the loop reads the feeds
+            AppLifecycleListener(onStateChange: backgroundRefresh.lifecycleChanged);
+            return started;
+          }),
+    );
 
     await _decideOnboarding(prefService, subscriptionsModel);
 
@@ -300,11 +339,18 @@ Future<void> main() async {
 
     var videoPlayerBudget = await loadVideoPlayerBudget();
 
-    runApp(PrefService(
+    // Every touch of the screen tells the background refresh that someone is reading
+    runApp(Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) => backgroundRefresh.userActive(),
+      child: PrefService(
         service: prefService,
         child: MultiProvider(
           providers: [
             Provider(create: (context) => groupsModel),
+            Provider(create: (context) => feedCache),
+            Provider(create: (context) => shownFeedId),
+            Provider(create: (context) => backgroundRefresh),
             Provider(create: (context) => groupMembershipsModel),
             Provider(create: (context) => BackInterceptors()),
             Provider(create: (context) => releaseNotesModel),
@@ -322,7 +368,7 @@ Future<void> main() async {
             ChangeNotifierProvider(create: (_) => VideoContextState(prefService.get(optionMediaDefaultMute))),
           ],
           child: FritterApp(onboarding: !prefService.get<bool>(optionOnboardingDone)!),
-        )));
+        ))));
   } catch (e, stackTrace) {
     log('Unable to start Fritter', error: e, stackTrace: stackTrace);
   }

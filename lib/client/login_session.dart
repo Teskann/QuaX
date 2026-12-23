@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:quax/catcher/exceptions.dart';
 import 'package:quax/client/account_status.dart';
 import 'package:quax/client/client.dart';
-import 'package:quax/client/rate_limit_tracker.dart';
+import 'package:quax/client/account_endpoint_status.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/user.dart';
@@ -30,7 +30,7 @@ Future<Account> accountOf(List<Cookie> cookies) async {
   final user = await _profileOf(userId, authHeader);
   if (user == null) {
     AccountStatusTracker.recordRefusal(
-      AccountEndpoint(accountId: csrfToken, endpoint: 'login'),
+      AccountEndpoint(account: csrfToken, endpoint: 'login'),
       AccountStatus.suspended,
     );
   }

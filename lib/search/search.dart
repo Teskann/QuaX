@@ -120,15 +120,11 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
     _queryController.text = opened.text;
     _lastDispatchedQuery = initialQuery;
     _queryController.addListener(_onQueryChanged);
+    _tabController.addListener(_loadPeopleIfShown);
 
     // TODO: Focussing makes the selection go to the start?!
 
-    // The tweet tabs' first-page requests are fired automatically by their
-    // PagedListViews using the initial query above; the user-search Store
-    // needs an explicit kick.
-    if (opened.text.isNotEmpty) {
-      _searchUsersModel.searchUsers(opened.text, context);
-    }
+    _loadPeopleIfShown();
   }
 
   @override
@@ -170,7 +166,14 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
     final words = SearchQuery.parse(_queryController.text, _appLanguage).text;
     _communities.updateQuery(words);
     _lists.updateQuery(words);
-    _searchUsersModel.searchUsers(words, context);
+    _loadPeopleIfShown();
+  }
+
+  /// Loads the People tab if it is the tab shown.
+  void _loadPeopleIfShown() {
+    if (SearchTab.values[_tabController.index] == SearchTab.people) {
+      _searchUsersModel.load(SearchQuery.parse(_queryController.text, _appLanguage).text);
+    }
   }
 
   /// Moves the operators typed in the bar to the filters, so only the words stay in the bar.
@@ -256,7 +259,7 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
         SearchTab.top => _tweets(_topTweets),
         SearchTab.latest => _tweets(_latestTweets),
         SearchTab.media => SearchMediaGrid(model: _mediaResults),
-        SearchTab.people => _UserSearchResultList(store: _searchUsersModel, onRetry: _dispatchQuery),
+        SearchTab.people => _UserSearchResultList(store: _searchUsersModel, onRetry: _searchUsersModel.reload),
         SearchTab.lists => PagedResults<XList>(
           controller: _lists.pagingController,
           itemBuilder: (context, list) => XListTile(list: list),

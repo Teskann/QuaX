@@ -10,6 +10,7 @@ import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/back_interceptors.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/group/group_screen.dart';
+import 'package:quax/group/refresh/shown_feed_id.dart';
 import 'package:quax/home/_feed.dart';
 import 'package:quax/home/_missing.dart';
 import 'package:quax/home/_saved.dart';
@@ -183,6 +184,7 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
   void _showPage(int index) {
     _currentPage = index;
     context.read<BackInterceptors>().shownPage = widget.pages[index].id;
+    context.read<ShownFeedId?>()?.showHomePage(widget.pages[index].id);
   }
 
   void _fitControllersToPages() {
@@ -204,6 +206,8 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
     if (widget.pages.length != oldWidget.pages.length) {
       _fitControllersToPages();
     }
+    final page = widget.pages.elementAtOrNull(_currentPage);
+    if (page != null) context.read<ShownFeedId?>()?.showHomePage(page.id);
   }
 
   @override
@@ -273,8 +277,9 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
             final tappedId = widget.pages[index].id;
             if (tappedId == "feed" || tappedId.startsWith("group-")) {
               final scrollController = _scrollControllers[_currentPage];
+              final disableAnimations = widget.prefs.get<bool>(optionDisableAnimations) ?? false;
               if (scrollController != null) {
-                await scrollController.scrollToTop(animate: true);
+                await scrollController.scrollToTop(animate: !disableAnimations);
               }
             }
             if (tappedId == "trending") {

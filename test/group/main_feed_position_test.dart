@@ -37,8 +37,8 @@ void main() {
       final repository = await Repository.writable();
       await repository.insert(tableSubscription, flutterDev.toMap());
       final hash = feedChunksOf(await readSubscriptionGroup(repository, '-1')).single.hash;
-      await storeChunkPage(repository, hash, TweetStatus(chains: _stored, cursorBottom: 'stored', cursorTop: null),
-          firstPage: true);
+      await FeedCache(Repository.writable)
+          .storeFirstPage(hash, TweetStatus(chains: _stored, cursorBottom: 'stored', cursorTop: null));
       await storeFeedPosition(repository, '-1', _stored[5].id);
     });
     final sent = <Uri>[];

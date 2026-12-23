@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/account_status.dart';
 import 'package:quax/client/accounts.dart';
-import 'package:quax/client/rate_limit_tracker.dart';
+import 'package:quax/client/account_endpoint_status.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/profile/profile_model.dart';
 import 'package:quax/settings/_account.dart';
@@ -41,7 +41,7 @@ void main() {
   }
 
   void refuse(String screenName, AccountStatus status) =>
-      AccountStatusTracker.recordRefusal(AccountEndpoint(accountId: 'csrf-$screenName', endpoint: '/Search'), status);
+      AccountStatusTracker.recordRefusal(AccountEndpoint(account: 'csrf-$screenName', endpoint: '/Search'), status);
 
   testWidgets('Should show the name and screen name of each account', (tester) async {
     await pumpAccounts(tester, [_account('alice', name: 'Alice A.'), _account('bob', name: 'Bob B.')]);

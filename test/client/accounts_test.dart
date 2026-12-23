@@ -68,4 +68,29 @@ void main() {
     expect(keys.single, isNot(contains('csrf-token')),
         reason: 'The id is the CSRF token of the session, and the secure storage only encrypts the values');
   });
+
+  group('F34 accounts added or deleted are told at once', () {
+    Future<List<String>> idsKnownWhenTold(Future<void> Function() change) async {
+      final told = accountsChanged.first.then((_) => knownAccounts.map((a) => a.id).toList());
+      await change();
+      return told;
+    }
+
+    test('Should tell once an account is saved, with it among the known accounts', () async {
+      expect(await idsKnownWhenTold(() => saveAccount(account('new', 'alice'))), ['new'],
+          reason: 'The refresh takes an added account into its rotation as soon as it is told');
+    });
+
+    test('Should tell once an account is deleted, without it among the known accounts', () async {
+      await saveAccount(account('deleted', 'alice'));
+
+      expect(await idsKnownWhenTold(() => deleteAccount('deleted')), isEmpty,
+          reason: 'The refresh drops a deleted account as soon as it is told');
+    });
+
+    test('Should tell once the accounts are copied out of the database', () async {
+      expect(await idsKnownWhenTold(() => copyAccountsToSecureStorage([account('copied', 'alice')])), ['copied'],
+          reason: 'The accounts of an older version count as soon as they are copied');
+    });
+  });
 }

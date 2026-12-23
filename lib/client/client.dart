@@ -7,16 +7,10 @@ import 'package:dart_twitter_api/twitter_api.dart';
 import 'package:ffcache/ffcache.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:quax/catcher/exceptions.dart';
-import 'package:quax/client/account_selector.dart';
-import 'package:quax/client/account_status.dart';
-import 'package:quax/client/accounts.dart';
 import 'package:quax/client/client_regular_account.dart';
-import 'package:quax/client/client_unauthenticated.dart';
-import 'package:quax/client/rate_limit_tracker.dart';
+import 'package:quax/client/regulated_fetch.dart';
 import 'package:quax/community/community.dart';
 import 'package:quax/lists/x_list.dart';
-import 'package:quax/constants.dart';
-import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/profile/profile_model.dart';
 import 'package:quax/space/space.dart';
@@ -26,110 +20,26 @@ import 'package:quax/utils/cache.dart';
 import 'package:quax/utils/iterables.dart';
 import 'package:quax/utils/paging.dart';
 import 'package:http/http.dart' as http;
-import 'package:logging/logging.dart';
-
-const Duration _defaultTimeout = Duration(seconds: 30);
 
 class _QuackerTwitterClient extends TwitterClient {
-  static final log = Logger('_QuackerTwitterClient');
-
   _QuackerTwitterClient() : super(consumerKey: '', consumerSecret: '', token: '', secret: '');
 
   @override
   Future<http.Response> get(Uri uri, {Map<String, String>? headers, Duration? timeout}) =>
-      _withCheckedResponseStatusCode(fetch(uri, headers: headers), timeout: timeout);
+      RegulatedFetch.instance.get(uri, headers: headers, timeout: timeout).then(checkStatusCode);
 
-  static Future<http.Response> _withCheckedResponseStatusCode(Future<http.Response> request, {Duration? timeout}) {
-    return request.timeout(timeout ?? _defaultTimeout).then((response) {
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return response;
-      } else if (response.statusCode == 404) {
-        return Future.error(NotFoundException());
-      } else {
-        return Future.error(HttpException(response));
-      }
-    });
-  }
+  static Future<http.Response> _withCheckedResponseStatusCode(Future<http.Response> request, {Duration? timeout}) =>
+      request.timeout(timeout ?? requestTimeout).then(checkStatusCode);
+}
 
-  /// Tries accounts with a credit left on the endpoint, retrying on another
-  /// account when one returns a 429 (rate-limited for that endpoint, tracked in
-  /// memory). Rate limits are per-endpoint, so a 429 on one endpoint never
-  /// blocks another. Any other error is surfaced as-is.
-  ///
-  /// [RateLimitedException] is thrown when every account is out of credits or
-  /// got a 429, without sending a request once the known credits are spent.
-  /// With no account, an unauthenticated (guest) request is sent, and
-  /// [NoAccountAvailableException] is thrown only if it also fails.
-  static Future<http.Response> fetch(Uri uri, {Map<String, String>? headers}) async {
-    if (mockXServer.isNotEmpty) {
-      return http.get(Uri.parse('$mockXServer/${uri.host}${uri.path}').replace(query: uri.hasQuery ? uri.query : null));
-    }
-    final endpoint = uri.path;
-    final now = DateTime.now();
-    final accounts = await getAccounts();
-    final selector = AccountSelector(accounts,
-        hasCredit: (a) => RateLimitTracker.hasCredit(AccountEndpoint(accountId: a.id, endpoint: endpoint), now));
-    final tried = <String>{};
-
-    while (true) {
-      final account = selector.pick(exclude: tried);
-      if (account == null) {
-        break;
-      }
-      tried.add(account.id);
-      final accountEndpoint = AccountEndpoint(accountId: account.id, endpoint: endpoint);
-      RateLimitTracker.consume(accountEndpoint, now);
-
-      final response = await XRegularAccount()
-          .fetch(uri, headers: headers, log: log, authHeader: json.decode(account.authHeader));
-      _recordQuota(accountEndpoint, response);
-      if (response.statusCode == 401) {
-        AccountStatusTracker.recordRefusal(accountEndpoint, AccountStatus.sessionExpired);
-        throw SessionRejectedException(account.screenName);
-      }
-      final answer = HttpException(response);
-      if (isSuspension(answer)) {
-        AccountStatusTracker.recordRefusal(accountEndpoint, AccountStatus.suspended);
-        throw AccountSuspendedException(account, answer);
-      }
-      if (response.statusCode == 200) {
-        AccountStatusTracker.recordAnswer(accountEndpoint);
-      }
-      if (response.statusCode != 429) {
-        return response;
-      }
-    }
-
-    if (accounts.isEmpty) {
-      // No account at all: still attempt an unauthenticated (guest) request so we
-      // never error before sending one. Only invite to add an account if it fails.
-      final guest = await fetchUnauthenticated(uri, headers: headers, log: log);
-      if (guest.statusCode >= 200 && guest.statusCode < 300) {
-        return guest;
-      }
-      throw NoAccountAvailableException();
-    }
-    // every account was out of credits or rate-limited on this endpoint
-    throw RateLimitedException(_earliestReset(accounts, endpoint));
-  }
-
-  static void _recordQuota(AccountEndpoint accountEndpoint, http.Response response) {
-    final limit = RateLimit.fromHeaders(response.headers);
-    if (response.statusCode == 429) {
-      final resetAt = limit?.resetAt ?? DateTime.now().add(rateLimitFallback);
-      RateLimitTracker.record(accountEndpoint, RateLimit(0, resetAt));
-    } else if (limit != null) {
-      RateLimitTracker.record(accountEndpoint, limit);
-    }
-  }
-
-  static DateTime? _earliestReset(List<Account> accounts, String endpoint) {
-    final now = DateTime.now();
-    return accounts
-        .map((a) => RateLimitTracker.of(AccountEndpoint(accountId: a.id, endpoint: endpoint), now)?.resetAt)
-        .nonNulls
-        .sorted((a, b) => a.compareTo(b))
-        .firstOrNull;
+/// The answer of X when it is a success, or the error it stands for.
+Future<http.Response> checkStatusCode(http.Response response) {
+  if (response.statusCode >= 200 && response.statusCode < 300) {
+    return Future.value(response);
+  } else if (response.statusCode == 404) {
+    return Future.error(NotFoundException());
+  } else {
+    return Future.error(HttpException(response));
   }
 }
 
@@ -157,6 +67,10 @@ class UnknownProfileUnavailableReason with SyntheticException implements Excepti
     return 'Unknown profile unavailable reason: {reason: $reason, uri: $uri}';
   }
 }
+
+const searchTimelinePath = '/i/api/graphql/sWZ1gDRWJeyq091NSuyu8A/SearchTimeline';
+
+const communityTweetsPath = '/i/api/graphql/vg996pAgb55qJhjvxOu18g/CommunityTweetsTimeline';
 
 class Twitter {
   static TwitterApi _twitterApi = TwitterApi(client: _QuackerTwitterClient());
@@ -604,7 +518,7 @@ class Twitter {
 
   /// What the website sends for a typed search, tab by tab.
   static Uri _searchUri(String query, String product, int count, String? cursor) {
-    return Uri.https('x.com', '/i/api/graphql/sWZ1gDRWJeyq091NSuyu8A/SearchTimeline', {
+    return Uri.https('x.com', searchTimelinePath, {
       'variables': jsonEncode({
         "rawQuery": query,
         "count": count,
@@ -623,8 +537,9 @@ class Twitter {
     int limit = 20,
     String? cursor,
     String product = "Latest",
+    Future<http.Response> Function(Uri uri)? send,
   }) async {
-    var response = await _twitterApi.client.get(_searchUri(query, product, limit, cursor));
+    var response = await (send ?? _twitterApi.client.get)(_searchUri(query, product, limit, cursor));
     return parseSearchTimeline(
       json.decode(response.body) as Map<String, dynamic>,
       product: product,
@@ -664,8 +579,10 @@ class Twitter {
   }
 
   static Future<TweetStatus> getCommunityTweets(String id,
-      {String? cursor, CommunityRanking ranking = CommunityRanking.top}) async {
-    final uri = Uri.https('x.com', '/i/api/graphql/vg996pAgb55qJhjvxOu18g/CommunityTweetsTimeline', {
+      {String? cursor,
+      CommunityRanking ranking = CommunityRanking.top,
+      Future<http.Response> Function(Uri uri)? send}) async {
+    final uri = Uri.https('x.com', communityTweetsPath, {
       'variables': jsonEncode({
         'communityId': id,
         'count': 20,
@@ -676,7 +593,7 @@ class Twitter {
       }),
       'features': jsonEncode(_timelineFeatures),
     });
-    final response = await _twitterApi.client.get(uri);
+    final response = await (send ?? _twitterApi.client.get)(uri);
     return parseCommunityTimeline(jsonDecode(response.body) as Map<String, dynamic>);
   }
 

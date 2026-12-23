@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quax/client/account_status.dart';
-import 'package:quax/client/rate_limit_tracker.dart';
+import 'package:quax/client/account_endpoint_status.dart';
 
 void main() {
   setUp(AccountStatusTracker.forget);
 
-  const search = AccountEndpoint(accountId: 'alice', endpoint: '/Search');
-  const profile = AccountEndpoint(accountId: 'alice', endpoint: '/Profile');
+  const search = AccountEndpoint(account: 'alice', endpoint: '/Search');
+  const profile = AccountEndpoint(account: 'alice', endpoint: '/Profile');
 
   test('Should keep the account suspended when only another endpoint answers', () {
     AccountStatusTracker.recordRefusal(search, AccountStatus.suspended);

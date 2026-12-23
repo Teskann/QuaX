@@ -1,18 +1,11 @@
-import 'dart:math';
-
-import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/group/feed_refresh_controller.dart';
-import 'package:quax/group/feed_scroll_controller.dart';
-import 'package:quax/group/unrelated_tweets_warning.dart';
-import 'package:quax/release_notes/release_notes.dart';
 import 'package:quax/release_notes/release_notes_model.dart';
-import 'package:quax/release_notes/release_notes_card.dart';
+import 'package:quax/release_notes/release_notes_banner.dart';
 import 'package:quax/tweet/conversation.dart';
-import 'package:quax/tweet/top_item.dart';
 import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/utils/paging.dart';
@@ -35,11 +28,8 @@ class TweetFeedController {
   final ValueNotifier<PagingError?> refreshError = ValueNotifier(null);
 
   /// Error of the part of the last page that could not be loaded while the rest could, shown above the tweets. Set by
-  /// loaders made of several requests, like the group feeds
+  /// the search
   final ValueNotifier<PagingError?> partialError = ValueNotifier(null);
-
-  /// Whether the loaded pages hold posts from people the user does not follow, shown as a warning above the tweets
-  final ValueNotifier<bool> containsUnrelatedTweets = ValueNotifier(false);
 
   TweetFeedController() {
     _paging = CursorPagingController<String, TweetChain>(_fetch);
@@ -52,9 +42,6 @@ class TweetFeedController {
   bool get hasFetched => controller.value.hasFetched;
 
   List<TweetChain> get items => controller.items;
-
-  /// Shows [chains] without loading anything.
-  void seed(List<TweetChain> chains, String? nextCursor) => _paging.replaceFirstPage(chains, nextCursor);
 
   Future<CursorPage<String, TweetChain>> _fetch(String? cursor) async {
     final result = await _loader!(cursor);
@@ -94,12 +81,11 @@ class TweetFeedController {
     _paging.dispose();
     refreshError.dispose();
     partialError.dispose();
-    containsUnrelatedTweets.dispose();
   }
 }
 
-/// Shared paginated tweet list used by the For-you feed, the group feed and
-/// the tweet search results. Shows the pages of a [TweetFeedController] in a
+/// Shared paginated tweet list used by the For-you feed, the search, the
+/// communities and the lists. Shows the pages of a [TweetFeedController] in a
 /// `PagedSliverList`, with error and empty widgets.
 ///
 /// The controller's lifecycle (creation, disposal, cross-mount caching) stays
@@ -113,14 +99,6 @@ class PaginatedTweetList extends StatefulWidget {
   final ErrorPrefix newPageErrorPrefix;
   final String emptyMessage;
 
-  final Widget? header;
-
-  /// Reloads the cached tweets from X when the feed opens.
-  final bool refreshOnOpen;
-
-  final String? initialTopItem;
-  final ValueChanged<String>? onTopItemChanged;
-
   const PaginatedTweetList({
     super.key,
     required this.feed,
@@ -130,10 +108,6 @@ class PaginatedTweetList extends StatefulWidget {
     required this.newPageErrorPrefix,
     required this.emptyMessage,
     this.onRefresh,
-    this.refreshOnOpen = false,
-    this.initialTopItem,
-    this.onTopItemChanged,
-    this.header,
   });
 
   @override
@@ -142,15 +116,7 @@ class PaginatedTweetList extends StatefulWidget {
 
 class _PaginatedTweetListState extends State<PaginatedTweetList> {
   final GlobalKey<RefreshIndicatorState> _refreshKey = GlobalKey<RefreshIndicatorState>();
-  final GlobalKey _aboveKey = GlobalKey();
-  final GlobalKey _belowKey = GlobalKey();
-  final Key _centerKey = UniqueKey();
   FeedRefreshController? _refreshController;
-  FeedScrollController? _scrollController;
-  bool _pendingInitialLoad = false;
-
-  /// Index of the tweet shown at the top when the feed opens.
-  int _anchor = 0;
 
   PagingController<int, TweetChain> get _controller => widget.feed.controller;
 
@@ -161,28 +127,11 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
     _controller.addListener(_onControllerChanged);
     widget.feed.refreshError.addListener(_onControllerChanged);
     widget.feed.partialError.addListener(_onControllerChanged);
-    widget.feed.containsUnrelatedTweets.addListener(_onControllerChanged);
-    if (widget.refreshOnOpen && widget.feed.hasFetched) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _refreshOnOpen());
-    }
-    _anchor = max(0, widget.feed.items.indexWhere((chain) => chain.id == widget.initialTopItem));
-  }
-
-  void _refreshOnOpen() {
-    final refreshState = _refreshKey.currentState;
-    if (!mounted || refreshState == null) return;
-    _pendingInitialLoad = true;
-    refreshState.show();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final scrollController = _readOrNull<FeedScrollController>();
-    if (!identical(scrollController, _scrollController)) {
-      _scrollController?.unregister(_moveAnchorToTop);
-      _scrollController = scrollController?..register(_moveAnchorToTop);
-    }
     // Only feeds that support pull-to-refresh expose their refresh to the app-bar button
     if (widget.onRefresh == null) return;
     final refreshController = _readOrNull<FeedRefreshController>();
@@ -200,34 +149,6 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
     }
   }
 
-  Future<void> _moveAnchorToTop() async {
-    if (_anchor == 0) return;
-    setState(() => _anchor = 0);
-    await WidgetsBinding.instance.endOfFrame;
-  }
-
-  bool _onScrollEnd(ScrollEndNotification notification) {
-    final viewport = notification.context?.findRenderObject();
-    if (notification.depth != 0 || widget.onTopItemChanged == null || viewport is! RenderBox) return false;
-    // Waits for the layout of the last scroll
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reportTopItem(viewport));
-    WidgetsBinding.instance.ensureVisualUpdate();
-    return false;
-  }
-
-  void _reportTopItem(RenderBox viewport) {
-    if (!mounted || !viewport.attached) return;
-    final index = topItemIndex(
-        viewport: viewport,
-        anchor: _anchor,
-        above: _aboveKey.currentContext?.findRenderObject(),
-        below: _belowKey.currentContext?.findRenderObject());
-    final items = widget.feed.items;
-    if (index != null && index < items.length) {
-      widget.onTopItemChanged?.call(items[index].id);
-    }
-  }
-
   @override
   void didUpdateWidget(PaginatedTweetList oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -236,11 +157,9 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
       oldWidget.feed.controller.removeListener(_onControllerChanged);
       oldWidget.feed.refreshError.removeListener(_onControllerChanged);
       oldWidget.feed.partialError.removeListener(_onControllerChanged);
-      oldWidget.feed.containsUnrelatedTweets.removeListener(_onControllerChanged);
       _controller.addListener(_onControllerChanged);
       widget.feed.refreshError.addListener(_onControllerChanged);
       widget.feed.partialError.addListener(_onControllerChanged);
-      widget.feed.containsUnrelatedTweets.addListener(_onControllerChanged);
     }
   }
 
@@ -249,17 +168,13 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
     _controller.removeListener(_onControllerChanged);
     widget.feed.refreshError.removeListener(_onControllerChanged);
     widget.feed.partialError.removeListener(_onControllerChanged);
-    widget.feed.containsUnrelatedTweets.removeListener(_onControllerChanged);
     _refreshController?.unregister(_showRefresh);
-    _scrollController?.unregister(_moveAnchorToTop);
     super.dispose();
   }
 
   void _onControllerChanged() {
     if (!mounted) return;
-    setState(() {
-      if (_anchor >= widget.feed.items.length) _anchor = 0;
-    });
+    setState(() {});
   }
 
   // Drives the same RefreshIndicator the user pulls down, so the app-bar refresh
@@ -296,74 +211,38 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
           error: error.error, stackTrace: error.stackTrace, prefix: widget.firstPageErrorPrefix, onRetry: onRetry);
 
   // Search results can't be refreshed, so they don't show the release notes
-  Widget _releaseNotes() {
-    final model = context.read<ReleaseNotesModel?>();
-    if (model == null || widget.onRefresh == null) return const SizedBox.shrink();
-    return ScopedBuilder<ReleaseNotesModel, List<ReleaseNote>>(
-      store: model,
-      onState: (_, releases) =>
-          releases.isEmpty ? const SizedBox.shrink() : ReleaseNotesCard(releases: releases, onHide: model.hide),
-    );
-  }
-
-  Future<void> _onRefreshTriggered() async {
-    if (_pendingInitialLoad) {
-      _pendingInitialLoad = false;
-      await widget.feed.softRefresh();
-    } else {
-      await _handleRefresh();
-    }
-    // After a refresh, the anchored tweet may no longer exist
-    if (mounted) await _moveAnchorToTop();
-  }
+  Widget _releaseNotes() => widget.onRefresh == null ? const SizedBox.shrink() : const ReleaseNotesBanner();
 
   Widget _wrapWithRefresh(Widget child) {
     if (widget.onRefresh == null) return child;
-    return RefreshIndicator(key: _refreshKey, onRefresh: _onRefreshTriggered, child: child);
+    return RefreshIndicator(key: _refreshKey, onRefresh: _handleRefresh, child: child);
   }
 
   @override
   Widget build(BuildContext context) {
     final list = PagingListener<int, TweetChain>(
       controller: _controller,
-      builder: (context, state, fetchNextPage) => NotificationListener<ScrollEndNotification>(
-        onNotification: _onScrollEnd,
-        child: _scrollView(state, fetchNextPage),
-      ),
+      builder: (context, state, fetchNextPage) => _scrollView(state, fetchNextPage),
     );
 
     return _wrapWithRefresh(list);
   }
 
-  Widget _scrollView(PagingState<int, TweetChain> state, NextPageCallback fetchNextPage) {
-    final items = state.items;
-    // The list can shrink before the anchor is reset
-    final anchor = _anchor < items.length ? _anchor : 0;
-    return CustomScrollView(center: anchor > 0 ? _centerKey : null, slivers: [
+  Widget _scrollView(PagingState<int, TweetChain> state, NextPageCallback fetchNextPage) => CustomScrollView(
+    slivers: [
       SliverToBoxAdapter(
-          child: _errorAbove(widget.feed.refreshError.value ?? widget.feed.partialError.value, _showRefresh)),
-      if (widget.header case final header?) SliverToBoxAdapter(child: header),
-      if (widget.feed.containsUnrelatedTweets.value) const SliverToBoxAdapter(child: UnrelatedTweetsWarning()),
-      SliverToBoxAdapter(child: _releaseNotes()),
-      if (anchor > 0)
-        SliverList.builder(
-          key: _aboveKey,
-          itemCount: anchor,
-          itemBuilder: (context, index) => _buildChain(context, items[anchor - 1 - index]),
-        ),
-      SliverPadding(
-        key: _centerKey,
-        padding: EdgeInsets.only(top: 4, bottom: MediaQuery.of(context).padding.bottom),
-        sliver: _pagedList(
-            anchor == 0 ? state : state.copyWith(pages: [items.sublist(anchor)], keys: [state.keys.last]),
-            fetchNextPage),
+        child: _errorAbove(widget.feed.refreshError.value ?? widget.feed.partialError.value, _showRefresh),
       ),
-    ]);
-  }
+      SliverToBoxAdapter(child: _releaseNotes()),
+      SliverPadding(
+        padding: EdgeInsets.only(top: 4, bottom: MediaQuery.of(context).padding.bottom),
+        sliver: _pagedList(state, fetchNextPage),
+      ),
+    ],
+  );
 
   Widget _pagedList(PagingState<int, TweetChain> state, NextPageCallback fetchNextPage) =>
       PagedSliverList<int, TweetChain>(
-        key: _belowKey,
         state: state,
         fetchNextPage: fetchNextPage,
         addAutomaticKeepAlives: false,

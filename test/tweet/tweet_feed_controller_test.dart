@@ -74,9 +74,11 @@ void main() {
     final cursors = <String?>[];
     feed.loader = (cursor) {
       cursors.add(cursor);
-      return cursor == null ? refreshed.future : Future.value((chains: [chain('next')], nextCursor: 'after'));
+      if (cursor != null) return Future.value((chains: [chain('next')], nextCursor: 'after'));
+      return cursors.length == 1 ? Future.value((chains: [chain('cached')], nextCursor: 'cached')) : refreshed.future;
     };
-    feed.seed([chain('cached')], 'cached');
+    feed.controller.fetchNextPage();
+    await pumpEventQueue();
 
     final refresh = feed.softRefresh();
     feed.controller.fetchNextPage();
@@ -86,7 +88,7 @@ void main() {
     feed.controller.fetchNextPage();
     await pumpEventQueue();
 
-    expect(cursors, [null, 'fresh'],
+    expect(cursors, [null, null, 'fresh'],
         reason: 'A next page loaded during the refresh would follow the cached tweets and mix with the fresh ones');
     expect(feed.items.map((e) => e.id), ['fresh', 'next'], reason: 'The cached tweets should be replaced, not mixed in');
   });
