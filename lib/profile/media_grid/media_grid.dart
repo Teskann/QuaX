@@ -77,6 +77,7 @@ class _MediaGridState extends State<MediaGrid> with AutomaticKeepAliveClientMixi
           addAutomaticKeepAlives: false,
           showNewPageErrorIndicatorAsGridChild: false,
           builderDelegate: PagedChildBuilderDelegate<MediaGridItem>(
+            animateTransitions: animationsEnabled(context),
             itemBuilder: (context, item, index) => _MediaGridTile(item: item, gifGate: _gifGate),
             firstPageProgressIndicatorBuilder: (_) => const SkeletonPage(MediaGridSkeleton(), count: 1),
             newPageProgressIndicatorBuilder: (_) =>

@@ -28,6 +28,7 @@ class PagedResults<T> extends StatelessWidget {
         state: state,
         fetchNextPage: fetchNextPage,
         builderDelegate: PagedChildBuilderDelegate(
+          animateTransitions: animationsEnabled(context),
           itemBuilder: (context, item, index) => itemBuilder(context, item),
           firstPageProgressIndicatorBuilder: (_) => SkeletonPage(skeleton),
           newPageProgressIndicatorBuilder: (_) => LoadingSkeleton(child: skeleton),

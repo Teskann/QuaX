@@ -67,6 +67,7 @@ class _ProfileFollowsState extends State<ProfileFollows> with AutomaticKeepAlive
             fetchNextPage: fetchNextPage,
             addAutomaticKeepAlives: false,
             builderDelegate: PagedChildBuilderDelegate(
+              animateTransitions: animationsEnabled(context),
               itemBuilder: (context, user, index) => UserTile(user: UserSubscription.fromUser(user)),
               firstPageProgressIndicatorBuilder: (_) => const SkeletonPage(UserTileSkeleton()),
               newPageProgressIndicatorBuilder: (_) => const LoadingSkeleton(child: UserTileSkeleton()),

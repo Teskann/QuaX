@@ -8,6 +8,7 @@ import 'package:quax/release_notes/release_notes_banner.dart';
 import 'package:quax/tweet/conversation.dart';
 import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/skeleton.dart';
 import 'package:quax/utils/paging.dart';
 
 typedef TweetPageResult = ({List<TweetChain> chains, String? nextCursor});
@@ -247,6 +248,7 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
         fetchNextPage: fetchNextPage,
         addAutomaticKeepAlives: false,
         builderDelegate: PagedChildBuilderDelegate(
+          animateTransitions: animationsEnabled(context),
           itemBuilder: (context, chain, index) => _buildChain(context, chain),
           firstPageProgressIndicatorBuilder: (_) => const TweetsSkeletonPage(),
           newPageProgressIndicatorBuilder: (_) => const NextTweetsSkeleton(),

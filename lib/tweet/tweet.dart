@@ -25,6 +25,7 @@ import 'package:quax/tweet/_media.dart';
 import 'package:quax/tweet/_more_actions_sheet.dart';
 import 'package:quax/tweet/tweet_action_display.dart';
 import 'package:quax/tweet/tweet_actions.dart';
+import 'package:quax/tweet/tweet_card_style.dart';
 import 'package:quax/tweet/unavailable_tweet.dart';
 import 'package:quax/article/article.dart';
 import 'package:quax/ui/dates.dart';
@@ -662,6 +663,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
         child: TweetTile(
           clickable: false,
           tweet: tweet.birdwatchQuotedStatus!,
+          addSeparator: false,
           isBirdwatchQuote: true,
         ),
       );
@@ -889,11 +891,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
                   ],
                 ),
               ),
-              Divider(
-                height: 0,
-                thickness: 1,
-                color: addSeparator ? theme.colorScheme.surfaceBright.withAlpha(150) : Colors.transparent,
-              ),
+              if (addSeparator) const TweetSeparator(),
             ])));
   }
 
@@ -951,19 +949,6 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
       ],
     );
   }
-}
-
-Color? tweetCardColor(BuildContext context) {
-  final theme = Theme.of(context);
-  final prefs = PrefService.of(context, listen: false);
-  final trueBlack = theme.brightness == Brightness.dark &&
-      prefs.get(optionThemeTrueBlack) &&
-      prefs.get(optionThemeTrueBlackTweetCards);
-  return trueBlack
-      ? Colors.black
-      : ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: theme.colorScheme.primary, brightness: theme.brightness),
-        ).cardColor;
 }
 
 class TweetHasNoContentException {

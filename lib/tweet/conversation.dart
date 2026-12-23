@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/tweet/tweet.dart';
+import 'package:quax/tweet/tweet_card_style.dart';
 import 'package:quax/utils/iterables.dart';
 
 class TweetConversation extends StatefulWidget {
@@ -55,8 +56,7 @@ class _TweetConversationState extends State<TweetConversation> {
           initialMediaIndex: tweets[i].idStr == widget.id ? widget.initialMediaIndex : 0));
     }
 
-    // One rounded card for the whole thread, so its tweets read as a single surface. The trailing
-    // divider matches the one every standalone tweet draws below itself.
+    // One rounded card for the whole thread, so its tweets read as a single surface
     return Column(
       children: [
         Card(
@@ -68,11 +68,7 @@ class _TweetConversationState extends State<TweetConversation> {
             ],
           ),
         ),
-        Divider(
-          height: 0,
-          thickness: 1,
-          color: Theme.of(context).colorScheme.surfaceBright.withAlpha(150),
-        ),
+        const TweetSeparator(),
       ],
     );
   }

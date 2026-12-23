@@ -23,6 +23,7 @@ import 'package:quax/release_notes/release_notes_model.dart';
 import 'package:quax/tweet/conversation.dart';
 import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/skeleton.dart';
 
 import '../fixtures.dart';
 import '../helpers/recording_feed_cache.dart';
@@ -284,6 +285,42 @@ void main() {
     await _show(tester, _Cache({}), refresh: BackgroundRefreshState(toLoad: {flutterDevChunk.hash}));
 
     expect(find.byType(TweetsSkeletonPage), findsOneWidget, reason: 'The refresh will load the feed');
+  });
+
+  testWidgets('Should fade from the skeleton to the posts once they load', (tester) async {
+    final cache = _Cache({});
+    await _show(tester, cache, refresh: BackgroundRefreshState(toLoad: {flutterDevChunk.hash}));
+    double opacityOf(Type type) => tester
+        .widgetList<Opacity>(find.ancestor(of: find.byType(type).first, matching: find.byType(Opacity)))
+        .fold(1, (opacity, widget) => opacity * widget.opacity);
+
+    final ofPage = find.descendant(of: find.byType(TweetsSkeletonPage), matching: find.byType(LoadingSkeleton));
+    final skeleton = tester.state(ofPage);
+
+    cache.pages = _cached(_posts);
+    cache.told.add(flutterDevChunk.hash);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 125));
+    expect(tester.state(ofPage), skeleton, reason: 'Its light should go on, not start again');
+    expect(opacityOf(TweetConversation), closeTo(0.5, 0.1), reason: 'The posts should be halfway in');
+    expect(opacityOf(TweetsSkeletonPage), closeTo(0.5, 0.1), reason: 'The skeleton should be halfway out');
+
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(opacityOf(TweetConversation), 1, reason: 'The posts should end fully shown');
+    expect(find.byType(TweetsSkeletonPage), findsNothing, reason: 'The skeleton should be gone');
+  });
+
+  testWidgets('Should show no skeleton when posts replace the message of an empty feed', (tester) async {
+    final cache = _Cache({});
+    await _show(tester, cache, refresh: const BackgroundRefreshState(toLoad: {}));
+
+    cache.pages = _cached(_posts);
+    cache.told.add(flutterDevChunk.hash);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(TweetConversation), findsWidgets, reason: 'The posts should show');
+    expect(find.byType(TweetsSkeletonPage), findsNothing, reason: 'Nothing was loading on the screen');
   });
 
   testWidgets('F43 Should show the message of an empty feed once X answered its chunks with no post', (tester) async {
