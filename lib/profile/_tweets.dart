@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/tweet/conversation.dart';
+import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/user.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
@@ -107,6 +108,8 @@ class _ProfileTweetsState extends State<ProfileTweets> with AutomaticKeepAliveCl
                 return TweetConversation(
                     id: chain.id, tweets: chain.tweets, username: widget.user.screenName!, isPinned: chain.isPinned);
               },
+              firstPageProgressIndicatorBuilder: (_) => const TweetsSkeletonPage(),
+              newPageProgressIndicatorBuilder: (_) => const NextTweetsSkeleton(),
               firstPageErrorIndicatorBuilder: (context, error) => FullPageErrorWidget(
                 error: pagingErrorOf(error)?.error,
                 stackTrace: pagingErrorOf(error)?.stackTrace,

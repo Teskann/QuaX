@@ -62,6 +62,7 @@ class TweetTile extends StatefulWidget {
   final bool threadConnectBottom;
 
   final bool tweetOpened;
+  final bool articleLoading;
   final bool addSeparator;
   final bool isBirdwatchQuote;
   final int initialMediaIndex;
@@ -74,6 +75,7 @@ class TweetTile extends StatefulWidget {
       this.isPinned = false,
       this.isThread = false,
       this.tweetOpened = false,
+      this.articleLoading = false,
       this.addSeparator = true,
       this.isQuotedTweet = false,
       this.isBirdwatchQuote = false,
@@ -733,6 +735,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
       article = ArticleWidget(
         article: tweet.article!,
         expand: widget.tweetOpened,
+        loading: widget.articleLoading,
         onTap: () => onClickOpenTweet(tweet),
         bottomBar: widget.tweetOpened ? footerBar : null,
       );

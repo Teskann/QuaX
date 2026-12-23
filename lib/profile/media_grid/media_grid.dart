@@ -8,12 +8,15 @@ import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/profile/media_grid/gif_playback_gate.dart';
 import 'package:quax/profile/media_grid/media_grid_items/media_grid_item.dart';
+import 'package:quax/profile/media_grid/media_grid_skeleton.dart';
 import 'package:quax/status.dart';
 import 'package:quax/tweet/_video_controls.dart';
 import 'package:quax/tweet/video_controller_pool.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/skeleton.dart';
 import 'package:quax/utils/paging.dart';
 import 'package:visibility_detector/visibility_detector.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class MediaGrid extends StatefulWidget {
   final PagingController<int, MediaGridItem> controller;
@@ -75,6 +78,9 @@ class _MediaGridState extends State<MediaGrid> with AutomaticKeepAliveClientMixi
           showNewPageErrorIndicatorAsGridChild: false,
           builderDelegate: PagedChildBuilderDelegate<MediaGridItem>(
             itemBuilder: (context, item, index) => _MediaGridTile(item: item, gifGate: _gifGate),
+            firstPageProgressIndicatorBuilder: (_) => const SkeletonPage(MediaGridSkeleton(), count: 1),
+            newPageProgressIndicatorBuilder: (_) =>
+                const AspectRatio(aspectRatio: 1, child: LoadingSkeleton(child: Bone(uniRadius: 8))),
             firstPageErrorIndicatorBuilder: (context, error) => FullPageErrorWidget(
               error: pagingErrorOf(error)?.error,
               stackTrace: pagingErrorOf(error)?.stackTrace,

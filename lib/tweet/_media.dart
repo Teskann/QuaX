@@ -19,6 +19,7 @@ import 'package:path/path.dart' as path;
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class _TweetMediaItem extends StatefulWidget {
   final int index;
@@ -225,7 +226,10 @@ class _TweetMediaState extends State<TweetMedia> {
                     username: widget.username,
                     tweetId: widget.tweetId),
               );
-              return isVideo ? tile : Semantics(button: true, label: L10n.of(context).image, child: tile);
+              return Skeleton.replace(
+                replacement: const Bone(),
+                child: isVideo ? tile : Semantics(button: true, label: L10n.of(context).image, child: tile),
+              );
             },
           ),
         ),

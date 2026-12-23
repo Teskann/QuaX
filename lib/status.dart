@@ -4,8 +4,10 @@ import 'package:quax/constants.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/tweet/_media.dart';
 import 'package:quax/tweet/conversation.dart';
+import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/tweet/unavailable_tweet.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/skeleton.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
@@ -212,12 +214,10 @@ class _StatusScreenState extends State<_StatusScreen> {
           username: null,
           isPinned: false,
           tweetOpened: widget.tweetOpened,
+          articleLoading: true,
           initialMediaIndex: widget.initialMediaIndex,
         ),
-        const Padding(
-          padding: EdgeInsets.all(16),
-          child: Center(child: CircularProgressIndicator()),
-        ),
+        const NextTweetsSkeleton(),
       ],
     );
   }
@@ -250,6 +250,8 @@ class _StatusScreenState extends State<_StatusScreen> {
                       initialMediaIndex: chain.id == widget.id ? widget.initialMediaIndex : 0),
             );
           },
+          firstPageProgressIndicatorBuilder: (_) => const LoadingSkeleton(child: TweetsSkeleton()),
+          newPageProgressIndicatorBuilder: (_) => const NextTweetsSkeleton(),
           firstPageErrorIndicatorBuilder: (context, error) => FullPageErrorWidget(
             error: pagingErrorOf(error)?.error,
             stackTrace: pagingErrorOf(error)?.stackTrace,

@@ -8,6 +8,7 @@ import 'package:quax/ui/errors.dart';
 import 'package:quax/utils/paging.dart';
 
 import '../ui/pump_app.dart';
+import 'pump_tweets.dart';
 
 void main() {
   testWidgets('Should show the part of a page that could not be loaded above the tweets', (tester) async {
@@ -16,7 +17,7 @@ void main() {
 
     await pumpInApp(
         tester,
-        PaginatedTweetList(
+        withAppModels(PaginatedTweetList(
           feed: feed,
           loadPage: (cursor) async {
             feed.partialError.value = PagingError(RateLimitedException(), StackTrace.current);
@@ -26,7 +27,7 @@ void main() {
           firstPageErrorPrefix: (l10n) => 'Unable to load',
           newPageErrorPrefix: (l10n) => 'Unable to load more',
           emptyMessage: 'Nothing here',
-        ));
+        )));
 
     expect(find.widgetWithText(ErrorCard, 'Rate limited by 𝕏'), findsOneWidget,
         reason: 'Searches that were rate limited should be reported above what the other searches loaded');
@@ -41,7 +42,7 @@ void main() {
 
     await pumpInApp(
         tester,
-        PaginatedTweetList(
+        withAppModels(PaginatedTweetList(
           feed: feed,
           loadPage: (cursor) async {
             feed.partialError.value = PagingError(RateLimitedException(), StackTrace.current);
@@ -52,7 +53,7 @@ void main() {
           firstPageErrorPrefix: (l10n) => 'Unable to load',
           newPageErrorPrefix: (l10n) => 'Unable to load more',
           emptyMessage: 'Nothing here',
-        ));
+        )));
 
     expect(find.byType(AlertDialog), findsNothing, reason: 'The warning should not interrupt the user');
     expect(find.text('Nothing here'), findsOneWidget, reason: 'The page should render along with the warning');

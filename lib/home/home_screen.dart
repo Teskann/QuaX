@@ -6,6 +6,7 @@ import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/group/feed_scroll_controller.dart';
 import 'package:quax/constants.dart';
+import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/back_interceptors.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/group/group_screen.dart';
@@ -97,7 +98,7 @@ class _HomeScreenState extends State<_HomeScreen> {
         onRetry: () async => await widget.model.resetPages(),
         retryText: L10n.current.reset_home_pages,
       ),
-      onLoading: (_) => const Center(child: CircularProgressIndicator()),
+      onLoading: (_) => const SafeArea(child: TweetsSkeletonPage()),
       onState: (_, state) {
         return ScaffoldWithBottomNavigation(
           pages: _pages,

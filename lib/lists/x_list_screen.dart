@@ -6,6 +6,7 @@ import 'package:quax/lists/x_list_model.dart';
 import 'package:quax/tweet/paginated_tweet_list.dart';
 import 'package:quax/tweet/timeline_pagination.dart';
 import 'package:quax/tweet/tweet_context_scope.dart';
+import 'package:quax/ui/banner_page_skeleton.dart';
 import 'package:quax/ui/header_banner.dart';
 import 'package:quax/ui/loaded_page.dart';
 
@@ -27,6 +28,7 @@ class XListScreen extends StatelessWidget {
 
     return LoadedPage<LoadedXList>(
       create: () => XListModel(args.id),
+      skeleton: const BannerPageSkeleton(detailLines: 3),
       errorPrefix: (l10n) => l10n.unable_to_load_the_list,
       builder: (_, loaded) => _XListBody(loaded: loaded, showMembers: args.showMembers),
     );

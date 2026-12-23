@@ -4,9 +4,11 @@ import 'package:provider/provider.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/space/space.dart';
 import 'package:quax/space/space_model.dart';
+import 'package:quax/space/space_placeholder.dart';
 import 'package:quax/space/space_screen.dart';
 import 'package:quax/space/space_status.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/skeleton.dart';
 import 'package:quax/user.dart';
 
 /// The card of a tweet that links to a space: X only sends its id, so the space is loaded here.
@@ -27,8 +29,8 @@ class SpaceCard extends StatelessWidget {
           final model = context.read<SpaceModel>();
           return ScopedBuilder<SpaceModel, Space>(
             store: model,
-            onLoading: (_) => const _SpaceCardFrame(
-              child: SizedBox(height: 180, child: Center(child: CircularProgressIndicator())),
+            onLoading: (_) => _SpaceCardFrame(
+              child: LoadingSkeleton(child: _SpaceCardContent(space: placeholderSpace)),
             ),
             onError: (context, error) => ErrorCard(
               error: error,

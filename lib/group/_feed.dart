@@ -14,6 +14,7 @@ import 'package:quax/subscriptions/refreshed_profiles.dart';
 import 'package:quax/subscriptions/users_model.dart';
 import 'package:quax/tweet/paginated_tweet_list.dart';
 import 'package:quax/tweet/tweet_context_scope.dart';
+import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/utils/iterables.dart';
 import 'package:quax/utils/paging.dart';
@@ -151,7 +152,7 @@ class _SubscriptionGroupFeedState extends State<SubscriptionGroupFeed> {
       return const Scaffold(body: EmptyGroupFeed());
     }
     if (!_ready) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(body: TweetsSkeletonPage());
     }
     final keepPosition = PrefService.of(context).get<bool>(optionKeepFeedOffset) ?? false;
 

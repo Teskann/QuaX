@@ -12,6 +12,7 @@ import 'package:quax/client/accounts.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/repository.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/ui/image_skeleton.dart';
 import 'package:quax/ui/locale_fallback.dart';
 import 'package:quax/community/community_screen.dart';
 import 'package:quax/lists/x_list_screen.dart';
@@ -208,6 +209,7 @@ Future<void> main() async {
 
   WidgetsFlutterBinding.ensureInitialized();
   registerMathFontLicense();
+  useSkeletonsForImages();
 
   setTimeagoLocales();
 

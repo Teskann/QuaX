@@ -20,8 +20,10 @@ import 'package:quax/search/search_model.dart';
 import 'package:quax/search/search_query.dart';
 import 'package:quax/tweet/_video.dart';
 import 'package:quax/tweet/paginated_tweet_list.dart';
+import 'package:quax/ui/banner_tile.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/ui/paged_results.dart';
+import 'package:quax/ui/skeleton.dart';
 import 'package:quax/user.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
@@ -258,11 +260,13 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
         SearchTab.lists => PagedResults<XList>(
           controller: _lists.pagingController,
           itemBuilder: (context, list) => XListTile(list: list),
+          skeleton: const BannerTileSkeleton(),
           errorPrefix: (l10n) => l10n.unable_to_load_the_search_results,
         ),
         SearchTab.communities => PagedResults<Community>(
           controller: _communities.pagingController,
           itemBuilder: (context, community) => CommunityTile(community: community),
+          skeleton: const BannerTileSkeleton(),
           errorPrefix: (l10n) => l10n.unable_to_load_the_search_results,
         ),
       };
@@ -331,7 +335,7 @@ class _UserSearchResultList extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScopedBuilder<SearchUsersModel, List<UserWithExtra>>.transition(
       store: store,
-      onLoading: (_) => const Center(child: CircularProgressIndicator()),
+      onLoading: (_) => const SkeletonPage(UserTileSkeleton()),
       onError: (_, error) => FullPageErrorWidget(
         error: error,
         stackTrace: null,
