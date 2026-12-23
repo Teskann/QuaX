@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:clock/clock.dart';
 import 'package:crypto/crypto.dart';
 import 'package:html/dom.dart' as html_dom;
 import 'package:html/parser.dart' as html_parser;
@@ -99,7 +100,7 @@ class ClientTransaction {
   /// Generates the x-client-transaction-id for the given HTTP method and path.
   String generateTransactionId(String method, String path, {DateTime? now}) {
     final timeNow =
-        ((now ?? DateTime.now()).millisecondsSinceEpoch - 1682924400 * 1000) ~/ 1000;
+        ((now ?? clock.now()).millisecondsSinceEpoch - 1682924400 * 1000) ~/ 1000;
     final timeNowBytes = List.generate(4, (i) => (timeNow >> (i * 8)) & 0xFF);
 
     final hashInput = '$method!$path!$timeNow$_randomKeyword$_animationKey';

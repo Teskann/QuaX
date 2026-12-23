@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:quax/client/rate_limit_tracker.dart';
+import 'package:quax/client/account_endpoint_status.dart';
 
 enum AccountStatus { suspended, sessionExpired }
 
@@ -10,7 +10,7 @@ class AccountStatusTracker {
 
   /// Why X refuses [accountId], or null as long as it is not known to.
   static AccountStatus? of(String accountId) {
-    final statuses = _refusals.entries.where((refusal) => refusal.key.accountId == accountId).map((e) => e.value);
+    final statuses = _refusals.entries.where((refusal) => refusal.key.account == accountId).map((e) => e.value);
     return statuses.contains(AccountStatus.suspended) ? AccountStatus.suspended : statuses.firstOrNull;
   }
 
@@ -19,7 +19,7 @@ class AccountStatusTracker {
   static void recordAnswer(AccountEndpoint accountEndpoint) => _refusals.removeWhere((refused, status) =>
       refused == accountEndpoint ||
       // A session that expired works nowhere, so any answer proves that this one still works
-      status == AccountStatus.sessionExpired && refused.accountId == accountEndpoint.accountId);
+      status == AccountStatus.sessionExpired && refused.account == accountEndpoint.account);
 
   @visibleForTesting
   static void forget() => _refusals.clear();

@@ -24,9 +24,8 @@ final _stored = Twitter.parseSearchTimeline(
 
 Future<void> _storeFeed(WidgetTester tester, {String? position}) => tester.runAsync(() async {
       final repository = await Repository.writable();
-      await storeChunkPage(repository, flutterDevChunk.hash,
-          TweetStatus(chains: _stored, cursorBottom: 'stored', cursorTop: null),
-          firstPage: true);
+      await FeedCache(Repository.writable)
+          .storeFirstPage(flutterDevChunk.hash, TweetStatus(chains: _stored, cursorBottom: 'stored', cursorTop: null));
       if (position != null) {
         await storeFeedPosition(repository, '-1', position);
       }
@@ -41,7 +40,7 @@ Finder _tweet(TweetChain chain) => find.byWidgetPredicate((w) => w is TweetConve
 String _topTweet(WidgetTester tester) {
   final shown = tester
       .widgetList<TweetConversation>(find.byType(TweetConversation))
-      .map((tweet) => (id: tweet.id, rect: tester.getRect(find.byWidget(tweet))))
+      .map((tweet) => (id: tweet.tweets.first.idStr!, rect: tester.getRect(find.byWidget(tweet))))
       .where((tweet) => tweet.rect.bottom > tester.getRect(find.byType(CustomScrollView)).top);
   final screen = tester.getRect(find.byType(CustomScrollView));
   final starting = shown.where((tweet) => tweet.rect.top >= screen.top && tweet.rect.top < screen.bottom);
@@ -54,12 +53,12 @@ void main() {
 
   testWidgets('Should open the feed on the tweet it showed at its top, without loading new tweets', (tester) async {
     final position = _stored[5];
-    await _storeFeed(tester, position: position.id);
+    await _storeFeed(tester, position: position.tweets.first.idStr);
     final sent = <Uri>[];
 
     await openFeed(tester, FixtureTwitterClient({}, requestedUris: sent), keepPosition: true);
 
-    expect(_topTweet(tester), position.id, reason: 'The feed should reopen where it was left');
+    expect(_topTweet(tester), position.tweets.first.idStr, reason: 'The feed should reopen where it was left');
     expect(sent, isEmpty, reason: 'New tweets should only load when the user pulls down');
   });
 
@@ -74,7 +73,7 @@ void main() {
     await tester.drag(tweets.first, Offset(0, 50 - tester.getRect(tweets.at(1)).bottom));
     await settleFeed(tester);
 
-    expect(await _position(tester), _stored[2].id,
+    expect(await _position(tester), _stored[2].tweets.first.idStr,
         reason: 'The feed should reopen on the first tweet seen whole, not on the one cut by the top of the screen');
   });
 
@@ -104,7 +103,7 @@ void main() {
 
     final shownAtTop = tester.state<TweetTileState>(
         find.descendant(of: _tweet(_stored.first), matching: find.byType(TweetTile)).first);
-    expect(_topTweet(tester), _stored.first.id, reason: 'Scrolling to the top should not stop on the tweet opened on');
+    expect(_topTweet(tester), _stored.first.tweets.first.idStr, reason: 'Scrolling to the top should not stop on the tweet opened on');
     expect(_stored.first.tweets.map((e) => e.idStr), contains(shownAtTop.tweet.idStr),
         reason: 'The card at the top should show the newest tweet, not the one the feed opened on');
   });

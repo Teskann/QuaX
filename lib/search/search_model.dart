@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:quax/catcher/exceptions.dart';
@@ -105,17 +104,41 @@ class SearchListsPagination extends SearchPagination<XList> {
   SearchListsPagination({super.initialQuery}) : super((query, cursor) => Twitter.searchLists(query, cursor: cursor));
 }
 
+/// The people found for a search.
 class SearchUsersModel extends Store<List<UserWithExtra>> {
-  SearchUsersModel() : super([]);
+  SearchUsersModel() : super([]) {
+    // Until the first search
+    setLoading(true);
+  }
 
-  Future<void> searchUsers(String query, BuildContext context) async {
-    await execute(() async {
-      if (query.isEmpty) {
-        return [];
-      } else {
-        return await Twitter.searchUsers(query);
-      }
-    });
+  String? _query;
+  bool _failed = false;
+
+  /// Loads the people found for [query], unless they are already loaded.
+  Future<void> load(String query) async {
+    if (query == _query && !_failed) return;
+    _query = query;
+    await reload();
+  }
+
+  /// Loads the people found for the last query again.
+  Future<void> reload() async {
+    final query = _query ?? '';
+    _failed = false;
+    // The people of the last query would show until the new ones load
+    setLoading(true);
+    await execute(() => _search(query));
+  }
+
+  Future<List<UserWithExtra>> _search(String query) async {
+    if (query.isEmpty) return [];
+    try {
+      return await Twitter.searchUsers(query);
+    } catch (_) {
+      // A search replaced meanwhile does not count
+      if (query == _query) _failed = true;
+      rethrow;
+    }
   }
 }
 

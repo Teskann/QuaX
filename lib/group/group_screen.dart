@@ -6,7 +6,7 @@ import 'package:quax/group/_feed_shell.dart';
 import 'package:quax/group/feed_scroll_controller.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/group/feed_chunk.dart';
-import 'package:quax/group/feed_limit.dart';
+import 'package:quax/group/refresh/shown_feed_id.dart';
 import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:provider/provider.dart';
@@ -32,15 +32,27 @@ class GroupScreen extends StatefulWidget {
 
 class _GroupScreenState extends State<GroupScreen> {
   late final FeedScrollController _scrollController;
+  late final ShownFeedId? _shownFeedId;
+  Object? _shownToken;
 
   @override
   void initState() {
     super.initState();
     _scrollController = FeedScrollController();
+    _shownFeedId = context.read<ShownFeedId?>();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final args = ModalRoute.of(context)!.settings.arguments as GroupScreenArguments;
+    _shownToken ??= _shownFeedId?.openGroup(args.id);
   }
 
   @override
   void dispose() {
+    final token = _shownToken;
+    if (token != null) _shownFeedId?.closeGroup(token);
     _scrollController.dispose();
     super.dispose();
   }
@@ -74,14 +86,7 @@ class SubscriptionGroupScreenContent extends StatelessWidget {
         if (group.id.isEmpty) {
           return const TweetsSkeletonPage();
         }
-        final feed = limitFeed(feedChunksOf(group), lifted: feedLimitLifted(context));
-        return SubscriptionGroupFeed(
-          group: group,
-          chunks: feed.chunks,
-          header: feed.warning,
-          includeReplies: group.includeReplies,
-          includeRetweets: group.includeRetweets,
-        );
+        return SubscriptionGroupFeed(group: group, chunks: feedChunksOf(group));
       },
     );
   }

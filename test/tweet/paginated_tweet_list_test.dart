@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:quax/catcher/exceptions.dart';
 import 'package:quax/client/client.dart';
-import 'package:quax/group/unrelated_tweets_warning.dart';
 import 'package:quax/tweet/paginated_tweet_list.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/utils/paging.dart';
@@ -35,7 +33,7 @@ void main() {
         reason: 'A partial failure should not replace the page, which still shows what was loaded');
   });
 
-  testWidgets('Should warn about posts from strangers below the error card, without blocking the page',
+  testWidgets('Should show the error of part of a page above it, without blocking the page',
       (tester) async {
     final feed = TweetFeedController();
     addTearDown(feed.dispose);
@@ -46,7 +44,6 @@ void main() {
           feed: feed,
           loadPage: (cursor) async {
             feed.partialError.value = PagingError(RateLimitedException(), StackTrace.current);
-            feed.containsUnrelatedTweets.value = true;
             return (chains: <TweetChain>[], nextCursor: null);
           },
           username: null,
@@ -55,10 +52,7 @@ void main() {
           emptyMessage: 'Nothing here',
         )));
 
-    expect(find.byType(AlertDialog), findsNothing, reason: 'The warning should not interrupt the user');
-    expect(find.text('Nothing here'), findsOneWidget, reason: 'The page should render along with the warning');
-    expect(tester.getTopLeft(find.byType(UnrelatedTweetsWarning)).dy,
-        greaterThan(tester.getTopLeft(find.byType(ErrorCard)).dy),
-        reason: 'The warning matters less than the error, so it should come below it');
+    expect(find.byType(ErrorCard), findsOneWidget, reason: 'The error of the part that failed shows above the page');
+    expect(find.text('Nothing here'), findsOneWidget, reason: 'The page should render along with the error');
   });
 }

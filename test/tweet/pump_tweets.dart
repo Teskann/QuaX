@@ -1,6 +1,9 @@
 import 'package:dart_twitter_api/twitter_api.dart' show Media;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quax/database/repository.dart';
+import 'package:quax/group/feed_cache.dart';
+import 'package:quax/group/shown_feed_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
@@ -29,6 +32,8 @@ Widget withAppModels(Widget child) => MultiProvider(
         Provider(create: (_) => SavedTweetModel()),
         Provider(create: (_) => VideoControllerPool(maxSize: 2)),
         Provider(create: (context) => GroupsModel()),
+        Provider(create: (_) => FeedCache(Repository.writable)),
+        Provider(create: (_) => ShownFeedHolder()),
         Provider(
             create: (context) =>
                 SubscriptionsModel(PrefService.of(context, listen: false), context.read<GroupsModel>())),

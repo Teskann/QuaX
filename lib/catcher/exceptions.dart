@@ -37,6 +37,12 @@ class NoAccountAvailableException with SyntheticException implements Exception {
   String toString() => 'No account available';
 }
 
+/// Thrown when the account a request of the background refresh was sent with is deleted before X answered.
+class AccountGoneException implements Exception {
+  @override
+  String toString() => 'The account was deleted';
+}
+
 /// Thrown when every usable account is rate-limited (429) on the requested
 /// endpoint. Surfaced to the user with a dedicated, actionable error widget
 /// rather than reported to the crash catcher.
@@ -47,18 +53,6 @@ class RateLimitedException with SyntheticException implements Exception {
 
   @override
   String toString() => 'Rate limited until $availableAt';
-}
-
-/// A feed that could only partly load because some of its searches were rate
-/// limited: [loaded] of its [total] subscriptions could be loaded.
-class FeedRateLimitedException extends RateLimitedException {
-  final int loaded;
-  final int total;
-
-  FeedRateLimitedException(super.availableAt, {required this.loaded, required this.total});
-
-  @override
-  String toString() => 'Feed rate limited until $availableAt, $loaded/$total subscriptions loaded';
 }
 
 /// Thrown when X answers 401: it no longer accepts the session of the account, e.g. after a logout on x.com.

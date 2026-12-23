@@ -308,6 +308,9 @@ class ErrorCard extends StatelessWidget {
   /// Profile the error is about, mentioned in bug reports
   final String? screenName;
 
+  /// Who or what the error is about, such as an account, shown below the details.
+  final String? about;
+
   const ErrorCard(
       {super.key,
       required this.error,
@@ -315,7 +318,8 @@ class ErrorCard extends StatelessWidget {
       required this.prefix,
       this.onRetry,
       this.retryText,
-      this.screenName});
+      this.screenName,
+      this.about});
 
   _CardContent _content(L10n l10n) {
     final error = this.error;
@@ -343,14 +347,6 @@ class ErrorCard extends StatelessWidget {
           title: [l10n.account_suspended_title, if (screenName != null) '(@$screenName)'].join(' '),
           details: l10n.account_suspended_message,
           primary: _PrimaryAction.appeal,
-        ),
-      FeedRateLimitedException(:final availableAt, :final loaded, :final total) => (
-          icon: Icons.hourglass_empty,
-          title: l10n.feed_rate_limited_title,
-          details: availableAt == null
-              ? l10n.feed_rate_limited_message(loaded.toString(), total.toString())
-              : l10n.feed_rate_limited_until_message(_time(availableAt), loaded.toString(), total.toString()),
-          primary: _PrimaryAction.addAccount,
         ),
       RateLimitedException(:final availableAt) => (
           icon: Icons.hourglass_empty,
@@ -408,7 +404,7 @@ class ErrorCard extends StatelessWidget {
     final onRetry = this.onRetry;
     final primary = content.primary == _PrimaryAction.retry && onRetry == null ? null : content.primary;
 
-    return StatusCard(icon: content.icon, title: content.title, details: content.details, actions: [
+    return StatusCard(icon: content.icon, title: content.title, details: content.details, about: about, actions: [
       if (error is AccountSuspendedException) ...[
         TextButton(onPressed: () => reportSuspension(context, error), child: Text(l10n.report)),
         TextButton(onPressed: () => openAccountSettings(context), child: Text(l10n.account)),
@@ -471,6 +467,7 @@ class StatusCard extends StatelessWidget {
   final List<Widget> actions;
   final EdgeInsetsGeometry margin;
   final StatusLevel level;
+  final String? about;
 
   const StatusCard(
       {super.key,
@@ -479,7 +476,8 @@ class StatusCard extends StatelessWidget {
       required this.details,
       required this.actions,
       this.margin = const EdgeInsets.all(12),
-      this.level = StatusLevel.error});
+      this.level = StatusLevel.error,
+      this.about});
 
   @override
   Widget build(BuildContext context) {
@@ -513,6 +511,13 @@ class StatusCard extends StatelessWidget {
           Text(title, style: theme.textTheme.titleMedium),
           const SizedBox(height: 6),
           _ExpandableDetails(text: details, style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+          if (about case final about?) ...[
+            const SizedBox(height: 8),
+            Text(about,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(color: colors.onSurface)),
+          ],
         ]),
       ),
     ]);

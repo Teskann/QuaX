@@ -1,21 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Puts the newest tweet back at the top of the list before scrolling up.
+/// Scrolls a feed back to its top, letting the list on screen do it its own way first.
 class FeedScrollController extends ScrollController {
-  Future<void> Function()? _beforeScrollToTop;
+  Future<bool> Function()? _scrollListToTop;
 
-  void register(Future<void> Function() beforeScrollToTop) {
-    _beforeScrollToTop = beforeScrollToTop;
+  /// Sets how the list on screen scrolls to its top: [scrollListToTop] tells whether it did, or leaves it to this.
+  void register(Future<bool> Function() scrollListToTop) {
+    _scrollListToTop = scrollListToTop;
   }
 
-  void unregister(Future<void> Function() beforeScrollToTop) {
-    if (identical(_beforeScrollToTop, beforeScrollToTop)) {
-      _beforeScrollToTop = null;
+  void unregister(Future<bool> Function() scrollListToTop) {
+    if (identical(_scrollListToTop, scrollListToTop)) {
+      _scrollListToTop = null;
     }
   }
 
   Future<void> scrollToTop({required bool animate}) async {
-    await _beforeScrollToTop?.call();
+    if (await _scrollListToTop?.call() ?? false) return;
     if (!hasClients) return;
     if (!animate) {
       jumpTo(0);

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_iconpicker/flutter_iconpicker.dart';
 import 'package:flutter_triple/flutter_triple.dart';
+import 'package:quax/group/feed_chunks_changed.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/database/repository.dart';
 import 'package:logging/logging.dart';
@@ -27,7 +28,13 @@ IconData deserializeIconData(String iconData) {
   return Icons.rss_feed;
 }
 
-Future<SubscriptionGroupGet> readSubscriptionGroup(Database database, String id) async {
+/// Every group, the main feed included.
+Future<List<SubscriptionGroupGet>> readSubscriptionGroups(DatabaseExecutor database) async {
+  final ids = (await database.query(tableSubscriptionGroup, columns: ['id'])).map((row) => row['id'] as String);
+  return [for (final id in ids) await readSubscriptionGroup(database, id)];
+}
+
+Future<SubscriptionGroupGet> readSubscriptionGroup(DatabaseExecutor database, String id) async {
   var group = (await database.query(tableSubscriptionGroup, where: 'id = ?', whereArgs: [id])).first;
   if (id == '-1') {
     return _readMainFeed(database, group);
@@ -51,7 +58,7 @@ Future<SubscriptionGroupGet> readSubscriptionGroup(Database database, String id)
       includeRetweets: group['include_retweets'] == 1);
 }
 
-Future<SubscriptionGroupGet> _readMainFeed(Database database, Map<String, Object?> group) async {
+Future<SubscriptionGroupGet> _readMainFeed(DatabaseExecutor database, Map<String, Object?> group) async {
   var subscriptions =
       (await database.query(tableSubscription)).map((e) => UserSubscription.fromMap(e)).toList(growable: false);
   var groupMemberIds = (await database.query(tableSubscriptionGroupMember,
@@ -82,8 +89,16 @@ class GroupModel extends Store<SubscriptionGroupGet> {
             includeRetweets: false,
             includeReplies: false));
 
+  /// Reads the group, showing the loading only before it was first read, so that its feed stays on screen.
   Future<void> loadGroup() async {
-    await execute(() async => readSubscriptionGroup(await Repository.readOnly(), id));
+    if (state.id.isEmpty) {
+      return execute(() async => readSubscriptionGroup(await Repository.readOnly(), id));
+    }
+    try {
+      update(await readSubscriptionGroup(await Repository.readOnly(), id));
+    } catch (error) {
+      setError(error);
+    }
   }
 
   Future<void> toggleSubscriptionGroupIncludeReplies(bool value) =>
@@ -95,13 +110,18 @@ class GroupModel extends Store<SubscriptionGroupGet> {
   Future<void> toggleMainFeedIncludeGroupMembers(bool value) =>
       _saveFilter('include_group_members', value, () => state.includeGroupMembers = value);
 
+  /// Saves a filter of the group without showing the loading, so that its feed stays on screen.
   Future<void> _saveFilter(String column, bool value, void Function() applyToState) async {
-    await execute(() async {
-      (await Repository.writable())
-          .rawUpdate('UPDATE $tableSubscriptionGroup SET $column = ? WHERE id = ?', [value, state.id]);
+    try {
+      await (await Repository.writable())
+          .rawUpdate('UPDATE $tableSubscriptionGroup SET $column = ? WHERE id = ?', [value ? 1 : 0, state.id]);
       applyToState();
-      return state;
-    });
+      // The state is changed in place
+      update(state, force: true);
+    } catch (error) {
+      setError(error);
+    }
+    FeedChunksChanged.emit();
   }
 }
 
@@ -160,6 +180,7 @@ class GroupsModel extends Store<List<SubscriptionGroup>> {
 
       return state.where((e) => e.id != id).toList();
     });
+    FeedChunksChanged.emit();
   }
 
   /// Without [notifyFeeds], the feeds are left for a reload of the subscriptions to refresh.
@@ -174,6 +195,7 @@ class GroupsModel extends Store<List<SubscriptionGroup>> {
 
       return (await database.rawQuery(query)).map((e) => SubscriptionGroup.fromMap(e)).toList(growable: false);
     });
+    FeedChunksChanged.emit();
     if (notifyFeeds) {
       for (final callback in _onGroupsReloaded.values) {
         callback();
@@ -241,6 +263,7 @@ class GroupMembershipsModel extends Store<Map<String, Set<SubscriptionRef>>> {
 
   Future<void> reload() async {
     await execute(() async => membersByGroup(await groups.listGroupMembers()));
+    FeedChunksChanged.emit();
   }
 
   /// Puts [members] in the group, or takes them out of it. The groups are left for the caller to reload,

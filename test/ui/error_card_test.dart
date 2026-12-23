@@ -65,19 +65,6 @@ void main() {
         reason: 'The rate limit title explains the problem better than the generic message');
   });
 
-  testWidgets('Should tell how much of a feed could load when some of its searches were rate limited', (tester) async {
-    await pumpCard(tester, FeedRateLimitedException(DateTime.now(), loaded: 128, total: 300));
-
-    expect(find.text('The whole feed could not be loaded'), findsOneWidget,
-        reason: 'Part of the feed is shown, so the title should say it is incomplete rather than only rate limited');
-    expect(find.textContaining('Try again at '), findsOneWidget,
-        reason: 'X said when the quota comes back, so the user should know when to retry');
-    expect(find.textContaining('Subscriptions loaded: 128/300'), findsOneWidget,
-        reason: 'The user should see how much of the feed is missing, which hints at too many subscriptions');
-    expect(find.widgetWithText(FilledButton, 'Add account'), findsOneWidget,
-        reason: 'Another account raises the quota, which is what gets the whole feed loaded');
-  });
-
   testWidgets('Should name the account X logged out and offer to log in again', (tester) async {
     await pumpCard(tester, SessionRejectedException('alice'));
 

@@ -12,6 +12,7 @@ import 'package:uuid/uuid.dart';
 const String databaseName = 'quax.db';
 
 const String tableFeedGroupChunk = 'feed_group_chunk';
+const String tableFeedGroupChunkRefresh = 'feed_group_chunk_refresh';
 // Dropped in version 30
 const String tableFeedGroupCursor = 'feed_group_cursor';
 
@@ -31,7 +32,7 @@ const String tableAccounts = 'accounts';
 
 const String tableInstalledVersion = 'installed_version';
 
-const int databaseVersion = 34;
+const int databaseVersion = 35;
 
 class Repository {
   static final log = Logger('Repository');
@@ -41,8 +42,11 @@ class Repository {
   }
 
   static Future<Database> writable() async {
-    return openDatabase(databaseName);
+    return openDatabase(databaseName, onConfigure: _writeAhead);
   }
+
+  /// Lets the reads go on while a write runs, and the other way round.
+  static Future<void> _writeAhead(Database database) => database.setJournalMode('WAL');
 
   static MigrationPlan migrationPlan() {
     return MigrationPlan({
@@ -323,6 +327,19 @@ class Repository {
       34: [
         Migration(Operation(_moveAccountsToSecureStorage)),
       ],
+      35: [
+        // Times in milliseconds
+        SqlMigration(
+            'CREATE TABLE $tableFeedGroupChunkRefresh ('
+            'hash VARCHAR PRIMARY KEY, refreshed_at INTEGER, attempted_at INTEGER NOT NULL, '
+            'has_unrelated_posts INTEGER NOT NULL DEFAULT 0)',
+            reverseSql: 'DROP TABLE $tableFeedGroupChunkRefresh'),
+        // The chunks already cached were loaded once, at the time of their newest page
+        SqlMigration('INSERT INTO $tableFeedGroupChunkRefresh (hash, refreshed_at, attempted_at) '
+            'SELECT hash, loaded_at, loaded_at FROM ('
+            "SELECT hash, strftime('%s', MAX(created_at)) * 1000 AS loaded_at "
+            'FROM $tableFeedGroupChunk GROUP BY hash)'),
+      ],
     });
   }
 
@@ -339,6 +356,7 @@ class Repository {
     final plan = migrationPlan();
     await openDatabase(
       databaseName,
+      onConfigure: _writeAhead,
       version: databaseVersion,
       onUpgrade: plan.call,
       onCreate: plan.call,

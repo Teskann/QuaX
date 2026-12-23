@@ -198,4 +198,35 @@ void main() {
           reason: 'A security update must not leave the cookies in clear, even if the user has to log in again');
     });
   });
+
+  group('Version 35', () {
+    test('Should know when each cached chunk was last loaded', () async {
+      final database = await databaseAt(34);
+      final pages = [('chunk', '2026-12-20 10:00:00'), ('chunk', '2026-12-20 11:30:00'), ('other', '2026-12-19 08:00:00')];
+      for (final (hash, createdAt) in pages) {
+        await database.insert(tableFeedGroupChunk, {'hash': hash, 'response': '[]', 'created_at': createdAt});
+      }
+
+      await migrate(database, 34, 35);
+
+      final rows = await database.query(tableFeedGroupChunkRefresh, orderBy: 'hash');
+      expect(rows.map((row) => row['hash']), ['chunk', 'other'], reason: 'Each cached chunk should get a single row');
+      final refresh = rows.first;
+      final newestPage = DateTime.utc(2026, 12, 20, 11, 30).millisecondsSinceEpoch;
+      expect(refresh['hash'], 'chunk', reason: 'Each chunk already cached has been loaded at least once');
+      expect(refresh['refreshed_at'], newestPage,
+          reason: 'Its newest page tells when X last answered, so the chunk is late but not new');
+      expect(refresh['attempted_at'], newestPage, reason: 'Its last request is the one of its newest page');
+      expect(refresh['has_unrelated_posts'], 0, reason: 'Nothing was known of unrelated posts before');
+    });
+
+    test('Should know nothing of chunks never loaded', () async {
+      final database = await databaseAt(34);
+
+      await migrate(database, 34, 35);
+
+      expect(await database.query(tableFeedGroupChunkRefresh), isEmpty,
+          reason: 'A chunk without a row has never been loaded, and goes first');
+    });
+  });
 }
