@@ -8,7 +8,9 @@ import 'package:quax/trends/trends_model.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:intl/intl.dart';
 import 'package:quax/ui/locale_fallback.dart';
+import 'package:quax/ui/skeleton.dart';
 import 'package:provider/provider.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class TrendsList extends StatefulWidget {
   final ScrollController scrollController;
@@ -38,7 +40,9 @@ class _TrendsListState extends State<TrendsList> {
           );
         },
       ),
-      onLoading: (context) => const Center(child: CircularProgressIndicator()),
+      onLoading: (_) => SkeletonPage(
+        ListTile(dense: true, leading: const Text('00'), title: Text(BoneMock.title), subtitle: Text(BoneMock.time)),
+      ),
       onState: (context, state) {
         if (state.isEmpty) {
           // TODO: Empty state

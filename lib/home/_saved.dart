@@ -16,6 +16,7 @@ import 'package:quax/saved/saved_tab_order.dart';
 import 'package:quax/saved/saved_tweet_folder_model.dart';
 import 'package:quax/saved/saved_tweet_model.dart';
 import 'package:quax/tweet/tweet.dart';
+import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
@@ -254,7 +255,7 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
         prefix: (l10n) => l10n.unable_to_load_the_tweets,
         onRetry: () => model.listSavedTweets(),
       ),
-      onLoading: (_) => const Center(child: CircularProgressIndicator()),
+      onLoading: (_) => const TweetsSkeletonPage(),
       onState: (_, data) {
         var filtered = _applyFilter(data);
 
@@ -281,7 +282,7 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
         prefix: (l10n) => l10n.unable_to_load_the_tweets,
         onRetry: () => model.listLikedTweets(),
       ),
-      onLoading: (_) => const Center(child: CircularProgressIndicator()),
+      onLoading: (_) => const TweetsSkeletonPage(),
       onState: (_, data) => RefreshIndicator(
         onRefresh: _refresh,
         child: data.isEmpty

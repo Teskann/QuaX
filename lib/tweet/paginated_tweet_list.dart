@@ -13,6 +13,7 @@ import 'package:quax/release_notes/release_notes_model.dart';
 import 'package:quax/release_notes/release_notes_card.dart';
 import 'package:quax/tweet/conversation.dart';
 import 'package:quax/tweet/top_item.dart';
+import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/utils/paging.dart';
 
@@ -368,7 +369,8 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
         addAutomaticKeepAlives: false,
         builderDelegate: PagedChildBuilderDelegate(
           itemBuilder: (context, chain, index) => _buildChain(context, chain),
-          firstPageProgressIndicatorBuilder: (context) => const Center(child: CircularProgressIndicator()),
+          firstPageProgressIndicatorBuilder: (_) => const TweetsSkeletonPage(),
+          newPageProgressIndicatorBuilder: (_) => const NextTweetsSkeleton(),
           firstPageErrorIndicatorBuilder: (context, error) => FullPageErrorWidget(
             error: pagingErrorOf(error)?.error,
             stackTrace: pagingErrorOf(error)?.stackTrace,

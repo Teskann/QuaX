@@ -9,6 +9,7 @@ import 'package:quax/generated/l10n.dart';
 import 'package:quax/tweet/paginated_tweet_list.dart';
 import 'package:quax/tweet/timeline_pagination.dart';
 import 'package:quax/tweet/tweet_context_scope.dart';
+import 'package:quax/ui/banner_page_skeleton.dart';
 import 'package:quax/ui/header_banner.dart';
 import 'package:quax/ui/loaded_page.dart';
 
@@ -31,6 +32,7 @@ class CommunityScreen extends StatelessWidget {
 
     return LoadedPage<Community>(
       create: () => CommunityModel(args.id),
+      skeleton: const BannerPageSkeleton(detailLines: 1, tabs: 2),
       errorPrefix: (l10n) => l10n.unable_to_load_the_community,
       builder: (_, community) => _CommunityBody(community: community, showAbout: args.showAbout),
     );

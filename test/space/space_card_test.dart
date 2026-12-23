@@ -9,6 +9,7 @@ import 'package:quax/space/space_card.dart';
 import 'package:quax/space/space_model.dart';
 import 'package:quax/space/space_screen.dart';
 import 'package:quax/tweet/_card.dart';
+import 'package:quax/ui/skeleton.dart';
 
 import '../pump_route.dart';
 import '../fixtures.dart';
@@ -82,7 +83,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 40));
         expect(find.text(space.title), findsOneWidget, reason: 'The known space should stay on screen in every frame');
         expect(
-          find.byType(CircularProgressIndicator),
+          find.ancestor(of: find.byType(SpaceListenButton), matching: find.byType(LoadingSkeleton)),
           findsNothing,
           reason: 'A loading card has another height, which makes the feed jump while scrolling up',
         );

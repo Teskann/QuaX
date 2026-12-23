@@ -48,6 +48,7 @@ class _UsersScreenState extends State<UsersScreen> {
       body: PagedResults<UserWithExtra>(
         controller: _users.pagingController,
         itemBuilder: (context, user) => UserTile(user: UserSubscription.fromUser(user)),
+        skeleton: const UserTileSkeleton(),
         errorPrefix: widget.errorPrefix,
       ),
     );

@@ -5,7 +5,7 @@ import 'package:quax/tweet/_media.dart';
 
 /// The app bar of a community or a list. It shows the banner. When the banner scrolls away, it shows the name.
 class BannerAppBar extends StatelessWidget {
-  static const _bannerHeight = 160.0;
+  static const bannerHeight = 160.0;
 
   final String name;
   final String? bannerUrl;
@@ -19,9 +19,9 @@ class BannerAppBar extends StatelessWidget {
     return SliverLayoutBuilder(
       builder: (context, constraints) => SliverAppBar(
         pinned: true,
-        expandedHeight: _bannerHeight,
+        expandedHeight: bannerHeight,
         forceElevated: innerBoxIsScrolled,
-        title: constraints.scrollOffset > _bannerHeight - kToolbarHeight ? Text(name) : null,
+        title: constraints.scrollOffset > bannerHeight - kToolbarHeight ? Text(name) : null,
         flexibleSpace: url == null
             ? null
             : FlexibleSpaceBar(

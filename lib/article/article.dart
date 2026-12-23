@@ -4,7 +4,9 @@ import 'package:quax/article/article_parser.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/ui/link_style.dart';
+import 'package:quax/ui/skeleton.dart';
 import 'package:quax/utils/urls.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class Article {
   final String title;
@@ -63,6 +65,7 @@ class ArticleWidget extends StatelessWidget {
   final TextStyle? previewStyle;
   final TextStyle? contentStyle;
   final bool expand;
+  final bool loading;
   final VoidCallback? onTap;
   final Widget? bottomBar;
 
@@ -74,6 +77,7 @@ class ArticleWidget extends StatelessWidget {
     this.previewStyle,
     this.contentStyle,
     required this.expand,
+    this.loading = false,
     required this.onTap,
     this.bottomBar,
   });
@@ -326,9 +330,25 @@ class ArticleWidget extends StatelessWidget {
             Divider(height: 1, color: theme.colorScheme.surfaceBright.withAlpha(150)),
             const SizedBox(height: 16),
           ],
-          ..._buildParagraphSpans(context),
+          if (loading) const _ArticleTextSkeleton() else ..._buildParagraphSpans(context),
         ],
       ),
     );
   }
+}
+
+/// The text of an article, while it loads.
+class _ArticleTextSkeleton extends StatelessWidget {
+  const _ArticleTextSkeleton();
+
+  @override
+  Widget build(BuildContext context) => LoadingSkeleton(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final length in const [220, 160, 260, 120])
+          Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(BoneMock.chars(length))),
+      ],
+    ),
+  );
 }

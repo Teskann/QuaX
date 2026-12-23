@@ -10,6 +10,7 @@ import 'package:quax/profile/_media_grid.dart';
 import 'package:quax/profile/_saved.dart';
 import 'package:quax/profile/_tweets.dart';
 import 'package:quax/profile/media_kind.dart';
+import 'package:quax/profile/profile_skeleton.dart';
 import 'package:quax/ui/reselectable_tab_bar.dart';
 import 'package:quax/profile/profile_model.dart';
 import 'package:quax/search/search.dart';
@@ -59,6 +60,11 @@ class ProfileScreenArguments {
   }
 }
 
+int _initialTabIndex(BuildContext context, int? requestedTab) {
+  final defaultTab = ProfileTabs.values.byName(PrefService.of(context, listen: false).get(optionDefaultProfileTab));
+  return requestedTab ?? profileTabs.indexWhere((tab) => tab.id == defaultTab);
+}
+
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -102,7 +108,7 @@ class _ProfileScreen extends StatelessWidget {
             }
           },
         ),
-        onLoading: (_) => const Center(child: CircularProgressIndicator()),
+        onLoading: (_) => ProfileSkeleton(tab: profileTabs[_initialTabIndex(context, tabIndex)].id),
         onState: (_, state) => ProfileScreenBody(profile: state, defaultTabIndex: tabIndex),
       ),
     );
@@ -149,10 +155,8 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
       nestedScrollViewState.innerController.addListener(_listen);
     });
 
-    final prefs = PrefService.of(context, listen: false);
-    final defaultProfileTab = ProfileTabs.values.byName(prefs.get(optionDefaultProfileTab));
-    final int initialTabIdx = widget.defaultTabIndex ?? profileTabs.indexWhere((e) => e.id == defaultProfileTab);
-    _tabController = TabController(length: 4, vsync: this, initialIndex: initialTabIdx);
+    final initialIndex = _initialTabIndex(context, widget.defaultTabIndex);
+    _tabController = TabController(length: 4, vsync: this, initialIndex: initialIndex);
   }
 
   @override

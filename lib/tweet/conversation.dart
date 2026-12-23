@@ -9,6 +9,7 @@ class TweetConversation extends StatefulWidget {
   final bool isPinned;
   final List<TweetWithCard> tweets;
   final bool tweetOpened;
+  final bool articleLoading;
   final int initialMediaIndex;
 
   const TweetConversation(
@@ -18,6 +19,7 @@ class TweetConversation extends StatefulWidget {
       required this.isPinned,
       required this.tweets,
       this.tweetOpened = false,
+      this.articleLoading = false,
       this.initialMediaIndex = 0});
 
   @override
@@ -34,6 +36,7 @@ class _TweetConversationState extends State<TweetConversation> {
           currentUsername: widget.username,
           isPinned: widget.isPinned,
           tweetOpened: widget.tweetOpened,
+          articleLoading: widget.articleLoading,
           initialMediaIndex: widget.initialMediaIndex);
     }
 

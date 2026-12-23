@@ -12,7 +12,9 @@ import 'package:quax/subscriptions/subscription_display.dart';
 import 'package:quax/subscriptions/subscription_kind.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/subscriptions/users_model.dart';
+import 'package:quax/ui/skeleton.dart';
 import 'package:provider/provider.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 Widget _createUserAvatar(String? uri, double size) {
   if (uri == null) {
@@ -27,6 +29,8 @@ Widget _createUserAvatar(String? uri, double size) {
       height: size,
       loadStateChanged: (state) {
         switch (state.extendedImageLoadState) {
+          case LoadState.loading:
+            return LoadingSkeleton(child: Bone.circle(size: size));
           case LoadState.failed:
             return const Icon(Icons.error_outline);
           default:
@@ -68,9 +72,12 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(size),
-      child: _createUserAvatar(uri, size),
+    return Skeleton.replace(
+      replacement: Bone.circle(size: size),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size),
+        child: _createUserAvatar(uri, size),
+      ),
     );
   }
 }
@@ -99,6 +106,24 @@ class UserTile extends StatelessWidget {
       },
     );
   }
+}
+
+/// A made-up [UserTile], to draw as a skeleton.
+class UserTileSkeleton extends StatelessWidget {
+  const UserTileSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => UserTile(
+    user: UserSubscription(
+      id: '',
+      screenName: BoneMock.name,
+      name: BoneMock.name,
+      profileImageUrlHttps: null,
+      verified: false,
+      createdAt: DateTime.now(),
+      inFeed: false,
+    ),
+  );
 }
 
 class FollowButton extends StatelessWidget {

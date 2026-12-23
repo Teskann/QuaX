@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/skeleton.dart';
 import 'package:quax/user.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:quax/generated/l10n.dart';
@@ -67,6 +68,8 @@ class _ProfileFollowsState extends State<ProfileFollows> with AutomaticKeepAlive
             addAutomaticKeepAlives: false,
             builderDelegate: PagedChildBuilderDelegate(
               itemBuilder: (context, user, index) => UserTile(user: UserSubscription.fromUser(user)),
+              firstPageProgressIndicatorBuilder: (_) => const SkeletonPage(UserTileSkeleton()),
+              newPageProgressIndicatorBuilder: (_) => const LoadingSkeleton(child: UserTileSkeleton()),
               firstPageErrorIndicatorBuilder: (context, error) => FullPageErrorWidget(
                 error: pagingErrorOf(error)?.error,
                 stackTrace: pagingErrorOf(error)?.stackTrace,

@@ -7,6 +7,7 @@ import 'package:quax/group/feed_scroll_controller.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/group/feed_chunk.dart';
 import 'package:quax/group/feed_limit.dart';
+import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:provider/provider.dart';
 
@@ -65,13 +66,13 @@ class SubscriptionGroupScreenContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScopedBuilder<GroupModel, SubscriptionGroupGet>.transition(
       store: context.read<GroupModel>(),
-      onLoading: (_) => const Center(child: CircularProgressIndicator()),
+      onLoading: (_) => const TweetsSkeletonPage(),
       onError: (_, error) =>
           ScaffoldErrorWidget(error: error, stackTrace: null, prefix: (l10n) => l10n.unable_to_load_the_group),
       onState: (_, group) {
         // TODO: This is pretty gross. Figure out how to have a "no data" state
         if (group.id.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
+          return const TweetsSkeletonPage();
         }
         final feed = limitFeed(feedChunksOf(group), lifted: feedLimitLifted(context));
         return SubscriptionGroupFeed(

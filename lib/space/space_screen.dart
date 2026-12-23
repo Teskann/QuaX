@@ -7,9 +7,11 @@ import 'package:quax/generated/l10n.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/space/space.dart';
 import 'package:quax/space/space_model.dart';
+import 'package:quax/space/space_placeholder.dart';
 import 'package:quax/space/space_player.dart';
 import 'package:quax/space/space_status.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/skeleton.dart';
 import 'package:quax/user.dart';
 import 'package:quax/utils/urls.dart';
 import 'package:share_plus/share_plus.dart';
@@ -41,7 +43,7 @@ class SpaceScreen extends StatelessWidget {
             store: model,
             onLoading: (_) => Scaffold(
               appBar: _SpaceAppBar(id: args.id),
-              body: const Center(child: CircularProgressIndicator()),
+              body: SkeletonPage(_SpaceDetails(space: placeholderSpace, autoplay: false), count: 1),
             ),
             onError: (_, error) => Scaffold(
               appBar: _SpaceAppBar(id: args.id),
