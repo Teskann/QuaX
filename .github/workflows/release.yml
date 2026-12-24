@@ -77,3 +77,70 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           release_id: ${{ steps.upload-release-assets.outputs.id }}
+
+  # Until F-Droid accepts QuaX, its merge request has to follow each release. This runs once the
+  # release is published, as the pipeline of F-Droid downloads its APKs, and cannot block it.
+  update_fdroid_merge_request:
+    runs-on: ubuntu-latest
+    needs: create_release
+    if: github.ref_type == 'tag'
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      MERGE_REQUEST_URL: https://gitlab.com/api/v4/projects/fdroid%2Ffdroiddata/merge_requests/62653
+      BRANCH: com.teskann.quax
+      RECIPE: metadata/com.teskann.quax.yml
+    steps:
+      - name: Clone the repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Update the recipe of the merge request
+        id: recipe
+        run: |
+          set -o pipefail
+          state=$(curl -fsS --retry 3 "$MERGE_REQUEST_URL" | jq -r .state)
+          if [ "$state" != opened ]; then
+            echo "::notice::The F-Droid merge request is $state: this job can be removed from release.yml"
+            exit 0
+          fi
+
+          git clone --depth 1 --filter=blob:none --no-checkout --branch "$BRANCH" \
+            https://gitlab.com/Teskann/fdroiddata.git fdroiddata
+          git -C fdroiddata sparse-checkout set --no-cone "$RECIPE"
+          git -C fdroiddata checkout
+          python3 tool/update_fdroid_recipe.py "fdroiddata/$RECIPE" "$(git rev-parse HEAD)"
+
+          # The recipe on GitLab keeps its own changes, asked by F-Droid
+          if ! diff -I '^ *commit: ' fdroid/com.teskann.quax.yml "fdroiddata/$RECIPE"; then
+            echo "::warning::The recipes of QuaX and F-Droid differ, see the log: copy the changes by hand"
+          fi
+
+          if git -C fdroiddata diff --quiet; then
+            echo "The recipe is already up to date"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push it to GitLab
+        if: steps.recipe.outputs.changed == 'true'
+        working-directory: fdroiddata
+        env:
+          DEPLOY_KEY: ${{ secrets.FDROIDDATA_DEPLOY_KEY }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::warning::No FDROIDDATA_DEPLOY_KEY secret: the F-Droid merge request was not updated"
+            exit 0
+          fi
+          git config user.name teskann
+          git config user.email teskann.dev@protonmail.com
+          git commit -am "QuaX: update to ${GITHUB_REF_NAME#v}"
+
+          # https://docs.gitlab.com/user/gitlab_com/#ssh-known_hosts-entries
+          mkdir -p ~/.ssh
+          echo 'gitlab.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAfuCHKVTjquxvt6CM6tdG4SLp1Btn/nOeHHE5UOzRdf' >> ~/.ssh/known_hosts
+          eval "$(ssh-agent)"
+          ssh-add - <<< "$DEPLOY_KEY"
+          git push git@gitlab.com:Teskann/fdroiddata.git "HEAD:refs/heads/$BRANCH"

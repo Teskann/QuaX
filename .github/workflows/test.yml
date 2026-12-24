@@ -28,3 +28,6 @@ jobs:
 
       - name: Run the tests
         run: flutter test --reporter github
+
+      - name: Test the update of the F-Droid recipe
+        run: python3 tool/update_fdroid_recipe_test.py
