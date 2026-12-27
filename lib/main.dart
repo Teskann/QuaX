@@ -8,6 +8,7 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_portal/flutter_portal.dart';
+import 'package:pub_semver/pub_semver.dart';
 import 'package:quax/client/accounts.dart';
 import 'package:quax/client/regulated_fetch.dart';
 
@@ -64,6 +65,10 @@ import 'package:timeago/timeago.dart' as timeago;
 import 'package:app_links/app_links.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+/// Whether the release tagged [tag] is newer than the [installed] version.
+bool isUpdate(String tag, {required String installed}) =>
+    Version.parse(tag.replaceFirst('v', '')) > Version.parse(installed);
+
 Future<void> checkForUpdates(BuildContext context) async {
   Logger.root.info('Checking for updates');
 
@@ -78,7 +83,7 @@ Future<void> checkForUpdates(BuildContext context) async {
     final contentAsString = await utf8.decodeStream(response);
     final Map<dynamic, dynamic> map = json.decode(contentAsString);
     if (map["tag_name"] != null) {
-      if (map["tag_name"] != 'v${packageInfo.version}') {
+      if (isUpdate(map["tag_name"], installed: packageInfo.version)) {
         if (!context.mounted) {
           return;
         }

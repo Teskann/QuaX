@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' show Response;
 import 'package:pref/pref.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
+import 'package:quax/database/entities.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/import_data_model.dart';
 import 'package:quax/onboarding/onboarding_model.dart';
@@ -10,7 +12,19 @@ import 'package:quax/subscriptions/users_model.dart';
 
 import '../client/fresh_accounts.dart';
 import '../group/open_feed.dart';
+import 'fixtures.dart' show follow;
 import 'followed_accounts_client.dart';
+
+/// Answers the first page only.
+class _LimitedClient extends FollowedAccountsClient {
+  _LimitedClient() : super(pageCount: 3);
+
+  @override
+  Future<Response> get(Uri uri, {Map<String, String>? headers, Duration? timeout}) {
+    if (pageRequests.isNotEmpty) throw Exception('rate limited');
+    return super.get(uri, headers: headers, timeout: timeout);
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +47,44 @@ void main() {
       expect(x.pageRequests, List.filled(3, '2095909295913103360'),
           reason: 'Each page should be asked once, for the account the user typed');
       expect(x.profileRequests, 1, reason: 'The id of the account does not change from one page to the next');
+    });
+
+    test('Should leave an account already followed as the user set it', () async {
+      Twitter.client = FollowedAccountsClient(pageCount: 1);
+      final hidden = UserSubscription(
+        id: '1',
+        screenName: 'followed_1',
+        name: 'Followed 1',
+        profileImageUrlHttps: null,
+        verified: false,
+        createdAt: DateTime(2024),
+        inFeed: false,
+      );
+      await follow([hidden]);
+      final groups = GroupsModel();
+      final subscriptions = SubscriptionsModel(PrefServiceCache(defaults: subscriptionPrefDefaults), groups);
+      await subscriptions.reloadSubscriptions();
+
+      await SubscriptionImporter(ImportDataModel(), groups, subscriptions).import('42', 2).drain<void>();
+
+      expect(subscriptions.state, hasLength(2), reason: 'The other account should be imported');
+      final kept = subscriptions.state.singleWhere((s) => s.id == '1');
+      expect((kept.inFeed, kept.createdAt), (false, DateTime(2024)),
+          reason: 'The import should neither show it in the main feed again nor make it look newly followed');
+    });
+
+    test('Should show the accounts imported before X stopped the import', () async {
+      Twitter.client = _LimitedClient();
+      final groups = GroupsModel();
+      final subscriptions = SubscriptionsModel(PrefServiceCache(defaults: subscriptionPrefDefaults), groups);
+
+      await expectLater(
+        SubscriptionImporter(ImportDataModel(), groups, subscriptions).import('42', 10).drain<void>(),
+        throwsException,
+        reason: 'The user should know that the import stopped',
+      );
+
+      expect(subscriptions.state, hasLength(2), reason: 'The accounts of the first page are followed already');
     });
   });
 

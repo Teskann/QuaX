@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
@@ -228,5 +229,20 @@ void main() {
     final accounts = await tester.runAsync(getAccounts);
     expect(accounts!.single.authHeader, account.authHeader,
         reason: 'Older backups hold the accounts unencrypted, and should still log the user in without a password');
+  });
+
+  testWidgets('Should say when the picked file cannot be imported', (tester) async {
+    final notABackup = File('${Directory.systemTemp.createTempSync('quax-backup').path}/photo.json')
+      ..writeAsStringSync('not a backup');
+    const dialog = MethodChannel('flutter_file_dialog');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(dialog, (_) async => notABackup.path);
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(dialog, null));
+    await pumpRestorer(tester, const SettingsDataFragment());
+
+    await tester.tap(find.text('Import'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unable to import'), findsOneWidget,
+        reason: 'Without a message, the user would think that the backup was restored');
   });
 }

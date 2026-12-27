@@ -179,7 +179,7 @@ Future<void> _restoreAccounts(BuildContext context, SettingsData data) async {
       encrypted == null ? data.plainAccounts : await askPasswordAndDecryptAccounts(context, encrypted);
   try {
     for (final account in accounts ?? <Account>[]) {
-      await saveAccount(account);
+      await restoreAccount(account);
     }
   } catch (e, stackTrace) {
     // The rest of the backup still restores: the user logs in again
@@ -198,9 +198,18 @@ Future<bool> importBackup(BuildContext context) async {
 }
 
 class SettingsDataFragment extends StatelessWidget {
-  static final log = Logger('SettingsDataFragment');
-
   const SettingsDataFragment({super.key});
+
+  Future<void> _import(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = L10n.of(context).unable_to_import;
+    try {
+      await importBackup(context);
+    } catch (e, stackTrace) {
+      _log.severe('Could not import the backup', e, stackTrace);
+      if (messenger.mounted) messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -209,7 +218,7 @@ class SettingsDataFragment extends StatelessWidget {
         leading: const Icon(Icons.import_export),
         title: Text(L10n.of(context).import),
         subtitle: Text(L10n.of(context).import_data_from_another_device),
-        onTap: () => importBackup(context),
+        onTap: () => _import(context),
       ),
       PrefLabel(
         leading: const Icon(Icons.save),

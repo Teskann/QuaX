@@ -590,6 +590,16 @@ void main() {
       expect(told.single.sent, 2, reason: 'A card goes only for a success sent after its failure');
     });
 
+    test('Should say that X no longer accepts the session of the account', () async {
+      install(ScriptedX(accounts: [alice], answer: (_, _) => xResponse(401)));
+
+      await expectLater(
+        x!.fetch.sendAs(alice, searchUri, RequestOrigin.gesture),
+        throwsA(isA<SessionRejectedException>().having((error) => error.screenName, 'account', alice.screenName)),
+        reason: 'The feed should offer to log in again, as the other pages do',
+      );
+    });
+
     test('Should send a request of the user with the account asked for', () async {
       install(ScriptedX(accounts: [alice, bob]));
 

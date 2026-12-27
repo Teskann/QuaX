@@ -32,14 +32,16 @@ void main() {
               icon: defaultGroupIcon,
               color: null,
               numberOfMembers: 1,
-              createdAt: DateTime(2026, 9, 4, 9))
+              createdAt: DateTime(2026, 9, 4, 9),
+              includeReplies: false,
+              includeRetweets: false)
         ],
         subscriptionGroupMembers: [SubscriptionGroupMember(group: 'g1', profile: '1', kind: 'user')],
         tweets: [SavedTweet(id: 't1', user: 'dogs', content: '{}', folderId: 'f1')],
         savedTweetFolders: [
           SavedTweetFolder(id: 'f1', name: 'Reading', position: 2, createdAt: DateTime(2026, 9, 4, 9))
         ],
-        likedTweets: [LikedTweet(id: 'l1', user: 'dogs', content: '{}')],
+        likedTweets: [LikedTweet(id: 'l1', user: 'dogs', content: '{}', likedAt: '2026-01-01 10:00:00')],
         plainAccounts: [Account(id: 'a1', authHeader: '{}', screenName: 'me')],
         encryptedAccounts: {'version': 1, 'cipherText': 'AAAA'},
       );
@@ -76,9 +78,12 @@ void main() {
       expect(subscription.verified, isTrue,
           reason: 'True and false travel as numbers in the backup file, and should be read back '
               'as booleans. Otherwise every account comes back as not verified');
-      expect(onlyRow(restored.subscriptionGroups, 'subscription group').name, 'Pets',
+      final group = onlyRow(restored.subscriptionGroups, 'subscription group');
+      expect(group.name, 'Pets',
           reason: 'The group name is shown as a tab title on the home screen, so it should '
               'survive');
+      expect((group.includeReplies, group.includeRetweets), (false, false),
+          reason: 'The user hid the replies and the reposts of this group, so an import should not bring them back');
       expect(onlyRow(restored.subscriptionGroupMembers, 'group member').group, 'g1',
           reason: 'These rows are what put accounts inside a group, so they should survive. '
               'Without them every group comes back empty');
@@ -88,9 +93,11 @@ void main() {
       expect(onlyRow(restored.savedTweetFolders, 'saved tweet folder').position, 2,
           reason: 'The position field holds the order the user gave to their folders, so it '
               'should survive');
-      expect(onlyRow(restored.likedTweets, 'liked tweet').id, 'l1',
+      final liked = onlyRow(restored.likedTweets, 'liked tweet');
+      expect(liked.id, 'l1',
           reason: 'Liked tweets are a separate table from saved tweets and should not be mixed up '
               'with them');
+      expect(liked.likedAt, '2026-01-01 10:00:00', reason: 'The liked posts are listed by this date');
       expect(onlyRow(restored.plainAccounts, 'account').id, 'a1',
           reason: 'Older backups hold the accounts unencrypted, and the user should not have to log in again '
               'after restoring one');

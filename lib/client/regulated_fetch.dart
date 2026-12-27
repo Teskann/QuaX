@@ -112,8 +112,8 @@ class RegulatedFetch {
   Stream<RequestSucceeded> get successes => _successes.stream;
 
   /// Sends [uri] with [account] to refresh a feed, at the pace of the regulator, and tells [onSent] its number. Throws
-  /// [AccountGoneException] when the account was deleted before X answered, and [RateLimitedException] without sending
-  /// when it has no credit left on the endpoint.
+  /// [AccountGoneException] when the account was deleted before X answered, [SessionRejectedException] when X no longer
+  /// accepts its session, and [RateLimitedException] without sending when it has no credit left on the endpoint.
   Future<http.Response> sendAs(
     Account account,
     Uri uri,
@@ -131,6 +131,7 @@ class RegulatedFetch {
     onSent?.call(_sent);
     final response = await answer;
     if (await _saved(account) == null) throw AccountGoneException();
+    if (response.statusCode == 401) throw SessionRejectedException(saved.screenName);
     return response;
   }
 

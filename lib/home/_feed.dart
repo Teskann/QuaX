@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/constants.dart';
+import 'package:quax/database/entities.dart';
 import 'package:quax/home/_for_you.dart';
 import 'package:quax/tweet/paginated_tweet_list.dart';
 import 'package:quax/generated/l10n.dart';
@@ -10,6 +11,7 @@ import 'package:quax/group/feed_scroll_controller.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/group/group_screen.dart';
 import 'package:quax/group/refresh/shown_feed_id.dart';
+import 'package:quax/subscriptions/users_model.dart';
 
 typedef FeedTabTitleBuilder = String Function(BuildContext context);
 
@@ -48,7 +50,10 @@ class _FeedScreenState extends State<FeedScreen> {
   @override
   void initState() {
     super.initState();
-    _show(feedTabFromId(PrefService.of(context, listen: false).get<String>(optionHomeDefaultFeedTab)));
+    final defaultTab = PrefService.of(context, listen: false).get<String>(optionHomeDefaultFeedTab);
+    final followed = context.read<SubscriptionsModel>().state.whereType<UserSubscription>();
+    // Following would be empty for someone who follows nobody yet
+    _show(followed.isEmpty ? FeedTab.foryou : feedTabFromId(defaultTab));
   }
 
   void _show(FeedTab tab) {
