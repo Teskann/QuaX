@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 enum ArticleTextBlockType {
   unorderedListItem,
   orderedListItem,
-  headerTwo,
+  header,
   unstyled,
   atomic,
   blockquote

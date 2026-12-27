@@ -335,7 +335,7 @@ class _TweetVideoState extends State<TweetVideo> with WidgetsBindingObserver {
     _pauseTimer?.cancel();
     _pauseTimer = null;
     _holdsPoolRef = false;
-    _evicted = true;
+    _evicted = _visibleFraction > 0;
     if (mounted) setState(_resetPlayer);
   }
 

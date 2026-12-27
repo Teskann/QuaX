@@ -87,6 +87,20 @@ void main() {
     });
   });
 
+  group('splitBetween()', () {
+    test('Should split between the items that match, and keep the others together', () {
+      expect([1, 2, 5, 6, 9].splitBetween((previous, next) => next - previous > 1), [
+        [1, 2],
+        [5, 6],
+        [9],
+      ], reason: 'Only a gap between two numbers should start a new list');
+    });
+
+    test('Should give no list for no items', () {
+      expect(<int>[].splitBetween((_, _) => true), isEmpty, reason: 'There is nothing to split');
+    });
+  });
+
   group('slices()', () {
     test('Should split the items in order, with a shorter last list', () {
       expect([1, 2, 3, 4, 5].slices(2), [

@@ -149,6 +149,9 @@ class TweetMedia extends StatefulWidget {
   final BorderRadius borderRadius;
   final ValueChanged<int>? onPageChanged;
 
+  /// What the user goes through full screen, when it is more than [media]. It holds the same objects as [media].
+  final List<Media>? fullScreenMedia;
+
   const TweetMedia(
       {super.key,
       required this.sensitive,
@@ -158,7 +161,8 @@ class TweetMedia extends StatefulWidget {
       this.tweetId,
       this.margin = attachmentMargin,
       this.borderRadius = cardRadius,
-      this.onPageChanged});
+      this.onPageChanged,
+      this.fullScreenMedia});
 
   @override
   State<TweetMedia> createState() => _TweetMediaState();
@@ -206,6 +210,7 @@ class _TweetMediaState extends State<TweetMedia> {
             itemCount: widget.media.length,
             itemBuilder: (context, index) {
               var item = widget.media[index];
+              final fullScreenMedia = widget.fullScreenMedia ?? widget.media;
 
               // A video has its own tap controls and must never open the
               // fullscreen media viewer. Photos and GIFs still open it.
@@ -218,8 +223,8 @@ class _TweetMediaState extends State<TweetMedia> {
                         context,
                         MediaViewRoute(
                             builder: (context) => TweetMediaView(
-                                initialIndex: index,
-                                media: widget.media,
+                                initialIndex: fullScreenMedia.indexOf(item),
+                                media: fullScreenMedia,
                                 username: widget.username,
                                 tweetId: widget.tweetId))),
                 child: _TweetMediaItem(
@@ -451,6 +456,8 @@ class _TweetMediaThing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The media of an article belong to no post, so their own id tells their players apart
+    final (videoId, videoIndex) = tweetId == null ? (item.idStr, 0) : (tweetId, mediaIndex);
     Widget media;
     if (item.type == 'animated_gif') {
       media = TweetVideo(
@@ -459,15 +466,15 @@ class _TweetMediaThing extends StatelessWidget {
           username: username,
           alwaysPlay: true,
           disableControls: true,
-          tweetId: tweetId,
-          mediaIndex: mediaIndex);
+          tweetId: videoId,
+          mediaIndex: videoIndex);
     } else if (item.type == 'video') {
       media = TweetVideo(
           metadata: TweetVideoMetadata.fromMedia(item),
           loop: false,
           username: username,
-          tweetId: tweetId,
-          mediaIndex: mediaIndex);
+          tweetId: videoId,
+          mediaIndex: videoIndex);
     } else if (item.type == 'photo') {
       media = TweetPhoto(
           size: size, uri: item.mediaUrlHttps!, fit: BoxFit.contain, pullToClose: pullToClose, inPageView: inPageView);

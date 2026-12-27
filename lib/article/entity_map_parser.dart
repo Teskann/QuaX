@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:dart_twitter_api/twitter_api.dart';
 
 import 'package:quax/article/article_entities.dart';
-import 'package:quax/tweet/_video.dart';
+import 'package:quax/tweet/_media.dart';
 import 'package:quax/utils/iterables.dart';
 
 class EntityMapParser {
-  static Map<int, EntityValue> parse(dynamic json, List<dynamic> mediaEntitiesJson, String tweetIdStr, String user) {
+  static Map<int, EntityValue> parse(dynamic json, List<dynamic> mediaEntitiesJson) {
     final List<dynamic> entityList;
 
     if (json is String) {
@@ -53,40 +53,13 @@ class EntityMapParser {
           break;
 
         case 'MEDIA':
-          final mediaItems = data['mediaItems'];
-          if (mediaItems is List && mediaItems.isNotEmpty) {
-            final firstItem = mediaItems.first;
-            if (firstItem is Map<String, dynamic>) {
-              final mediaId = firstItem['mediaId']?.toString();
-              if (mediaId != null && mediaId.isNotEmpty) {
-                final res = mediaEntitiesJson.firstWhereOrNull((e) => e["media_id"] == mediaId);
-                if (res == null) {
-                  break;
-                }
-                if (res["media_info"]?["__typename"] == "ApiImage") {
-                  final url = res["media_info"]?["original_img_url"] ?? "";
-                  result[key] = ImageEntity(imageUrl: url);
-                } else if (res["media_info"]?["__typename"] == "ApiVideo") {
-                  final variantsJson = res["media_info"]?["variants"];
-                  List<Variant> variants = [];
-                  if (variantsJson is List<dynamic>) {
-                    variants = List.from(variantsJson.map((e) =>
-                      Variant()
-                        ..bitrate = e['bit_rate'] as int?
-                        ..contentType = e['content_type'] as String?
-                        ..url = e['url'] as String?));
-                  }
-                  result[key] = VideoEntity(
-                    metadata: TweetVideoMetadata(
-                      (res["media_info"]?["aspect_ratio"]?["numerator"] ?? 1.0) / (res["media_info"]?["aspect_ratio"]?["denominator"] ?? 1.0),
-                      res["media_info"]?["preview_image"]?["original_img_url"],
-                      TweetVideoMetadata.streamUrlsBuilderFromVariants(variants),
-                    ),
-                  );
-                }
-              }
-            }
-          }
+          final media = _mediaOf(data, mediaEntitiesJson);
+          if (media.isNotEmpty) result[key] = ArticleMediaEntity(media, caption: data['caption'] as String?);
+          break;
+
+        case 'TWEET':
+          final id = data['tweetId']?.toString();
+          if (id != null) result[key] = TweetEntity(id);
           break;
 
         case 'LINK':
@@ -97,10 +70,56 @@ class EntityMapParser {
           break;
 
         case 'DIVIDER':
-          result[key] = DividerEntity();
+          result[key] = const DividerEntity();
       }
     }
 
     return result;
   }
+
+  static List<Media> _mediaOf(Map<String, dynamic> data, List<dynamic> mediaEntitiesJson) {
+    final items = data['mediaItems'];
+    if (items is! List) return const [];
+    return items
+        .map((item) => mediaEntitiesJson.firstWhereOrNull((media) => media['media_id'] == item['mediaId']))
+        .map((media) => parseArticleMedia(media as Map<String, dynamic>?))
+        .nonNulls
+        .toList();
+  }
 }
+
+/// Reads a photo or a video of an article the way those of a post are.
+Media? parseArticleMedia(Map<String, dynamic>? entity) {
+  final info = entity?['media_info'] as Map<String, dynamic>?;
+  final variants = info?['variants'] as List<dynamic>?;
+  final picture = variants == null ? info : info?['preview_image'] as Map<String, dynamic>?;
+  final url = picture?['original_img_url'] as String?;
+  if (url == null) return null;
+
+  final media = createMediaFromUrl(url)
+    ..idStr = entity?['media_id'] as String?
+    ..sizes = _sizeOf(picture?['original_img_width'] as int? ?? 1, picture?['original_img_height'] as int? ?? 1);
+  if (variants == null) return media;
+
+  final ratio = info?['aspect_ratio'] as Map<String, dynamic>?;
+  return media
+    ..type = 'video'
+    ..videoInfo = (VideoInfo()
+      ..aspectRatio = [ratio?['numerator'] as int? ?? 1, ratio?['denominator'] as int? ?? 1]
+      ..durationMillis = info?['duration_millis'] as int?
+      ..variants = [
+        for (final variant in variants)
+          Variant()
+            ..bitrate = variant['bit_rate'] as int?
+            ..contentType = variant['content_type'] as String?
+            ..url = variant['url'] as String?,
+      ]);
+}
+
+/// The cover of a saved article. Its size is not saved: most covers are 5:2.
+Media? savedCover(String? url) => url == null ? null : (createMediaFromUrl(url)..sizes = _sizeOf(5, 2));
+
+Sizes _sizeOf(int width, int height) => Sizes()
+  ..large = (Size()
+    ..w = width
+    ..h = height);

@@ -8,6 +8,7 @@ import 'package:flutter_triple/flutter_triple.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/article/article.dart';
+import 'package:quax/article/article_widget.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/profile/media_grid/media_grid_skeleton.dart';
 import 'package:quax/tweet/_photo.dart';
@@ -317,7 +318,7 @@ void main() {
         await pumpInApp(
           tester,
           SingleChildScrollView(
-            child: ArticleWidget(article: article, expand: true, loading: loading, onTap: null),
+            child: ArticleWidget(article: article, username: 'quax_tests', expand: true, loading: loading, onTap: null),
           ),
           settle: false,
         );

@@ -1,20 +1,11 @@
-import 'package:extended_image/extended_image.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-
-import 'package:quax/tweet/_media.dart';
-import 'package:quax/tweet/_video.dart';
-import 'package:quax/ui/link_style.dart';
-import 'package:quax/generated/l10n.dart';
+import 'package:dart_twitter_api/twitter_api.dart';
 
 part 'markdown_entity.dart';
-part 'image_entity.dart';
-part 'video_entity.dart';
+part 'media_entity.dart';
+part 'tweet_entity.dart';
 part 'link_entity.dart';
 part 'divider_entity.dart';
 
 sealed class EntityValue {
   const EntityValue();
-
-  Widget toWidget(BuildContext context);
 }
