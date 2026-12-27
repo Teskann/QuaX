@@ -41,6 +41,7 @@ Future<void> Function(String? cursor)? _appPages(RecordedRequest recorded) {
   return switch (recorded.operation) {
     'UserByScreenName' => (_) => Twitter.getProfileByScreenName(variables['screen_name']),
     'TweetDetail' => (cursor) => Twitter.getTweet(variables['focalTweetId'], cursor: cursor),
+    'TweetResultsByRestIds' => (_) => Twitter.getTweetsByIds(List<String>.from(variables['tweetIds'])),
     'Following' => (cursor) => Twitter.friendsList(userId!, 20, cursor: cursor),
     'Followers' => (cursor) => Twitter.followersList(userId!, 20, cursor: cursor),
     'SearchTimeline' when variables['product'] == 'People' =>

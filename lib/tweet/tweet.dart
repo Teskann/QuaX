@@ -28,7 +28,7 @@ import 'package:quax/tweet/tweet_action_display.dart';
 import 'package:quax/tweet/tweet_actions.dart';
 import 'package:quax/tweet/tweet_card_style.dart';
 import 'package:quax/tweet/unavailable_tweet.dart';
-import 'package:quax/article/article.dart';
+import 'package:quax/article/article_widget.dart';
 import 'package:quax/ui/app_theme.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/ui/link_style.dart';
@@ -649,6 +649,7 @@ class TweetTileState extends State<TweetTile> {
       if (tweet.article case final article?)
         ArticleWidget(
           article: article,
+          username: tweet.user?.screenName ?? '',
           expand: widget.tweetOpened,
           loading: widget.articleLoading,
           onTap: () => onClickOpenTweet(tweet),

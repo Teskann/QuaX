@@ -161,6 +161,11 @@ class Twitter {
     "x_elections_post_context_enabled": true,
   };
 
+  static final _postsByIdsFeatures = Map.of(_timelineFeatures)
+    ..remove("responsive_web_enhance_cards_enabled")
+    ..remove("responsive_web_jetfuel_supplementary_frame_enabled")
+    ..remove("rweb_video_screen_enabled");
+
   static const Map<String, bool> _profileFeatures = {
     "creator_subscriptions_tweet_preview_api_enabled": true,
     "hidden_profile_subscriptions_enabled": true,
@@ -485,6 +490,40 @@ class Twitter {
     );
 
     return parseTweetDetail(json.decode(response.body) as Map<String, dynamic>);
+  }
+
+  /// The posts among [ids] that X still shows, by id.
+  static Future<Map<String, TweetWithCard>> getTweetsByIds(List<String> ids) async {
+    final response = await _twitterApi.client.get(
+      Uri.https('x.com', '/i/api/graphql/yW_CmYWEKwaOpAEHpNSReg/TweetResultsByRestIds', {
+        'variables': jsonEncode({
+          "tweetIds": ids,
+          "includePromotedContent": true,
+          "withBirdwatchNotes": true,
+          "withVoice": true,
+          "withCommunity": true,
+        }),
+        'features': jsonEncode(_postsByIdsFeatures),
+        'fieldToggles': jsonEncode({
+          "withArticleRichContentState": true,
+          "withArticlePlainText": false,
+          "withArticleSummaryText": true,
+          "withArticleVoiceOver": true,
+          "withPayments": false,
+        }),
+      }),
+    );
+    final body = json.decode(response.body) as Map<String, dynamic>;
+    final results = body['data']?['tweetResult'] as List<dynamic>?;
+    final error = XApiError.fromBody(body);
+    if (results == null && error != null) throw error;
+
+    final tweets = (results ?? const [])
+        .map((e) => e['result'])
+        .whereType<Map<String, dynamic>>()
+        .map(TweetWithCard.fromGraphqlJson)
+        .where((tweet) => tweet.isTombstone != true);
+    return {for (final tweet in tweets) tweet.idStr!: tweet};
   }
 
   /// Reads a TweetDetail body: the focal tweet and the conversation under it.
@@ -1469,11 +1508,7 @@ class TweetWithCard extends Tweet {
     final article = result['article']?["article_results"]?["result"] ?? result['article']?['article'];
 
     if (article != null) {
-      tweet.article = Article.fromGraphqlJson(
-        article,
-        tweet.idStr ?? "",
-        tweet.user?.screenName ?? "",
-      );
+      tweet.article = Article.fromGraphqlJson(article);
     }
 
     return tweet;
