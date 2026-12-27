@@ -44,39 +44,43 @@ class SubscriptionImporter {
     int total = 0;
     final seenIds = <String>{};
     final createdAt = DateTime.now();
+    final alreadyFollowed = subscriptionsModel.state.whereType<UserSubscription>().map((e) => e.id).toSet();
 
-    while (true) {
-      final response = await Twitter.getProfileFollows(userId, 'following', cursor: cursor);
+    try {
+      while (true) {
+        final response = await Twitter.getProfileFollows(userId, 'following', cursor: cursor);
 
-      final next = response.cursorBottom;
-      final fresh =
-          response.users.where((e) => e.idStr != null && seenIds.add(e.idStr!)).take(maxCount - total).toList();
+        final next = response.cursorBottom;
+        final fresh =
+            response.users.where((e) => e.idStr != null && seenIds.add(e.idStr!)).take(maxCount - total).toList();
 
-      if (fresh.isNotEmpty) {
-        total = total + fresh.length;
-        await importModel.importData({
-          tableSubscription: [
-            ...fresh.map((e) => UserSubscription(
-                id: e.idStr!,
-                name: e.name!,
-                profileImageUrlHttps: e.profileImageUrlHttps,
-                screenName: e.screenName!,
-                verified: e.verified ?? false,
-                createdAt: createdAt,
-                inFeed: true))
-          ]
-        });
+        if (fresh.isNotEmpty) {
+          total = total + fresh.length;
+          await importModel.importData({
+            tableSubscription: [
+              ...fresh.where((e) => !alreadyFollowed.contains(e.idStr)).map((e) => UserSubscription(
+                  id: e.idStr!,
+                  name: e.name!,
+                  profileImageUrlHttps: e.profileImageUrlHttps,
+                  screenName: e.screenName!,
+                  verified: e.verified ?? false,
+                  createdAt: createdAt,
+                  inFeed: true))
+            ]
+          });
 
-        yield total;
+          yield total;
+        }
+
+        if (next == null || next.isEmpty || next == '0' || next == cursor || fresh.isEmpty || total >= maxCount) {
+          break;
+        }
+        cursor = next;
       }
-
-      if (next == null || next.isEmpty || next == '0' || next == cursor || fresh.isEmpty || total >= maxCount) {
-        break;
-      }
-      cursor = next;
+    } finally {
+      // When X stops the import midway, the accounts imported so far still show
+      await groupsModel.reloadGroups();
+      await subscriptionsModel.reloadSubscriptions();
     }
-
-    await groupsModel.reloadGroups();
-    await subscriptionsModel.reloadSubscriptions();
   }
 }

@@ -45,7 +45,7 @@ class BackgroundRefreshErrorCards extends StatelessWidget {
     // With one account, there is no doubt about which one failed
     final nameAccounts = refresh.accounts().length > 1;
     String? nameOf(RefreshFailure failure) =>
-        nameAccounts && failure.error is! AccountSuspendedException ? '@${failure.account}' : null;
+        nameAccounts && !_namesItsAccount(failure.error) ? '@${failure.account}' : null;
     return [for (final failure in failures) _card(failure, state, refresh, about: nameOf(failure))];
   }
 
@@ -65,11 +65,14 @@ class BackgroundRefreshErrorCards extends StatelessWidget {
       );
 }
 
+/// Whether the card of [error] already says which account it is about.
+bool _namesItsAccount(Object error) => error is AccountSuspendedException || error is SessionRejectedException;
+
 /// Whether two errors are the same for the user: of the same kind, and of the same HTTP code.
 bool _sameError(Object a, Object b) =>
     a.runtimeType == b.runtimeType &&
-    // Each suspended account has its own appeal
-    a is! AccountSuspendedException &&
+    // Each of these accounts has its own appeal or login
+    !_namesItsAccount(a) &&
     (a is! HttpException || (b is HttpException && a.statusCode == b.statusCode));
 
 /// The subscriptions a chunk loads, as the user knows them.

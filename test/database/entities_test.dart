@@ -109,6 +109,13 @@ void main() {
               'hid');
     });
 
+    test('Should show in the main feed an account of a backup made before this could be chosen', () {
+      final subscription = UserSubscription.fromMap(row(verified: 1, inFeed: null, createdAt: '2026-09-04'));
+
+      expect(subscription.inFeed, isTrue,
+          reason: 'Every account was in the main feed then, so the import should not empty it');
+    });
+
     test('Should use the current time when the row has no creation date', () {
       final subscription = UserSubscription.fromMap(row(verified: 1, inFeed: 1, createdAt: null));
 

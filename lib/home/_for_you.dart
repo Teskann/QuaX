@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/client/accounts.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/tweet/paginated_tweet_list.dart';
@@ -27,8 +30,26 @@ class ForYouTweets extends StatefulWidget {
 class _ForYouTweetsState extends State<ForYouTweets> with AutomaticKeepAliveClientMixin<ForYouTweets> {
   static const int pageSize = 20;
   int loadTweetsCounter = 0;
+  late final StreamSubscription<void> _accountsChanges;
+
   @override
   bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    _accountsChanges = accountsChanged.listen((_) => _loadOnceLoggedIn());
+  }
+
+  @override
+  void dispose() {
+    _accountsChanges.cancel();
+    super.dispose();
+  }
+
+  void _loadOnceLoggedIn() {
+    if (widget.feed.items.isEmpty) widget.feed.controller.refresh();
+  }
 
   void incrementLoadTweetsCounter() {
     ++loadTweetsCounter;

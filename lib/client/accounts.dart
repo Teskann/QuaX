@@ -75,14 +75,20 @@ Future<Map<dynamic, dynamic>?> pickAuthHeader() async {
 /// fresh one. It keeps the profile saved before when X gave none, as for a suspended account.
 Future<void> saveAccount(Account account) async {
   final replaced = (await getAccounts()).where((saved) => _isSameUser(saved, account)).toList();
-  for (final saved in replaced) {
-    await _secureStorage.delete(key: _accountKey(saved.id));
-  }
   final known = replaced.firstOrNull;
   await _writeAccount(account.screenName == null && known != null
       ? account.withProfile(screenName: known.screenName, name: known.name, pictureUrl: known.pictureUrl)
       : account);
+  for (final saved in replaced.where((saved) => saved.id != account.id)) {
+    await _secureStorage.delete(key: _accountKey(saved.id));
+  }
   await _changed();
+}
+
+/// Saves an [account] of a backup, unless it is logged in already: X may have ended the older session of the backup.
+Future<void> restoreAccount(Account account) async {
+  if ((await getAccounts()).any((saved) => _isSameUser(saved, account))) return;
+  await saveAccount(account);
 }
 
 bool _isSameUser(Account a, Account b) =>

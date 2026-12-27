@@ -44,7 +44,7 @@ void main() {
     final sent = <Uri>[];
     Twitter.client = FixtureTwitterClient({}, requestedUris: sent);
 
-    await pumpInApp(tester, withAppModels(FeedScreen(scrollController: FeedScrollController(), id: '-1', name: 'Feed')),
+    await pumpInApp(tester, withAppModels(FeedScreen(scrollController: FeedScrollController(), id: '-1', name: 'Feed'), followed: [flutterDev]),
         settle: false, prefs: {optionMediaDisableAutoload: true, optionKeepFeedOffset: true});
     await settleFeed(tester);
 

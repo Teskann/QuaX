@@ -1,6 +1,7 @@
 import 'package:dart_twitter_api/twitter_api.dart' show Media;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quax/database/entities.dart';
 import 'package:quax/database/repository.dart';
 import 'package:quax/group/feed_cache.dart';
 import 'package:quax/group/shown_feed_model.dart';
@@ -25,7 +26,7 @@ import '../fixtures.dart';
 import '../ui/pump_app.dart';
 
 /// Wraps [child] with the models tweet tiles and profiles read, as the app does.
-Widget withAppModels(Widget child) => MultiProvider(
+Widget withAppModels(Widget child, {List<Subscription> followed = const []}) => MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => ImportDataModel()),
         Provider(create: (_) => LikedTweetModel()),
@@ -36,7 +37,8 @@ Widget withAppModels(Widget child) => MultiProvider(
         Provider(create: (_) => ShownFeedHolder()),
         Provider(
             create: (context) =>
-                SubscriptionsModel(PrefService.of(context, listen: false), context.read<GroupsModel>())),
+                SubscriptionsModel(PrefService.of(context, listen: false), context.read<GroupsModel>())
+                  ..update(followed)),
       ],
       child: TweetContextScope(child: child),
     );

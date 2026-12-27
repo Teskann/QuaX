@@ -286,7 +286,12 @@ class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
     } catch (error) {
       final accountEndpoint = AccountEndpoint(account: accountKey(account), endpoint: endpointOf(chunk));
       // X may have got a request that timed out
-      if (reachedX || error is TimeoutException || error is AccountSuspendedException) _noteAttempt(chunk, error);
+      final attempted =
+          reachedX ||
+          error is TimeoutException ||
+          error is AccountSuspendedException ||
+          error is SessionRejectedException;
+      if (attempted) _noteAttempt(chunk, error);
       _noteError(chunk, accountEndpoint, error, loginId: account.id, sent: sent);
       return false;
     }

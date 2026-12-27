@@ -11,6 +11,7 @@ import 'package:quax/generated/l10n.dart';
 import 'package:quax/group/feed_cache.dart';
 import 'package:quax/group/feed_chunk.dart';
 import 'package:quax/group/feed_tweet_list.dart';
+import 'package:quax/group/refresh/shown_feed_id.dart';
 import 'package:quax/group/shown_feed_model.dart';
 import 'package:quax/subscriptions/users_model.dart';
 import 'package:quax/tweet/tweet_context_scope.dart';
@@ -76,7 +77,7 @@ class _SubscriptionGroupFeedState extends State<SubscriptionGroupFeed> {
   @override
   Widget build(BuildContext context) {
     if (widget.chunks.isEmpty) {
-      return const Scaffold(body: EmptyGroupFeed());
+      return Scaffold(body: EmptyGroupFeed(groupId: widget.group.id));
     }
     if (!_ready) {
       return const Scaffold(body: TweetsSkeletonPage());
@@ -97,12 +98,16 @@ class _SubscriptionGroupFeedState extends State<SubscriptionGroupFeed> {
 
 /// A feed with nothing to load. Without an account, nothing could load anyway, so the user is invited to add one.
 class EmptyGroupFeed extends StatelessWidget {
+  final String groupId;
   final Future<List<Account>> Function() accounts;
 
-  const EmptyGroupFeed({super.key, this.accounts = getAccounts});
+  const EmptyGroupFeed({super.key, required this.groupId, this.accounts = getAccounts});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      StreamBuilder(stream: accountsChanged, builder: (context, _) => _content(context));
+
+  Widget _content(BuildContext context) {
     return FutureBuilder<List<Account>>(
       future: accounts(),
       builder: (context, snapshot) {
@@ -118,7 +123,18 @@ class EmptyGroupFeed extends StatelessWidget {
                 prefix: (l10n) => l10n.unable_to_load_the_tweets_for_the_feed),
           ]);
         }
-        return Center(child: Text(L10n.of(context).this_group_contains_no_subscriptions));
+        final l10n = L10n.of(context);
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              groupId == followingFeedId
+                  ? l10n.no_subscriptions_try_searching_or_importing_some
+                  : l10n.this_group_contains_no_subscriptions,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        );
       },
     );
   }

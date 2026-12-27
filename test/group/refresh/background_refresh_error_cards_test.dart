@@ -8,6 +8,7 @@ import 'package:quax/catcher/exceptions.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/group/feed_chunk.dart';
+import 'package:quax/generated/l10n.dart';
 import 'package:quax/group/refresh/background_refresh_error_cards.dart';
 import 'package:quax/group/refresh/background_refresh_model.dart';
 import 'package:quax/group/refresh/background_refresh_state.dart';
@@ -161,6 +162,20 @@ void main() {
       for (final name in ['alice', 'bob']) {
         expect(find.text('𝕏 suspended your account (@$name)'), findsOneWidget, reason: 'Each one is appealed apart');
       }
+    });
+
+    testWidgets('Should offer to log in again on each account whose session expired', (tester) async {
+      await _pump(
+        tester,
+        BackgroundRefreshState(
+          accountErrors: {
+            for (final name in ['alice', 'bob']) name: _failure(SessionRejectedException(name), account: name),
+          },
+        ),
+      );
+
+      expect(find.text(L10n.current.log_in_again), findsNWidgets(2), reason: 'Each account needs its own login');
+      expect(find.text('@alice'), findsNothing, reason: 'The title already names the account');
     });
 
     testWidgets('F58 Should offer Retry, which sends the request again', (tester) async {

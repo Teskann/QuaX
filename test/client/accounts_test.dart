@@ -22,6 +22,17 @@ void main() {
             'picked again, while the other accounts stay');
   });
 
+  test('Should keep the session of an account already logged in when a backup holds an older one', () async {
+    await saveAccount(account('working-session', 'alice'));
+
+    await restoreAccount(account('older-session', 'Alice'));
+    await restoreAccount(account('other', 'bob'));
+
+    final ids = (await getAccounts()).map((a) => a.id);
+    expect(ids, unorderedEquals(['working-session', 'other']),
+        reason: 'X may have ended the session of the backup, so only the missing accounts should come from it');
+  });
+
   test('Should keep the name of an account suspended since when logging in again with it', () async {
     await saveAccount(Account(id: 'stale-session', authHeader: '{}', screenName: 'alice', name: 'Alice', userId: '42'));
 

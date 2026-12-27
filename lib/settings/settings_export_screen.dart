@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_file_dialog/flutter_file_dialog.dart';
+import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/saved/liked_tweet_model.dart';
 import 'package:quax/saved/saved_tweet_folder_model.dart';
@@ -135,6 +136,23 @@ class _SettingsExportScreenState extends State<SettingsExportScreen> {
                 await savedTweetFolderModel.listFolders();
 
                 await likedTweetModel.listLikedTweets();
+
+                // The stores keep their errors, and the backup would silently miss what could not be read
+                final stores = <Store<Object>>[
+                  groupModel,
+                  subscriptionsModel,
+                  savedTweetModel,
+                  savedTweetFolderModel,
+                  likedTweetModel,
+                ];
+                if (stores.any((store) => store.triple.error != null)) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(L10n.of(context).something_broke_in_fritter)),
+                    );
+                  }
+                  return;
+                }
 
                 // TODO: Check exporting
                 var settings = _exportSettings ? prefs.toMap() : null;
