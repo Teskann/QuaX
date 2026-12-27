@@ -1,6 +1,6 @@
 import 'package:dart_twitter_api/twitter_api.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:quax/tweet/_card_frame.dart';
+import 'package:quax/tweet/attachment_block.dart';
 import 'package:quax/tweet/_media.dart';
 
 /// Unified card of type image_carousel_website, eg https://x.com/UEFA/status/2082854732020760880
@@ -40,12 +40,12 @@ class ImageCarouselCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return WebsiteCard(
-      uri: uri,
+    return LinkCard(
+      url: uri,
       media: TweetMedia(
           media: media, username: username, sensitive: false, margin: EdgeInsets.zero, borderRadius: BorderRadius.zero),
       title: title,
-      subtitle: subtitle,
+      site: subtitle,
     );
   }
 }

@@ -1,4 +1,4 @@
-import 'package:dart_twitter_api/twitter_api.dart' show Media;
+import 'package:dart_twitter_api/twitter_api.dart' show Url, Media;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quax/database/entities.dart';
@@ -14,6 +14,7 @@ import 'package:quax/import_data_model.dart';
 import 'package:quax/saved/liked_tweet_model.dart';
 import 'package:quax/saved/saved_tweet_model.dart';
 import 'package:quax/subscriptions/users_model.dart';
+import 'package:quax/tweet/_card.dart';
 import 'package:quax/tweet/_expandable_tweet_text.dart';
 import 'package:quax/tweet/_media.dart';
 import 'package:quax/tweet/conversation.dart';
@@ -143,11 +144,40 @@ Future<void> pumpScreen(WidgetTester tester, Widget screen,
   await pumpUntilLoaded(tester);
 }
 
+/// Runs [draw] without the reports of overflow: the test font is wider than the real one.
+Future<void> ignoringOverflow(Future<void> Function() draw) async {
+  final onError = FlutterError.onError;
+  FlutterError.onError = (details) {
+    if (!details.exceptionAsString().contains('overflowed')) onError?.call(details);
+  };
+  try {
+    await draw();
+  } finally {
+    FlutterError.onError = onError;
+  }
+}
+
+/// Taps the tab [label], brought on the screen first as the tabs may scroll.
+Future<void> tapTab(WidgetTester tester, String label) async {
+  final tab = find.descendant(of: find.byType(TabBar), matching: find.text(label));
+  await tester.ensureVisible(tab);
+  await tester.pump();
+  await tester.tap(tab);
+}
+
 /// Draws enough frames for the requests a screen chains to complete.
 Future<void> pumpUntilLoaded(WidgetTester tester) async {
   for (var i = 0; i < 5; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
+}
+
+bool _isShownByCard(Url url, TweetWithCard tweet) {
+  final card = tweet.card;
+  if (card == null || card['url'] != url.url) return false;
+  final text = tweet.noteText ?? tweet.fullText ?? '';
+  return RegExp('/i/(grok/share|spaces|communities)/').hasMatch(url.expandedUrl ?? '') ||
+      isLinkPreview(card['name']) && text.trimRight().endsWith(url.url!);
 }
 
 /// The texts a tweet should make tappable, read from its entities. A card shows the link to what it embeds itself.
@@ -157,7 +187,7 @@ List<String> _entityLinks(TweetWithCard tweet) {
     ...?entities?.hashtags?.map((hashtag) => '#${hashtag.text}'),
     ...?entities?.userMentions?.map((mention) => '@${mention.screenName}'),
     ...?entities?.urls
-        ?.where((url) => tweet.card == null || !(url.expandedUrl ?? '').contains('/i/grok/share/'))
+        ?.where((url) => !_isShownByCard(url, tweet))
         .map((url) => url.displayUrl ?? ''),
   ];
 }
@@ -167,7 +197,7 @@ void expectEveryTweetRendered(List<TweetChain> chains) {
   for (final tweet in tweetsOf(chains).where((tweet) => tweet.isTombstone != true)) {
     final id = tweet.idStr!;
     final shown = tweet.retweetedStatusWithCard ?? tweet;
-    expect(find.descendant(of: tweetTile(id), matching: find.text('@${shown.user?.screenName}')), findsWidgets,
+    expect(find.descendant(of: tweetTile(id), matching: find.textContaining('@${shown.user?.screenName}')), findsWidgets,
         reason: 'Tweet $id should show the handle of its author');
     expect(visibleText(id), isNot(matches(RegExp('&(amp|lt|gt);'))),
         reason: 'Tweet $id should read with its HTML entities unescaped');

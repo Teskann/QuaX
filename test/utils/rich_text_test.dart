@@ -15,11 +15,11 @@ TweetWithCard _spaceTweet() => TweetWithCard.fromGraphqlJson(fixturesOf('AudioSp
     .firstWhere((post) => (post['legacy']?['entities']?['urls'] as List? ?? const [])
         .any((url) => '${url['expanded_url']}'.contains('/i/spaces/'))));
 
-Future<String> _shownText(WidgetTester tester, TweetWithCard tweet, {required bool hideCardUrls}) async {
+Future<String> _shownText(WidgetTester tester, TweetWithCard tweet, {required bool hideCardUrls, bool preview = false}) async {
   late List<RichTextPart> parts;
   await tester.pumpWidget(Builder(builder: (context) {
     parts = buildRichText(context, tweet.fullText!, tweet.entities,
-        cardUrl: hideCardUrls ? (tweet.card?['url'] as String?) : null);
+        cardUrl: hideCardUrls ? (tweet.card?['url'] as String?) : null, cardPreviewsLink: preview);
     return const SizedBox();
   }));
   return TextSpan(children: displayRichText(parts, const TextStyle())).toPlainText();
@@ -48,6 +48,26 @@ void main() {
 
     expect(await _shownText(tester, tweet, hideCardUrls: true), contains('flutter.dev'),
         reason: 'Only the links to what the card shows are dropped');
+  });
+
+  testWidgets('Should drop the link that ends a post when its card is a preview of it', (tester) async {
+    final tweet = detailTweet(_summaryCardTweet);
+    final link = tweet.entities!.urls!.single;
+    tweet.fullText = 'Read this ${link.url}';
+    tweet.entities!.urls = [link..indices = [10, 10 + link.url!.length]];
+    tweet.entities!.hashtags = [];
+    tweet.entities!.userMentions = [];
+
+    expect(await _shownText(tester, tweet, hideCardUrls: true, preview: true), isNot(contains('flutter.dev')),
+        reason: 'The preview below the text already leads there');
+    expect(await _shownText(tester, tweet, hideCardUrls: true), contains('flutter.dev'),
+        reason: 'A card that is no preview may not open the link, which would be lost');
+  });
+
+  testWidgets('Should keep a link in the middle of the text, even with its preview below', (tester) async {
+    expect(await _shownText(tester, detailTweet(_summaryCardTweet), hideCardUrls: true, preview: true),
+        contains('flutter.dev'),
+        reason: 'Dropping it would leave a hole in the sentence');
   });
 
   testWidgets('Should drop the link of a space when its card shows it', (tester) async {

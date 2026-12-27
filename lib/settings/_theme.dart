@@ -1,66 +1,41 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:pref/pref.dart';
-import 'package:quax/utils/iterables.dart';
+import 'package:quax/ui/choice_pref.dart';
 import 'package:quax/ui/labeled_pref.dart';
-
-/// The theme colors offered to the user
-Iterable<MapEntry<String, Color>> get selectableThemeColors =>
-    themeColors.entries.getRange(0, themeColors.values.length - 1);
-
-String themeColorName(String key) => key == 'accent' ? 'Accent' : toBeginningOfSentenceCase(key)!;
+import 'package:quax/ui/theme_color_picker.dart';
 
 class SettingsThemeFragment extends StatelessWidget {
   const SettingsThemeFragment({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final BasePrefService prefs = PrefService.of(context);
-
     return Scaffold(
       appBar: AppBar(title: Text(L10n.current.theme)),
       body: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        child: ListView(children: [
-          PrefDropdown(fullWidth: false, title: Text(L10n.of(context).theme_mode), pref: optionThemeMode, items: [
-            DropdownMenuItem(
-              value: 'system',
-              child: Text(L10n.of(context).system),
+        child: ListView(
+          children: [
+            ChoicePref<String>(
+              title: L10n.of(context).theme_mode,
+              pref: optionThemeMode,
+              choices: {
+                'system': L10n.of(context).system,
+                'light': L10n.of(context).light,
+                'dark': L10n.of(context).dark,
+              },
             ),
-            DropdownMenuItem(
-              value: 'light',
-              child: Text(L10n.of(context).light),
+            ListTile(
+              title: Text(L10n.of(context).color),
+              subtitle: const Padding(padding: EdgeInsets.only(top: 12, bottom: 8), child: ThemeColorPicker()),
             ),
-            DropdownMenuItem(
-              value: 'dark',
-              child: Text(L10n.of(context).dark),
+            const TrueBlackPref(),
+            LabeledPref(
+              child: PrefSwitch(title: Text(L10n.of(context).show_navigation_labels), pref: optionShowNavigationLabels),
             ),
-          ]),
-          PrefDropdown(title: Text(L10n.of(context).theme), fullWidth: false, pref: optionThemeColor, items: [
-            DropdownMenuItem(value: 'accent', child: Text(themeColorName('accent'))),
-            ...selectableThemeColors.map(
-                (scheme) => DropdownMenuItem(value: scheme.key, child: Text(themeColorName(scheme.key))))
-          ]),
-          const TrueBlackPref(),
-          LabeledPref(
-            child: PrefSwitch(
-              title: Text(L10n.of(context).true_black_tweet_cards),
-              pref: optionThemeTrueBlackTweetCards,
-              disabled: !prefs.get(optionThemeTrueBlack),
-              subtitle: Text(
-                L10n.of(context).use_true_black_for_tweet_cards,
-              ),
-            ),
-          ),
-          LabeledPref(
-            child: PrefSwitch(
-              title: Text(L10n.of(context).show_navigation_labels),
-              pref: optionShowNavigationLabels,
-            ),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -70,20 +45,11 @@ class TrueBlackPref extends StatelessWidget {
   const TrueBlackPref({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final BasePrefService prefs = PrefService.of(context);
-
-    return LabeledPref(
-      child: PrefSwitch(
-        title: Text(L10n.of(context).true_black),
-        pref: optionThemeTrueBlack,
-        subtitle: Text(
-          L10n.of(context).use_true_black_for_the_dark_mode_theme,
-        ),
-        onChange: (bool changeValue) {
-          prefs.set(optionThemeTrueBlackTweetCards, changeValue);
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LabeledPref(
+    child: PrefSwitch(
+      title: Text(L10n.of(context).true_black),
+      pref: optionThemeTrueBlack,
+      subtitle: Text(L10n.of(context).use_true_black_for_the_dark_mode_theme),
+    ),
+  );
 }

@@ -9,6 +9,7 @@ import 'package:quax/generated/l10n.dart';
 import 'package:quax/saved/saved_tab_order.dart';
 import 'package:quax/saved/saved_tweet_folder_model.dart';
 import 'package:quax/saved/saved_tweet_model.dart';
+import 'package:quax/ui/confirm.dart';
 import 'package:quax/ui/list_sheet.dart';
 
 /// Opens the "save to folder" bottom sheet for a post, saving it first if needed.
@@ -84,10 +85,8 @@ class _SaveToFolderSheet extends StatelessWidget {
         var ordered = foldersInTabOrder(folders, PrefService.of(context, listen: false).get(optionSavedTabOrder));
 
         return ListSheet(
-          icon: Icons.bookmark_add_outlined,
           title: L10n.of(context).save_to_folder,
           footer: ListTile(
-            contentPadding: listSheetTilePadding,
             leading: const Icon(Icons.create_new_folder_outlined),
             title: Text(L10n.of(context).create_new_folder),
             onTap: () => _createAndFile(context),
@@ -116,7 +115,6 @@ class _FolderTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      contentPadding: listSheetTilePadding,
       title: Text(label),
       trailing: selected ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary) : null,
       onTap: onTap,
@@ -138,19 +136,16 @@ Future<bool> showDeleteFolderDialog(
     BuildContext context, SavedTweetFolderModel folderModel, SavedTweetFolder folder) async {
   var savedModel = context.read<SavedTweetModel>();
 
-  var confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(L10n.of(context).delete_folder),
-      content: Text(L10n.of(context).delete_folder_description),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(L10n.of(context).cancel)),
-        TextButton(onPressed: () => Navigator.pop(context, true), child: Text(L10n.of(context).delete)),
-      ],
-    ),
+  final l10n = L10n.of(context);
+  final confirmed = await confirm(
+    context,
+    title: l10n.delete_folder,
+    content: l10n.delete_folder_description,
+    cancelLabel: l10n.cancel,
+    confirmLabel: l10n.delete,
   );
 
-  if (confirmed != true) {
+  if (!confirmed) {
     return false;
   }
 
@@ -215,7 +210,7 @@ class _EditFolderDialogState extends State<_EditFolderDialog> {
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(L10n.of(context).cancel)),
-        TextButton(
+        FilledButton(
             onPressed: _submit,
             child: Text(widget.existing == null ? L10n.of(context).create : L10n.of(context).save)),
       ],

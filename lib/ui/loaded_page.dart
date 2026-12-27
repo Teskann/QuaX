@@ -1,6 +1,6 @@
-import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/skeleton_builder.dart';
 import 'package:quax/utils/loaded_store.dart';
 
 /// A page that first loads what it shows, such as a community or a list. It shows [skeleton] while it loads,
@@ -35,7 +35,7 @@ class _LoadedPageState<T extends Object> extends State<LoadedPage<T>> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ScopedBuilder<LoadedStore<T>, T>.transition(
+      body: SkeletonBuilder<LoadedStore<T>, T>(
         store: _store,
         onLoading: (_) => widget.skeleton,
         onError: (_, error) =>

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/release_notes/release_notes.dart';
 import 'package:quax/release_notes/release_notes_card.dart';
+import 'package:quax/ui/link_style.dart';
 
 import '../ui/pump_app.dart';
 
@@ -52,9 +53,9 @@ void main() {
 
     expect(links.map((link) => link.text), ['#311', '@quax-bot', '@github-actions[bot]'],
         reason: 'The issue numbers and the GitHub accounts, whole, should be the only links');
-    final accent = Theme.of(tester.element(find.byType(ReleaseNotesCard))).colorScheme.primary;
-    expect(links.map((link) => link.style?.color), everyElement(accent),
-        reason: 'The links should take the accent color of the app');
+    final context = tester.element(find.byType(ReleaseNotesCard));
+    expect(links.map((link) => link.style), everyElement(linkStyle(context)),
+        reason: 'The links should look the same as in the posts');
     expect(
         opened,
         [

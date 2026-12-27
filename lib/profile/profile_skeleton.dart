@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/profile/media_grid/media_grid_skeleton.dart';
+import 'package:quax/profile/profile.dart';
 import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/skeleton.dart';
 import 'package:quax/ui/skeleton_tabs.dart';
@@ -13,7 +14,7 @@ class ProfileSkeleton extends StatelessWidget {
   const ProfileSkeleton({super.key, required this.tab});
 
   @override
-  Widget build(BuildContext context) => tab == ProfileTabs.media
+  Widget build(BuildContext context) => tab == ProfileTabs.media || tab == ProfileTabs.photos
       ? const SkeletonPage(MediaGridSkeleton(), header: _Header(), count: 1)
       : const TweetsSkeletonPage(header: _Header());
 }
@@ -31,7 +32,7 @@ class _Header extends StatelessWidget {
           children: [
             Bone(height: bannerHeight, width: double.infinity),
             const Padding(padding: EdgeInsets.fromLTRB(16, 48, 16, 8), child: _About()),
-            const SkeletonTabs(count: 4),
+            SkeletonTabs(count: profileTabs.length),
           ],
         ),
         Positioned(

@@ -12,6 +12,8 @@ import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/tweet/_video_controls.dart';
 import 'package:quax/tweet/video_controller_pool.dart';
+import 'package:quax/ui/play_symbol.dart';
+import 'package:quax/ui/sized_image.dart';
 import 'package:quax/tweet/video_player_budget.dart';
 import 'package:quax/tweet/video_quality.dart';
 import 'package:quax/tweet/video_wakelock.dart';
@@ -40,8 +42,9 @@ class TweetVideoMetadata {
   final double aspectRatio;
   final String? imageUrl;
   final Future<TweetVideoUrls> Function() streamUrlsBuilder;
+  final Duration? duration;
 
-  TweetVideoMetadata(this.aspectRatio, this.imageUrl, this.streamUrlsBuilder);
+  TweetVideoMetadata(this.aspectRatio, this.imageUrl, this.streamUrlsBuilder, {this.duration});
 
   static Future<TweetVideoUrls> Function() streamUrlsBuilderFromVariants(List<Variant> variants) {
     // Use the progressive MP4 variants (highest bitrate first), not X's HLS
@@ -84,7 +87,10 @@ class TweetVideoMetadata {
     var variants = media.videoInfo?.variants ?? [];
     var imageUrl = media.mediaUrlHttps!;
 
-    return TweetVideoMetadata(aspectRatio, imageUrl, streamUrlsBuilderFromVariants(variants));
+    final durationMillis = media.videoInfo?.durationMillis;
+
+    return TweetVideoMetadata(aspectRatio, imageUrl, streamUrlsBuilderFromVariants(variants),
+        duration: durationMillis == null ? null : Duration(milliseconds: durationMillis));
   }
 }
 
@@ -130,6 +136,7 @@ class _TweetVideoState extends State<TweetVideo> with WidgetsBindingObserver {
   bool _prefBackground = true;
   final Key _visibilityKey = UniqueKey();
   final GlobalKey _playerKey = GlobalKey();
+  final GlobalKey _centerKey = GlobalKey();
   double _visibleFraction = 0.0;
   bool _visibilityReported = false;
   bool _assumedVisible = false;
@@ -507,8 +514,8 @@ class _TweetVideoState extends State<TweetVideo> with WidgetsBindingObserver {
               alignment: Alignment.center,
               children: [
                 if (widget.metadata.imageUrl != null)
-                  Image.network(widget.metadata.imageUrl!, fit: BoxFit.cover),
-                if (!widget.disableControls) const Center(child: CircularProgressIndicator()),
+                  SizedImage(widget.metadata.imageUrl!),
+                if (!widget.disableControls) Center(child: _center(const VideoSpinner())),
                 // A GIF shown static (still buffering, or no decoder available)
                 // gets a "GIF" label; it fades out with the poster once it plays.
                 if (widget.disableControls)
@@ -569,6 +576,9 @@ class _TweetVideoState extends State<TweetVideo> with WidgetsBindingObserver {
         _evicted = false;
       });
 
+  /// The play button of the poster or its loading, which crossfade as one replaces the other.
+  Widget _center(Widget child) => PlaySymbolSwitcher(key: _centerKey, child: child);
+
   Widget _buildTapToPlay() {
     return GestureDetector(
       onTap: _requestPlay,
@@ -579,15 +589,10 @@ class _TweetVideoState extends State<TweetVideo> with WidgetsBindingObserver {
           alignment: Alignment.center,
           children: [
             if (widget.metadata.imageUrl != null)
-              Positioned.fill(child: Image.network(widget.metadata.imageUrl!, fit: BoxFit.cover)),
-            FritterCenterPlayButton(
-              backgroundColor: Colors.black54,
-              iconColor: Colors.white,
-              show: true,
-              isPlaying: false,
-              isFinished: false,
-              onPressed: _requestPlay,
-            ),
+              Positioned.fill(child: SizedImage(widget.metadata.imageUrl!)),
+            _center(PosterPlayButton(onPressed: _requestPlay)),
+            if (widget.metadata.duration case final duration?)
+              Positioned(left: 10, bottom: 10, child: VideoTime(duration)),
           ],
         ),
       ),
@@ -607,8 +612,8 @@ class _TweetVideoState extends State<TweetVideo> with WidgetsBindingObserver {
         alignment: Alignment.center,
         children: [
           if (widget.metadata.imageUrl != null)
-            Positioned.fill(child: Image.network(widget.metadata.imageUrl!, fit: BoxFit.cover)),
-          if (loading) const CircularProgressIndicator(),
+            Positioned.fill(child: SizedImage(widget.metadata.imageUrl!)),
+          if (loading) _center(const VideoSpinner()),
           if (!loading) const Positioned(left: 6, bottom: 6, child: GifBadge()),
         ],
       ),
@@ -639,11 +644,11 @@ class _TweetVideoState extends State<TweetVideo> with WidgetsBindingObserver {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.error_outline, color: Colors.white, size: 48),
-                      const SizedBox(height: 12),
+                      Icon(Icons.error_outline, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 32),
+                      const SizedBox(height: 8),
                       Text(L10n.of(context).failed_to_load_video),
                       const SizedBox(height: 12),
-                      ElevatedButton(
+                      FilledButton(
                         onPressed: _restartVideo,
                         child: Text(L10n.of(context).restart_video_player),
                       ),

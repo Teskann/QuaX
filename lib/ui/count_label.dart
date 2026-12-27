@@ -10,10 +10,7 @@ class CountLabel extends StatelessWidget {
   final int count;
   final String label;
 
-  /// Shows the number in the main color, to say that the label can be tapped.
-  final bool tappable;
-
-  const CountLabel({super.key, required this.count, required this.label, this.tappable = false});
+  const CountLabel({super.key, required this.count, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +20,7 @@ class CountLabel extends StatelessWidget {
         children: [
           TextSpan(
             text: formatCount(count),
-            style: TextStyle(fontWeight: FontWeight.bold, color: tappable ? theme.colorScheme.primary : null),
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           TextSpan(text: ' $label'),
         ],

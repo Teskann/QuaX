@@ -1,27 +1,18 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:pref/pref.dart';
-import 'package:quax/constants.dart';
 
-bool _hasTrueBlackCards(BuildContext context) {
-  final prefs = PrefService.of(context);
-  return Theme.of(context).brightness == Brightness.dark &&
-      prefs.get(optionThemeTrueBlack) &&
-      prefs.get(optionThemeTrueBlackTweetCards);
-}
+const postSideGap = 16.0;
+const postTopGap = 12.0;
+const postAvatarSize = 40.0;
+const postAvatarGap = 12.0;
+const postTextStart = postSideGap + postAvatarSize + postAvatarGap;
+const postActionIconSize = 18.0;
+const postTextStyle = TextStyle(fontSize: 15, height: 1.5);
+const largePostTextSize = 18.0;
 
-Color? tweetCardColor(BuildContext context) {
-  if (_hasTrueBlackCards(context)) return Colors.black;
-  final theme = Theme.of(context);
-  final colorScheme = ColorScheme.fromSeed(seedColor: theme.colorScheme.primary, brightness: theme.brightness);
-  return ThemeData(colorScheme: colorScheme).cardColor;
-}
-
-/// A line between two posts, drawn only when their cards are as black as the page.
+/// The line between two posts.
 class TweetSeparator extends StatelessWidget {
   const TweetSeparator({super.key});
 
   @override
-  Widget build(BuildContext context) => _hasTrueBlackCards(context)
-      ? Divider(height: 0, thickness: 1, color: Theme.of(context).colorScheme.surfaceBright.withAlpha(150))
-      : const SizedBox.shrink();
+  Widget build(BuildContext context) => const Divider(height: 1, thickness: 1);
 }

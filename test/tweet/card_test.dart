@@ -7,9 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/tweet/_card.dart';
+import 'package:quax/tweet/attachment_block.dart';
 import 'package:quax/tweet/_expandable_tweet_text.dart';
 import 'package:quax/tweet/_grok_card.dart';
 import 'package:quax/tweet/_media.dart';
+import 'package:quax/tweet/_video.dart';
+import 'package:quax/ui/sized_image.dart';
 import 'package:quax/user.dart';
 
 import '../ui/fake_images.dart';
@@ -160,6 +163,37 @@ void main() {
       expect(find.text(details['title']['content']), findsOneWidget, reason: 'The title of the page should be shown');
       expect(find.text(details['subtitle']['content']), findsOneWidget, reason: 'The site it leads to should be shown');
     });
+  });
+
+  testWidgets('Should show the picture of a broadcast in a quote, not a player', (tester) async {
+    const picture = 'https://pbs.twimg.com/broadcast.jpg';
+    final card = {
+      'name': '745291183405076480:broadcast',
+      'binding_values': {
+        'card_url': {'string_value': 'https://t.co/live'},
+        'broadcast_thumbnail_large': {
+          'image_value': {'url': picture},
+        },
+        for (final MapEntry(:key, :value) in {
+          'media_key': 'key',
+          'width': '1280',
+          'height': '720',
+          'title': 'Live now',
+        }.entries)
+          'broadcast_$key': {'string_value': value},
+        'broadcaster_username': {'string_value': 'quax_tests'},
+      },
+    };
+    await pumpInApp(
+      tester,
+      withAppModels(AttachmentBlock(child: TweetCard(tweet: grok, card: card))),
+      settle: false,
+    );
+
+    expect(find.text('Live now'), findsOneWidget, reason: 'The title of the broadcast should be shown');
+    expect(find.byType(TweetVideo), findsNothing, reason: 'A player does not fit in the small picture of a quoted link');
+    expect(tester.widget<SizedImage>(find.byType(SizedImage)).url, picture,
+        reason: 'The picture of the broadcast should stand for it');
   });
 
   group('Polls with images', () {

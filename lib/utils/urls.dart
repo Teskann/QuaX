@@ -45,7 +45,15 @@ Future<void> openUri(BuildContext context, String uri) async {
 
 sealed class UriParseResult {}
 
-enum ProfileTabs { posts, postsAndReplies, media, saved }
+enum ProfileTabs {
+  posts,
+  postsAndReplies,
+
+  /// The videos. Its name is the one the settings kept while the photos were in the same tab
+  media,
+  photos,
+  saved,
+}
 
 class ProfileUriInfo extends UriParseResult {
   String screenName;

@@ -3,10 +3,7 @@ import 'package:material_ui/material_ui.dart';
 const optionDisableAnimations = 'accessibility.disable_animations';
 const optionTextScaleFactor = 'accessibility.text_scale_factor';
 
-const optionWizardCompleted = 'option.wizard_completed';
-
 const optionDisableScreenshots = 'disable_screenshots';
-const optionHelloLastBuild = 'hello.last_build';
 
 const optionHomePages = 'home.pages';
 const optionHomeInitialTab = 'home.initial_tab';
@@ -63,19 +60,31 @@ const optionDefaultProfileTab = 'subscription.default_tab';
 const optionThemeMode = 'theme.mode';
 const optionThemeColor = 'theme.color';
 const optionThemeTrueBlack = 'theme.true_black';
-const optionThemeTrueBlackTweetCards = 'theme.true_black_tweet_cards';
 const optionShowNavigationLabels = 'theme.show_navigation_labels';
 const optionUseAbsoluteTimestamp = "option.absolute_timestamp";
 
-const themeColors = {
-  'red': Colors.red,
-  'orange': Colors.orange,
-  'yellow': Colors.yellow,
-  'green': Colors.green,
-  'blue': Colors.blue,
-  'indigo': Colors.indigo,
-  'violet': Color.fromARGB(255, 128, 0, 255),
-};
+const twitterBlue = Color(0xFF1D9BF0);
+
+/// The accent colors to pick from. All but white are as light as [twitterBlue], so that white text reads the same on them.
+enum AccentColor {
+  blue(twitterBlue),
+  green(Color(0xFF06AB58)),
+  turquoise(Color(0xFF0AA6A0)),
+  indigo(Color(0xFF7B8BFF)),
+  violet(Color(0xFFB377FF)),
+  pink(Color(0xFFF75CA3)),
+  red(Color(0xFFFF5E5B)),
+  orange(Color(0xFFF26E04)),
+  yellow(Color(0xFFBC8E09)),
+  white(Colors.white);
+
+  const AccentColor(this.color);
+
+  final Color color;
+
+  /// The color saved under [name], or the default one.
+  static AccentColor named(String? name) => values.asNameMap()[name] ?? blue;
+}
 
 const optionTweetsHideSensitive = 'tweets.hide_sensitive';
 const optionTweetActions = 'tweets.actions';

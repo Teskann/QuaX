@@ -4,6 +4,7 @@ import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/database/repository.dart';
 import 'package:logging/logging.dart';
+import 'package:sqflite/sqflite.dart';
 
 class SavedTweetModel extends Store<List<SavedTweet>> {
   static final log = Logger('SavedTweetModel');
@@ -65,16 +66,14 @@ class SavedTweetModel extends Store<List<SavedTweet>> {
   Future<void> saveTweet(String id, String? user, Map<String, dynamic> content, {String? folderId}) async {
     log.info('Saving tweet with the ID $id');
 
-    await execute(() async {
-      var database = await Repository.writable();
+    var database = await Repository.writable();
+    var encodedContent = jsonEncode(content);
 
-      var encodedContent = jsonEncode(content);
-
-      await database.insert(
-          tableSavedTweet, {'id': id, 'user_id': user, 'content': encodedContent, 'folder_id': folderId});
-      state.add(SavedTweet(id: id, user: user, content: encodedContent, folderId: folderId));
-
-      return state;
-    });
+    await database.insert(tableSavedTweet, {'id': id, 'user_id': user, 'content': encodedContent, 'folder_id': folderId},
+        conflictAlgorithm: ConflictAlgorithm.replace);
+    update([
+      SavedTweet(id: id, user: user, content: encodedContent, folderId: folderId),
+      ...state.where((e) => e.id != id)
+    ], force: true);
   }
 }

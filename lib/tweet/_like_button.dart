@@ -3,7 +3,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/generated/l10n.dart';
-import 'package:quax/tweet/tweet.dart';
+import 'package:quax/tweet/_footer_button.dart';
 
 /// The footer "like" heart, with the full X-style burst: a ring expands out of
 /// the heart, then a spray of coloured confetti bursts and fades, while the
@@ -22,7 +22,7 @@ class LikeButton extends StatefulWidget {
 }
 
 class _LikeButtonState extends State<LikeButton> with SingleTickerProviderStateMixin {
-  static const double _iconSize = 20;
+  static const double _iconSize = 18;
   static const double _burstSize = 46;
 
   late final AnimationController _controller =
@@ -51,9 +51,8 @@ class _LikeButtonState extends State<LikeButton> with SingleTickerProviderStateM
     var scheme = Theme.of(context).colorScheme;
     var ringColor = widget.isLiked ? (widget.color ?? scheme.primary) : widget.color;
 
-    return TextButton.icon(
+    return FooterButton(
       onPressed: _handleTap,
-      style: footerButtonStyle,
       icon: SizedBox(
         width: _iconSize,
         height: _iconSize,
@@ -62,7 +61,7 @@ class _LikeButtonState extends State<LikeButton> with SingleTickerProviderStateM
           alignment: Alignment.center,
           children: [
             Positioned(
-              // Centre the larger burst canvas over the 20px icon without shifting layout.
+              // Centre the larger burst canvas over the icon without shifting layout.
               left: (_iconSize - _burstSize) / 2,
               top: (_iconSize - _burstSize) / 2,
               child: IgnorePointer(
@@ -82,7 +81,8 @@ class _LikeButtonState extends State<LikeButton> with SingleTickerProviderStateM
           ],
         ),
       ),
-      label: Text(widget.label, style: TextStyle(color: widget.color, fontSize: 14)),
+      label: widget.label,
+      color: widget.color,
     );
   }
 }

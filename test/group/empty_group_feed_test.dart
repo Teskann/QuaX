@@ -4,6 +4,7 @@ import 'package:quax/client/accounts.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/group/_feed.dart';
 import 'package:quax/group/refresh/shown_feed_id.dart';
+import 'package:quax/ui/errors.dart';
 
 import '../ui/pump_app.dart';
 
@@ -25,6 +26,15 @@ void main() {
     expect(find.text('This group contains no subscriptions!'), findsOneWidget,
         reason: 'With an account, subscribing is all the feed needs');
     expect(find.text('Add account'), findsNothing, reason: 'There is no account problem to report');
+  });
+
+  testWidgets('Should show the card right below the bar of the feed', (tester) async {
+    tester.view.padding = const FakeViewPadding(top: 150);
+    addTearDown(tester.view.reset);
+    await pumpInApp(tester, EmptyGroupFeed(groupId: 'g1', accounts: () async => []));
+
+    expect(tester.getTopLeft(find.byType(ErrorCard)).dy, 0,
+        reason: 'The bar above already leaves room for the status bar');
   });
 
   testWidgets('Should invite to follow someone when Following is empty', (tester) async {

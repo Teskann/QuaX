@@ -4,7 +4,6 @@ import 'dart:developer';
 import 'dart:io';
 import 'dart:math' show Random;
 
-import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_portal/flutter_portal.dart';
@@ -30,7 +29,7 @@ import 'package:quax/group/group_model.dart';
 import 'package:quax/group/group_screen.dart';
 import 'package:quax/group/refresh/background_refresh_model.dart';
 import 'package:quax/group/refresh/shown_feed_id.dart';
-import 'package:quax/home/_feed.dart';
+import 'package:quax/home/home_feeds.dart';
 import 'package:quax/home/home_model.dart';
 import 'package:quax/home/home_screen.dart';
 import 'package:quax/import_data_model.dart';
@@ -44,6 +43,7 @@ import 'package:quax/saved/saved_tweet_model.dart';
 import 'package:quax/search/search.dart';
 import 'package:quax/search/search_model.dart';
 import 'package:quax/settings/_home.dart';
+import 'package:quax/settings/media_quality_migration.dart';
 import 'package:quax/settings/settings.dart';
 import 'package:quax/settings/settings_export_screen.dart';
 import 'package:quax/status.dart';
@@ -53,7 +53,9 @@ import 'package:quax/tweet/_video.dart';
 import 'package:quax/ui/discord_popup.dart';
 import 'package:quax/ui/back_interceptors.dart';
 import 'package:quax/ui/confirm.dart';
+import 'package:quax/ui/app_theme.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/page_transitions.dart';
 import 'package:logging/logging.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
@@ -99,7 +101,7 @@ Future<void> checkForUpdates(BuildContext context) async {
                   child: Text(L10n.of(context).dismiss),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
-                TextButton(
+                FilledButton(
                   child: Text(L10n.of(context).view_on_github),
                   onPressed: () async {
                     await openUri(context, map['html_url']);
@@ -171,24 +173,6 @@ void setTimeagoLocales() {
   timeago.setLocaleMessages('zh', timeago.ZhMessages());
 }
 
-// One-time split of the former single "media size" pref into separate image and
-// video quality settings, plus a data-saver toggle for its old "disabled" value.
-Future<void> _migrateMediaQualityPrefs(BasePrefService prefs) async {
-  if (prefs.get<bool>(optionMediaQualitySplitMigrated) ?? false) {
-    return;
-  }
-
-  final previous = prefs.get<String>(optionImageQuality);
-  final disabled = previous == 'disabled';
-  // The old "disabled" value carried no real quality, so fall back to Maximum.
-  final quality = disabled ? 'large' : (previous ?? 'medium');
-
-  await prefs.set(optionMediaDisableAutoload, disabled);
-  await prefs.set(optionImageQuality, quality);
-  await prefs.set(optionMediaVideoQuality, quality);
-  await prefs.set(optionMediaQualitySplitMigrated, true);
-}
-
 // Runs before _decideOnboarding: a stored onboarding means an install upgraded from the fixed bar.
 Future<void> _migrateTweetActionsPrefs(BasePrefService prefs) async {
   if ((prefs.get<String>(optionTweetActions) ?? '').isNotEmpty) {
@@ -207,6 +191,11 @@ Future<void> _decideOnboarding(BasePrefService prefs, SubscriptionsModel subscri
   final setUp = subscriptionsModel.state.isNotEmpty || (await getAccounts()).isNotEmpty;
   await prefs.set(optionOnboardingDone, setUp);
 }
+
+/// The stores of the saved and the liked posts, which start to load without making the launch wait for them.
+@visibleForTesting
+({SavedTweetModel saved, LikedTweetModel liked}) loadSavedPosts() =>
+    (saved: SavedTweetModel()..listSavedTweets(), liked: LikedTweetModel()..listLikedTweets());
 
 BackgroundRefreshModel _backgroundRefresh(
   FeedCache feedCache,
@@ -244,7 +233,7 @@ Future<void> main() async {
   final prefService = await PrefServiceShared.init(prefix: 'pref_', defaults: {
     optionConfirmClose: true,
     optionDisableAnimations: false,
-    optionTextScaleFactor: 1.1,
+    optionTextScaleFactor: 1.0,
     optionDisableScreenshots: false,
     optionDownloadPath: '',
     optionDownloadType: optionDownloadTypeAsk,
@@ -272,9 +261,8 @@ Future<void> main() async {
     alwaysShowFullTweetContents: false,
     ...subscriptionPrefDefaults,
     optionThemeMode: 'system',
-    optionThemeColor: 'accent',
+    optionThemeColor: AccentColor.blue.name,
     optionThemeTrueBlack: false,
-    optionThemeTrueBlackTweetCards: false,
     optionShowNavigationLabels: false,
     optionTweetsHideSensitive: true,
     optionTweetActions: '',
@@ -294,7 +282,7 @@ Future<void> main() async {
     }),
   });
 
-  await _migrateMediaQualityPrefs(prefService);
+  await migrateMediaQualityPrefs(prefService);
   await _migrateTweetActionsPrefs(prefService);
 
   try {
@@ -317,11 +305,12 @@ Future<void> main() async {
 
     var subscriptionsModel = SubscriptionsModel(prefService, groupsModel);
     await subscriptionsModel.reloadSubscriptions();
+    final savedPosts = loadSavedPosts();
     final feedCache = FeedCache(Repository.writable);
     FeedChunksChanged.changes.listen((_) => feedCache.purgeOrphans());
     unawaited(feedCache.purgeOrphans());
     final defaultTab = feedTabFromId(prefService.get<String>(optionHomeDefaultFeedTab));
-    final shownFeedId = ShownFeedId(mainFeedShowsFollowing: defaultTab == FeedTab.following);
+    final shownFeedId = ShownFeedId(mainFeed: feedIdOfTab(defaultTab));
     final backgroundRefresh = _backgroundRefresh(feedCache, shownFeedId, subscriptionsModel);
     // Starts the loop once the accounts are read, without making the launch wait for them
     unawaited(
@@ -363,9 +352,9 @@ Future<void> main() async {
             Provider(create: (context) => homeModel),
             ChangeNotifierProvider(create: (context) => importDataModel),
             Provider(create: (context) => subscriptionsModel),
-            Provider(create: (context) => SavedTweetModel()),
+            Provider(create: (context) => savedPosts.saved),
             Provider(create: (context) => SavedTweetFolderModel()),
-            Provider(create: (context) => LikedTweetModel()),
+            Provider(create: (context) => savedPosts.liked),
             Provider(create: (context) => SearchUsersModel()),
             Provider(create: (context) => trendLocationModel),
             Provider(create: (context) => TrendLocationsModel()),
@@ -395,7 +384,7 @@ class _FritterAppState extends State<FritterApp> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>(); // NEW: Navigator key
 
   String _themeMode = 'system';
-  String _themeColor = 'accent';
+  AccentColor _themeColor = AccentColor.blue;
   bool _disableAnimations = false;
   bool _trueBlack = true;
   bool _checkUpdates = false;
@@ -434,7 +423,7 @@ class _FritterAppState extends State<FritterApp> {
     setState(() {
       setLocale(prefService.get<String>(optionLocale));
       _themeMode = prefService.get(optionThemeMode);
-      _themeColor = prefService.get(optionThemeColor);
+      _themeColor = AccentColor.named(prefService.get(optionThemeColor));
       _trueBlack = prefService.get(optionThemeTrueBlack);
       _disableAnimations = prefService.get(optionDisableAnimations);
       _checkUpdates = prefService.get(optionShouldCheckForUpdates);
@@ -467,7 +456,7 @@ class _FritterAppState extends State<FritterApp> {
 
     prefService.addKeyListener(optionThemeColor, () {
       setState(() {
-        _themeColor = prefService.get(optionThemeColor);
+        _themeColor = AccentColor.named(prefService.get(optionThemeColor));
       });
     });
 
@@ -485,7 +474,15 @@ class _FritterAppState extends State<FritterApp> {
   }
 
   PageTransitionsTheme get _pageTransitions =>
-      _disableAnimations ? _noAnimationPageTransitionsTheme : _livePageTransitionsTheme;
+      _disableAnimations ? noAnimationPageTransitionsTheme : defaultPageTransitionsTheme;
+
+  ThemeData _themeOf(Brightness brightness) => appThemeOf(
+    brightness: brightness,
+    accent: shownAccent(_themeColor, brightness),
+    trueBlack: _trueBlack,
+    pageTransitions: _pageTransitions,
+    fontFallback: appFontFamilyFallback,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -506,115 +503,113 @@ class _FritterAppState extends State<FritterApp> {
         break;
     }
 
-    final systemOverlayStyle = SystemUiOverlayStyle.dark.copyWith(systemNavigationBarColor: Colors.transparent);
-    SystemChrome.setSystemUIOverlayStyle(systemOverlayStyle);
-    final systemScaleFactor = MediaQuery.textScalerOf(context).scale(1.0);
+    return Portal(
+      child: MaterialApp(
+        navigatorKey: _navigatorKey,
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: L10n.delegate.supportedLocales,
+        locale: _locale,
+        title: 'QuaX',
+        theme: _themeOf(Brightness.light),
+        darkTheme: _themeOf(Brightness.dark),
+        themeMode: themeMode,
+        initialRoute: '/',
+        routes: {
+          routeHome: (context) => PrefService.of(context, listen: false).get<bool>(optionOnboardingDone)!
+              ? const DefaultPage()
+              : const OnboardingWizard(),
+          routeCommunity: (context) => const CommunityScreen(),
+          routeList: (context) => const XListScreen(),
+          routeSpace: (context) => const SpaceScreen(),
+          routeGroup: (context) => const GroupScreen(),
+          routeProfile: (context) => const ProfileScreen(),
+          routeSearch: (context) => const ResultsScreen(),
+          routeSavedFolders: (context) => const SavedFoldersScreen(),
+          routeSettings: (context) => const SettingsScreen(),
+          routeSettingsExport: (context) => const SettingsExportScreen(),
+          routeSettingsHome: (context) => const SettingsHomeFragment(),
+          routeStatus: (context) => const StatusScreen(),
+        },
+        builder: (context, child) {
+          if (widget.onboarding) {
+            _updateDialogShown = _discordDialogShown = true;
+          }
 
+          if (_checkUpdates && !_updateDialogShown) {
+            _updateDialogShown = true;
+            // Use navigatorKey's context for showDialog
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              checkForUpdates(_navigatorKey.currentContext!);
+            });
+          }
+
+          if (!_discordDialogShown) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _discordDialogShown = true;
+              checkForDiscord(_navigatorKey.currentContext!);
+            });
+          }
+
+          // Replace the default red screen of death with a slightly friendlier one
+          ErrorWidget.builder = (FlutterErrorDetails details) => FullPageErrorWidget(
+                error: details.exception,
+                stackTrace: details.stack,
+                prefix: (l10n) => l10n.something_broke_in_fritter,
+              );
+
+          // ignore: deprecated_member_use
+          return MaterialUiCompatibilityBridge(
+            child: _ThemedSystemBars(
+              child: SecureContentScope(
+                enabled: _isSecure,
+                // FLAG_SECURE already hides Recents; this cover would black out the app behind dialogs.
+                protectInAppSwitcher: false,
+                child: _ScaledText(factor: _textScaleFactor, child: child!),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Applies the text size of the settings on top of the one of the device.
+class _ScaledText extends StatelessWidget {
+  final double factor;
+  final Widget child;
+
+  const _ScaledText({required this.factor, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
     return MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(_textScaleFactor * systemScaleFactor),
-        ),
-        child: DynamicColorBuilder(builder: (lightDynamic, darkDynamic) {
-          return Portal(
-              child: MaterialApp(
-                  navigatorKey: _navigatorKey,
-                  localizationsDelegates: appLocalizationsDelegates,
-                  supportedLocales: L10n.delegate.supportedLocales,
-                  locale: _locale,
-                  title: 'QuaX',
-                  theme: ThemeData(
-                    colorScheme: _themeColor == 'accent'
-                        ? lightDynamic
-                        : ColorScheme.fromSeed(
-                            seedColor: themeColors[_themeColor]!
-                                .harmonizeWith(lightDynamic?.primary ?? Colors.transparent),
-                            brightness: Brightness.light),
-                    pageTransitionsTheme: _pageTransitions,
-                    fontFamilyFallback: appFontFamilyFallback,
-                    useMaterial3: true,
-                  ),
-                  darkTheme: ThemeData(
-                    // The colors of the phone come after the first frame, which would be light without this
-                    brightness: Brightness.dark,
-                    colorScheme: (_trueBlack == true
-                        ? (_themeColor == 'accent'
-                                ? darkDynamic
-                                : ColorScheme.fromSeed(
-                                    seedColor: themeColors[_themeColor]!
-                                        .harmonizeWith(darkDynamic?.primary ?? Colors.transparent),
-                                    brightness: Brightness.dark))
-                            ?.copyWith(surface: Colors.black)
-                        : (_themeColor == 'accent'
-                            ? darkDynamic
-                            : ColorScheme.fromSeed(
-                                seedColor: themeColors[_themeColor]!
-                                    .harmonizeWith(darkDynamic?.primary ?? Colors.transparent),
-                                brightness: Brightness.dark))),
-                    navigationBarTheme:
-                        (_trueBlack == true ? NavigationBarThemeData(backgroundColor: Colors.black) : null),
-                    scaffoldBackgroundColor: (_trueBlack == true ? Colors.black : null),
-                    appBarTheme: (_trueBlack == true ? AppBarThemeData(backgroundColor: Colors.black) : null),
-                    pageTransitionsTheme: _pageTransitions,
-                    fontFamilyFallback: appFontFamilyFallback,
-                    useMaterial3: true,
-                  ),
-                  themeMode: themeMode,
-                  initialRoute: '/',
-                  routes: {
-                    routeHome: (context) => PrefService.of(context, listen: false).get<bool>(optionOnboardingDone)!
-                        ? const DefaultPage()
-                        : const OnboardingWizard(),
-                    routeCommunity: (context) => const CommunityScreen(),
-                    routeList: (context) => const XListScreen(),
-                    routeSpace: (context) => const SpaceScreen(),
-                    routeGroup: (context) => const GroupScreen(),
-                    routeProfile: (context) => const ProfileScreen(),
-                    routeSearch: (context) => const ResultsScreen(),
-                    routeSavedFolders: (context) => const SavedFoldersScreen(),
-                    routeSettings: (context) => const SettingsScreen(),
-                    routeSettingsExport: (context) => const SettingsExportScreen(),
-                    routeSettingsHome: (context) => const SettingsHomeFragment(),
-                    routeStatus: (context) => const StatusScreen(),
-                  },
-                  builder: (context, child) {
-                    if (widget.onboarding) {
-                      _updateDialogShown = _discordDialogShown = true;
-                    }
+      data: media.copyWith(textScaler: TextScaler.linear(factor * media.textScaler.scale(1))),
+      child: child,
+    );
+  }
+}
 
-                    if (_checkUpdates && !_updateDialogShown) {
-                      _updateDialogShown = true;
-                      // Use navigatorKey's context for showDialog
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        checkForUpdates(_navigatorKey.currentContext!);
-                      });
-                    }
+/// Matches the system bars of Android with the theme of the app.
+class _ThemedSystemBars extends StatelessWidget {
+  final Widget child;
 
-                    if (!_discordDialogShown) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        _discordDialogShown = true;
-                        checkForDiscord(_navigatorKey.currentContext!);
-                      });
-                    }
+  const _ThemedSystemBars({required this.child});
 
-                    // Replace the default red screen of death with a slightly friendlier one
-                    ErrorWidget.builder = (FlutterErrorDetails details) => FullPageErrorWidget(
-                          error: details.exception,
-                          stackTrace: details.stack,
-                          prefix: (l10n) => l10n.something_broke_in_fritter,
-                        );
-
-                    // ignore: deprecated_member_use
-                    return MaterialUiCompatibilityBridge(
-                      child: SecureContentScope(
-                        enabled: _isSecure,
-                        // FLAG_SECURE already hides Recents; this cover would black out the app behind dialogs.
-                        protectInAppSwitcher: false,
-                        child: child ?? Container(),
-                      ),
-                    );
-                  },
-                ));
-        }));
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final icons = theme.brightness == Brightness.dark ? Brightness.light : Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarIconBrightness: icons,
+        systemNavigationBarIconBrightness: icons,
+        systemNavigationBarColor: theme.colorScheme.surface,
+        systemNavigationBarContrastEnforced: false,
+      ),
+      child: child,
+    );
   }
 }
 
@@ -671,7 +666,7 @@ class _DefaultPageState extends State<DefaultPage> {
                   child: Text(L10n.of(context).report),
                   onPressed:  () => openUri(context, issuesUrl),
                 ),
-                TextButton(
+                FilledButton(
                   child: Text(L10n.of(context).open_in_browser),
                   onPressed: () {
                     openInDefaultBrowser(link.toString());
@@ -726,36 +721,6 @@ class _DefaultPageState extends State<DefaultPage> {
   void dispose() {
     _sub?.cancel();
     super.dispose();
-  }
-}
-
-/// The default transitions of Android, but drawing the page that opens rather than a still picture of it, which would
-/// freeze its skeletons.
-const _livePageTransitionsTheme = PageTransitionsTheme(
-  builders: {
-    TargetPlatform.android: PredictiveBackPageTransitionsBuilder(allowSnapshotting: false),
-  },
-);
-
-const _noAnimationPageTransitionsTheme = PageTransitionsTheme(
-  builders: {
-    TargetPlatform.android: NoAnimationPageTransitionsBuilder(),
-  },
-);
-
-class NoAnimationPageTransitionsBuilder extends PageTransitionsBuilder {
-  const NoAnimationPageTransitionsBuilder();
-
-  @override
-  Widget buildTransitions<T>(
-    PageRoute<T> route,
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    // No animation, simply return the child
-    return child;
   }
 }
 

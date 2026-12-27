@@ -1,3 +1,4 @@
+import 'package:animations/animations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
@@ -7,7 +8,7 @@ import 'package:quax/onboarding/_on_device_animation.dart';
 import 'package:quax/onboarding/onboarding_screen.dart';
 
 import '../ui/pump_app.dart';
-import 'fake_importer.dart';
+import '../subscriptions/fake_importer.dart';
 
 class WizardCalls {
   int discord = 0;
@@ -72,6 +73,11 @@ Future<void> tapText(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> tapBack(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Back'));
+  await tester.pumpAndSettle();
+}
+
 Future<void> reachLogin(WidgetTester tester) async {
   await tapText(tester, 'Get started');
   await tapText(tester, 'Next');
@@ -87,7 +93,7 @@ void main() {
     expect(find.text('Welcome to QuaX'), findsOneWidget, reason: 'The first launch should open on the welcome step');
     expect(find.text('Get started'), findsOneWidget, reason: 'A newcomer should be able to set the app up');
     expect(find.text('Import backup'), findsOneWidget, reason: 'A returning user should be able to restore a backup');
-    expect(find.text('Back'), findsNothing, reason: 'There is no step before the welcome one');
+    expect(find.byTooltip('Back'), findsNothing, reason: 'There is no step before the welcome one');
   });
 
   testWidgets('Should show that everything stays on the device with a drawing', (tester) async {
@@ -158,17 +164,15 @@ void main() {
         reason: 'The theme chosen in the onboarding should be the one the app uses');
   });
 
-  testWidgets('Should go back to the color of the system after picking another one', (tester) async {
+  testWidgets('Should save the chosen color', (tester) async {
     await pumpWizard(tester);
     await tapText(tester, 'Get started');
-    prefsOf(tester).set(optionThemeColor, 'red');
+
+    await tester.tap(find.bySemanticsLabel('Green'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.wallpaper));
-    await tester.pumpAndSettle();
-
-    expect(prefsOf(tester).get<String>(optionThemeColor), 'accent',
-        reason: 'The system color is the default, so it should stay one tap away');
+    expect(prefsOf(tester).get<String>(optionThemeColor), 'green',
+        reason: 'The color chosen in the onboarding should be the one the app uses');
   });
 
   testWidgets('Should hide true black when the light mode is picked', (tester) async {
@@ -206,7 +210,7 @@ void main() {
     await tapText(tester, 'Login');
 
     expect(calls.logins, 1, reason: 'Changing their mind should open the login');
-    expect(find.text('Import from @me'), findsOneWidget, reason: 'Logging in should lead to the subscriptions');
+    expect(find.text('@me'), findsOneWidget, reason: 'Logging in should lead to the subscriptions');
   });
 
   testWidgets('Should import the subscriptions of the account that logged in', (tester) async {
@@ -215,7 +219,7 @@ void main() {
     await reachLogin(tester);
     await tapText(tester, 'Login');
 
-    await tapText(tester, 'Import from @me');
+    await tapText(tester, 'Import');
 
     expect(importer.requests, [('id-me', 3)], reason: 'Every account followed by the logged in user should be imported');
     expect(find.text('3 subscriptions imported'), findsOneWidget, reason: 'The page should say how many were imported');
@@ -273,7 +277,7 @@ void main() {
     await tester.pump();
     await tapText(tester, 'Import');
 
-    await tapText(tester, 'Back');
+    await tapBack(tester);
     await tapText(tester, 'Import from another account');
 
     expect(find.text('someone_else'), findsOneWidget, reason: 'The choice is about this account, so it should show');
@@ -286,9 +290,9 @@ void main() {
     await tapText(tester, 'Login');
     await tapText(tester, 'Import from another account');
 
-    await tapText(tester, 'Back');
+    await tapBack(tester);
 
-    expect(find.text('Import from @me'), findsOneWidget, reason: 'Back should offer to import the own account again');
+    expect(find.text('@me'), findsOneWidget, reason: 'Back should offer to import the own account again');
   });
 
   testWidgets('Should not ask to log in again when coming back after logging in', (tester) async {
@@ -296,7 +300,7 @@ void main() {
     await reachLogin(tester);
     await tapText(tester, 'Login');
 
-    await tapText(tester, 'Back');
+    await tapBack(tester);
 
     expect(find.text("You're logged in"), findsOneWidget,
         reason: 'Logging in again would add sign-ins, which X may take for a bot and lock the account');
@@ -304,7 +308,7 @@ void main() {
     expect(find.text('Login'), findsNothing, reason: 'There is nothing to log in to anymore');
     await tapText(tester, 'Next');
     expect(calls.logins, 1, reason: 'Moving on should not open the login again');
-    expect(find.text('Import from @me'), findsOneWidget, reason: 'Next should lead back to the subscriptions');
+    expect(find.text('@me'), findsOneWidget, reason: 'Next should lead back to the subscriptions');
   });
 
   testWidgets('Should not ask to log in again for an account saved before the app was closed', (tester) async {
@@ -317,7 +321,7 @@ void main() {
     expect(find.textContaining('@grimace'), findsOneWidget, reason: 'The page should say which account is used');
     await tapText(tester, 'Next');
     expect(calls.logins, 0, reason: 'The saved account should be used without opening the login');
-    expect(find.text('Import from @grimace'), findsOneWidget, reason: 'The saved account should be offered to import');
+    expect(find.text('@grimace'), findsOneWidget, reason: 'The saved account should be offered to import');
   });
 
   testWidgets('Should only offer another account when the saved one has no username', (tester) async {
@@ -329,14 +333,14 @@ void main() {
 
     expect(find.text('Import from another account'), findsOneWidget,
         reason: 'Older versions saved some accounts without their username, which is still enough to import');
-    expect(find.textContaining('Import from @'), findsNothing, reason: 'There is no username to import from');
+    expect(find.textContaining('@'), findsNothing, reason: 'There is no username to import from');
   });
 
   testWidgets('Should let the user log out to log in with another account', (tester) async {
     final calls = await pumpWizard(tester);
     await reachLogin(tester);
     await tapText(tester, 'Login');
-    await tapText(tester, 'Back');
+    await tapBack(tester);
 
     await tapText(tester, 'Log out');
 
@@ -350,7 +354,7 @@ void main() {
     await reachLogin(tester);
     await tapText(tester, 'Login');
 
-    await tapText(tester, 'Import from @me');
+    await tapText(tester, 'Import');
 
     expectNoPopup();
     expect(find.text('Import 600 subscriptions'), findsOneWidget, reason: 'Importing everything should stay possible');
@@ -363,18 +367,18 @@ void main() {
     await reachLogin(tester);
     await tapText(tester, 'Login');
 
-    await tapText(tester, 'Import from @me');
+    await tapText(tester, 'Import');
 
     expect(find.text('Unable to import'), findsOneWidget, reason: 'The failure should be explained on the page');
     await tapText(tester, 'Retry');
-    expect(find.text('Import from @me'), findsOneWidget, reason: 'Retrying should offer the import choices again');
+    expect(find.text('@me'), findsOneWidget, reason: 'Retrying should offer the import choices again');
   });
 
   testWidgets('Should go back to the previous step', (tester) async {
     await pumpWizard(tester);
     await reachLogin(tester);
 
-    await tapText(tester, 'Back');
+    await tapBack(tester);
 
     expect(find.text('Choose your theme'), findsOneWidget, reason: 'Back should return to the theme');
   });
@@ -409,16 +413,28 @@ void main() {
 
   bool updateSwitchValue(WidgetTester tester) => tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value;
 
+  testWidgets('Should keep the background of the app between two steps', (tester) async {
+    await pumpWizard(tester);
+
+    await tester.tap(find.text('Get started'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final background = Theme.of(tester.element(find.byType(OnboardingWizard))).scaffoldBackgroundColor;
+    final fills = tester.widgetList<SharedAxisTransition>(find.byType(SharedAxisTransition)).map((step) => step.fillColor);
+    expect(fills, [background, background], reason: 'Another color behind the two steps would flash as they fade');
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('Should offer the update check before the last step, off by default', (tester) async {
     await pumpWizard(tester);
 
     await reachUpdates(tester);
 
-    expect(find.text('Get notified when a new version of QuaX is out.'), findsOneWidget,
+    expect(find.text('𝕏 changes often, and an old version of QuaX may stop working.'), findsOneWidget,
         reason: 'The step should say what the update check is for');
-    expect(find.textContaining('Each time QuaX starts, it checks GitHub'), findsOneWidget,
+    expect(find.text('QuaX checks GitHub for a new version.'), findsOneWidget,
         reason: 'The step should say when the check runs and whom it asks');
-    expect(find.text('Recommended'), findsOneWidget, reason: 'The update check should be marked as recommended');
     expect(updateSwitchValue(tester), isFalse, reason: 'The app should not contact GitHub unless the user agrees');
 
     await tapText(tester, 'Next');
@@ -456,7 +472,7 @@ void main() {
     await tester.tap(find.byType(SwitchListTile));
     await tester.pumpAndSettle();
     await tapText(tester, 'Next');
-    await tapText(tester, 'Back');
+    await tapBack(tester);
 
     expect(updateSwitchValue(tester), isTrue, reason: 'Going back should show the choice the user made');
   });
@@ -477,7 +493,7 @@ void main() {
       await tapText(tester, 'Next');
       await tapText(tester, 'Not now');
       await tapText(tester, 'Login');
-      await tapText(tester, 'Import from @me');
+      await tapText(tester, 'Import');
       await tapText(tester, 'Next');
       await tapText(tester, 'Next');
       expect(find.text("You're all set!"), findsOneWidget, reason: 'Every step should be usable on this screen');

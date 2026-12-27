@@ -15,8 +15,7 @@ void main() {
         TweetAction.copyText,
         TweetAction.download,
         TweetAction.downloadAll,
-        TweetAction.more,
-      ], reason: 'The buttons added with customization, "more" included, should start hidden');
+      ], reason: 'The buttons added with customization should start hidden');
       expect(config.newActions, isEmpty, reason: 'Nothing is new to someone who never had a bar');
     });
 
@@ -27,7 +26,6 @@ void main() {
         TweetAction.copyText,
         TweetAction.download,
         TweetAction.downloadAll,
-        TweetAction.more,
       }, reason: 'The buttons added since the legacy bar should be badged');
       expect(config.enabled, legacyTweetActions, reason: 'An upgrade should keep the bar as it was');
       expect(
@@ -98,7 +96,7 @@ void main() {
     });
 
     test('Should round-trip through its encoding', () {
-      final config = defaultTweetActions.withMoved(3, 0).withToggled(TweetAction.more);
+      final config = defaultTweetActions.withMoved(3, 0).withToggled(TweetAction.copyLink);
       final parsed = parseTweetActions(config.encode());
       expect(
         parsed.settings.map((s) => s.toJson()),

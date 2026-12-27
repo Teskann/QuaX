@@ -12,13 +12,13 @@ void main() {
     test('Should be no feed when the home tab shows For you', () {
       final shown = ShownFeedId()
         ..showHomePage('feed')
-        ..showInMainFeed(following: false);
+        ..showInMainFeed(null);
 
       expect(shown.id, isNull, reason: 'For you is not a feed the refresh loads');
     });
 
     test('Should be no feed from the start when the home tab opens on For you', () {
-      final shown = ShownFeedId(mainFeedShowsFollowing: false)..showHomePage('feed');
+      final shown = ShownFeedId(mainFeed: null)..showHomePage('feed');
 
       expect(shown.id, isNull, reason: 'Following is not on screen, so it sends no search');
     });

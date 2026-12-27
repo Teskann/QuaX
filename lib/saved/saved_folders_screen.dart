@@ -69,7 +69,6 @@ class _SavedFoldersScreenState extends State<SavedFoldersScreen> {
     var folder = folders.firstWhere((f) => f.id == token);
     return ListTile(
       key: ValueKey(token),
-      contentPadding: const EdgeInsets.only(left: 24, right: 16),
       title: Text(folder.name),
       subtitle: Text(L10n.of(context).folder_post_count(_countIn(folder.id))),
       onTap: () => _rename(folder),
@@ -95,7 +94,6 @@ class _SavedFoldersScreenState extends State<SavedFoldersScreen> {
 
     return ListTile(
       key: ValueKey(token),
-      contentPadding: const EdgeInsets.only(left: 24, right: 16),
       title: Text(label),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -135,6 +133,7 @@ class _SavedFoldersScreenState extends State<SavedFoldersScreen> {
 
           return ReorderableListView.builder(
             buildDefaultDragHandles: false,
+            padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
             itemCount: tokens.length,
             onReorderItem: (oldIndex, newIndex) => _onReorder(tokens, oldIndex, newIndex),
             itemBuilder: (context, index) => _tabRow(tokens[index], folders, index),

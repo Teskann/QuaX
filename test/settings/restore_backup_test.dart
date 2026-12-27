@@ -9,6 +9,8 @@ import 'package:provider/provider.dart';
 import 'package:quax/client/accounts.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
+import 'package:quax/database/repository.dart';
+import 'package:quax/group/feed_cache.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/import_data_model.dart';
 import 'package:quax/saved/liked_tweet_model.dart';
@@ -26,6 +28,7 @@ import '../ui/pump_app.dart';
 File backupFile(
         {Map<String, dynamic>? settings,
         List<Subscription>? subscriptions,
+        List<SubscriptionGroup>? groups,
         List<SavedTweet>? tweets,
         List<Account>? plainAccounts,
         Map<String, dynamic>? encryptedAccounts}) =>
@@ -35,7 +38,7 @@ File backupFile(
           SettingsData(
             settings: settings,
             subscriptions: subscriptions,
-            subscriptionGroups: null,
+            subscriptionGroups: groups,
             subscriptionGroupMembers: null,
             tweets: tweets,
             savedTweetFolders: null,
@@ -217,6 +220,59 @@ void main() {
     expect(prefs.get<bool>(optionOnboardingDone), isFalse,
         reason: 'Restoring a backup should not mark the onboarding as done: the home page would replace it before the '
             'rest of the backup is written');
+  });
+
+  testWidgets('Should turn the disabled media of an old backup into the data saver', (tester) async {
+    final backup = backupFile(settings: {optionImageQuality: 'disabled'});
+    await pumpRestorer(tester, const Text('settings'));
+    final context = tester.element(find.text('settings'));
+    final prefs = PrefService.of(context, listen: false);
+
+    await tester.runAsync(() async {
+      await prefs.set(optionMediaQualitySplitMigrated, true);
+      await importFromFile(context, backup);
+    });
+
+    expect(prefs.get<String>(optionImageQuality), 'large', reason: 'Disabled is not an image quality anymore');
+    expect(prefs.get<bool>(optionMediaDisableAutoload), isTrue, reason: 'The media should still not load by themselves');
+  });
+
+  testWidgets('Should keep the media settings of a recent backup', (tester) async {
+    final settings = {
+      optionMediaQualitySplitMigrated: true,
+      optionImageQuality: 'small',
+      optionMediaVideoQuality: 'large',
+      optionMediaDisableAutoload: true,
+    };
+    final backup = backupFile(settings: settings);
+    await pumpRestorer(tester, const Text('settings'));
+    final context = tester.element(find.text('settings'));
+    final prefs = PrefService.of(context, listen: false);
+
+    await tester.runAsync(() => importFromFile(context, backup));
+
+    expect({for (final key in settings.keys) key: prefs.get<Object>(key)}, settings,
+        reason: 'The images and the videos already have their own quality in this backup');
+  });
+
+  testWidgets('Should keep the position in the feed of a group already on the phone', (tester) async {
+    final group = SubscriptionGroup(
+        id: 'news', name: 'News', icon: defaultGroupIcon, color: null, numberOfMembers: 0, createdAt: DateTime(2026));
+    final renamed = SubscriptionGroup.fromMap({...group.toMap(), 'name': 'World news', 'include_replies': 0});
+    await pumpRestorer(tester, const Text('settings'));
+    final context = tester.element(find.text('settings'));
+
+    final rows = await tester.runAsync(() async {
+      await importFromFile(context, backupFile(groups: [group]));
+      final database = await Repository.writable();
+      await storeFeedPosition(database, group.id, 'post');
+      await importFromFile(context, backupFile(groups: [renamed]));
+      return database.query(tableSubscriptionGroup, where: 'id = ?', whereArgs: [group.id]);
+    });
+
+    expect(rows!.single['feed_position'], 'post', reason: 'The feed should still open where the user left it');
+    expect(rows.single['name'], 'World news', reason: 'The rest of the group should come from the backup');
+    expect(rows.single['include_replies'], 0, reason: 'The filters of the group should come from the backup');
   });
 
   testWidgets('Should restore the accounts of a backup made before they were encrypted', (tester) async {

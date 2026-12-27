@@ -21,7 +21,7 @@ class CommunityAbout extends StatelessWidget {
     return ListTileTheme(
       data: ListTileThemeData(visualDensity: VisualDensity.compact, titleTextStyle: text),
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
         children: [
           if (description != null && description.isNotEmpty)
             Padding(

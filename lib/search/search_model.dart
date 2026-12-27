@@ -10,6 +10,11 @@ import 'package:quax/tweet/paginated_tweet_list.dart';
 import 'package:quax/user.dart';
 import 'package:quax/utils/paging.dart';
 
+/// The last search sent to X.
+class SentQuery extends Store<String> {
+  SentQuery(super.initialState);
+}
+
 /// Holds the paging controller and loader for one tab of the tweet search
 /// (Top / Latest). The query string is mutable — [updateQuery] swaps it in and
 /// refreshes the controller so the next page request hits the new query.

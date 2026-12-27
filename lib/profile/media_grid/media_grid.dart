@@ -13,8 +13,8 @@ import 'package:quax/status.dart';
 import 'package:quax/tweet/_video_controls.dart';
 import 'package:quax/tweet/video_controller_pool.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/paged_results.dart';
 import 'package:quax/ui/skeleton.dart';
-import 'package:quax/utils/paging.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -67,36 +67,27 @@ class _MediaGridState extends State<MediaGrid> with AutomaticKeepAliveClientMixi
       onRefresh: () async => widget.controller.refresh(),
       child: PagingListener<int, MediaGridItem>(
         controller: widget.controller,
-        builder: (context, state, fetchNextPage) => PagedMasonryGridView<int, MediaGridItem>.count(
-          state: state,
-          fetchNextPage: fetchNextPage,
-          padding: const EdgeInsets.all(2),
-          crossAxisCount: columns,
-          mainAxisSpacing: 2,
-          crossAxisSpacing: 2,
-          addAutomaticKeepAlives: false,
-          showNewPageErrorIndicatorAsGridChild: false,
-          builderDelegate: PagedChildBuilderDelegate<MediaGridItem>(
-            animateTransitions: animationsEnabled(context),
-            itemBuilder: (context, item, index) => _MediaGridTile(item: item, gifGate: _gifGate),
-            firstPageProgressIndicatorBuilder: (_) => const SkeletonPage(MediaGridSkeleton(), count: 1),
-            newPageProgressIndicatorBuilder: (_) =>
-                const AspectRatio(aspectRatio: 1, child: LoadingSkeleton(child: Bone(uniRadius: 8))),
-            firstPageErrorIndicatorBuilder: (context, error) => FullPageErrorWidget(
-              error: pagingErrorOf(error)?.error,
-              stackTrace: pagingErrorOf(error)?.stackTrace,
-              prefix: widget.firstPageErrorPrefix,
-              screenName: widget.errorScreenName,
+        builder: (context, state, fetchNextPage) => FadeFromSkeleton(
+          loading: state.status == PagingStatus.loadingFirstPage,
+          child: PagedMasonryGridView<int, MediaGridItem>.count(
+            state: state,
+            fetchNextPage: fetchNextPage,
+            padding: EdgeInsets.fromLTRB(2, 2, 2, 2 + MediaQuery.paddingOf(context).bottom),
+            crossAxisCount: columns,
+            mainAxisSpacing: 2,
+            crossAxisSpacing: 2,
+            addAutomaticKeepAlives: false,
+            showNewPageErrorIndicatorAsGridChild: false,
+            builderDelegate: pagedBuilderDelegate(
+              itemBuilder: (context, item, index) => _MediaGridTile(item: item, gifGate: _gifGate),
+              firstPageSkeleton: const SkeletonPage(MediaGridSkeleton(), count: 1),
+              newPageSkeleton: const AspectRatio(aspectRatio: 1, child: LoadingSkeleton(child: Bone(uniRadius: 8))),
+              firstPageErrorPrefix: widget.firstPageErrorPrefix,
+              newPageErrorPrefix: widget.newPageErrorPrefix,
+              errorScreenName: widget.errorScreenName,
               onRetry: fetchNextPage,
+              empty: Center(child: Text(widget.emptyMessage)),
             ),
-            newPageErrorIndicatorBuilder: (context, error) => ErrorCard(
-              error: pagingErrorOf(error)?.error,
-              stackTrace: pagingErrorOf(error)?.stackTrace,
-              prefix: widget.newPageErrorPrefix,
-              screenName: widget.errorScreenName,
-              onRetry: fetchNextPage,
-            ),
-            noItemsFoundIndicatorBuilder: (context) => Center(child: Text(widget.emptyMessage)),
           ),
         ),
       ),
@@ -158,7 +149,6 @@ class _MediaGridTileState extends State<_MediaGridTile> {
       arguments: StatusScreenArguments(
         id: widget.item.tweetId,
         username: widget.item.username,
-        tweetOpened: true,
         initialMediaIndex: widget.item.mediaIndex,
       ),
     );

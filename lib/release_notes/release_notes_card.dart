@@ -4,7 +4,6 @@ import 'package:pref/pref.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/release_notes/release_notes.dart';
-import 'package:quax/tweet/tweet_card_style.dart';
 import 'package:quax/ui/link_style.dart';
 import 'package:quax/user.dart';
 import 'package:quax/utils/urls.dart';
@@ -31,7 +30,6 @@ class ReleaseNotesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final fullText = PrefService.of(context).get<bool>(alwaysShowFullTweetContents) ?? false;
     return Card(
-      color: tweetCardColor(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -81,8 +79,7 @@ class _ReleaseSectionState extends State<_ReleaseSection> {
               child: Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(L10n.of(context).clickToShowMore,
-                    style: TextStyle(
-                        color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold, fontSize: 14)),
+                    style: linkStyle(context).copyWith(fontSize: 14)),
               ),
             ),
         ],

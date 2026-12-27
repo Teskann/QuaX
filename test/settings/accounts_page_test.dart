@@ -7,7 +7,7 @@ import 'package:quax/client/account_endpoint_status.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/profile/profile_model.dart';
 import 'package:quax/settings/_account.dart';
-import 'package:quax/settings/account_card.dart';
+import 'package:quax/settings/account_row.dart';
 import 'package:quax/settings/accounts_model.dart';
 import 'package:quax/user.dart';
 
@@ -16,6 +16,11 @@ import '../ui/pump_app.dart';
 
 Account _account(String screenName, {String? name}) =>
     Account(id: 'csrf-$screenName', authHeader: '{}', screenName: screenName, name: name);
+
+class _UnreadableAccounts extends AccountsModel {
+  @override
+  Future<void> load() async => setError(StateError('The storage is locked'));
+}
 
 void main() {
   useFreshAccounts();
@@ -59,7 +64,7 @@ void main() {
     expect(find.text('Suspended by 𝕏'), findsOneWidget, reason: 'Only one of the accounts is suspended');
     expect(
         find.descendant(
-            of: find.widgetWithText(AccountCard, 'Alice'), matching: find.widgetWithText(FilledButton, 'Appeal')),
+            of: find.widgetWithText(AccountRow, 'Alice'), matching: find.widgetWithText(FilledButton, 'Appeal')),
         findsOneWidget,
         reason: 'The appeal is one tap away, on the card of the suspended account');
   });
@@ -72,25 +77,20 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Log in again'), findsOneWidget, reason: 'Logging in again fixes it');
   });
 
-  for (final (gesture, open) in [
-    ('a long press', (WidgetTester tester) => tester.longPress(find.text('Alice'))),
-    ('the button of the card', (WidgetTester tester) => tester.tap(find.byTooltip('More options'))),
-  ]) {
-    testWidgets('Should show the actions of an account with $gesture', (tester) async {
-      await pumpAccounts(tester, [_account('alice', name: 'Alice')]);
+  testWidgets('Should show the actions of an account when it is tapped', (tester) async {
+    await pumpAccounts(tester, [_account('alice', name: 'Alice')]);
 
-      await open(tester);
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Alice'));
+    await tester.pumpAndSettle();
 
-      for (final action in ['View profile', 'Log in again', 'Remove from QuaX']) {
-        expect(find.text(action), findsOneWidget, reason: '$action applies to any account');
-      }
-      expect(find.text('Appeal'), findsNothing, reason: 'The account is not suspended');
-    });
-  }
+    for (final action in ['View profile', 'Log in again', 'Remove from QuaX']) {
+      expect(find.text(action), findsOneWidget, reason: '$action applies to any account');
+    }
+    expect(find.text('Appeal'), findsNothing, reason: 'The account is not suspended');
+  });
 
   Future<void> askToRemove(WidgetTester tester, String name) async {
-    await tester.longPress(find.text(name));
+    await tester.tap(find.text(name));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove from QuaX'));
     await tester.pumpAndSettle();
@@ -145,7 +145,7 @@ void main() {
     await pumpAccounts(tester, [_account('alice', name: 'Alice')]);
     final page = tester.state<NavigatorState>(find.byType(Navigator).last);
 
-    await tester.tap(find.byTooltip('More options'));
+    await tester.tap(find.text('Alice'));
     await tester.pumpAndSettle();
     refuse('alice', AccountStatus.suspended);
     await tester.tap(find.text('View profile'));
@@ -201,5 +201,32 @@ void main() {
     await pumpAccounts(tester, []);
 
     expect(find.textContaining('needs at least one 𝕏 account'), findsOneWidget, reason: 'An empty page explains nothing');
+  });
+
+  testWidgets('Should offer to retry when the accounts cannot be read', (tester) async {
+    await pumpInApp(tester, SettingsAccountFragment(model: _UnreadableAccounts(), logIn: (_) async {}));
+
+    expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget,
+        reason: 'An empty page would look like the accounts were lost');
+    expect(find.text('Add account'), findsOneWidget, reason: 'A new login may be the only way out of the error');
+  });
+
+  testWidgets('Should leave room for the name next to a long button', (tester) async {
+    tester.view.physicalSize = const Size(360, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    AccountStatusTracker.recordRefusal(
+        AccountEndpoint(account: 'csrf-alice', endpoint: '/Search'), AccountStatus.sessionExpired);
+    await pumpInApp(
+      tester,
+      MediaQuery.withClampedTextScaling(
+        minScaleFactor: 1.5,
+        child: AccountRow(account: _account('alice', name: 'Alice'), onAction: (_) {}, onShowActions: () {}),
+      ),
+      locale: const Locale('es'),
+    );
+
+    expect(tester.getSize(find.ancestor(of: find.text('Alice'), matching: find.byType(Expanded))).width, greaterThan(100),
+        reason: 'The name tells which account to log in again');
   });
 }

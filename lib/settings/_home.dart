@@ -36,6 +36,7 @@ class SettingsHomeFragment extends StatelessWidget {
           onLoading: (_) => const Center(child: CircularProgressIndicator()),
           onState: (_, data) {
             return ReorderableListView.builder(
+              padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
               itemCount: data.length,
               itemBuilder: (context, index) {
                 var page = data[index];

@@ -1,10 +1,11 @@
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:quax/ui/list_sheet.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/group/group_model.dart';
-import 'package:quax/subscriptions/_search_field.dart';
+import 'package:quax/ui/search_field.dart';
 import 'package:quax/subscriptions/group_appearance.dart';
 import 'package:quax/subscriptions/group_appearance_sheet.dart';
 import 'package:quax/subscriptions/group_editor_model.dart';
@@ -98,12 +99,20 @@ class _GroupEditorScreenState extends State<GroupEditorScreen> {
       ),
       title: Text(state.draft.id == null ? l10n.new_group : state.original.name),
       actions: [
-        FilledButton(onPressed: state.isClosing || !state.hasUnsavedChanges ? null : _save, child: Text(l10n.save)),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 36),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+          ),
+          onPressed: state.isClosing || !state.hasUnsavedChanges ? null : _save,
+          child: Text(l10n.save),
+        ),
         if (state.draft.id == null)
           const SizedBox(width: 12)
         else
           PopupMenuButton<void>(
             tooltip: l10n.more_options,
+            icon: const Icon(Icons.more_horiz),
             itemBuilder: (_) => [
               PopupMenuItem(
                 onTap: () => _delete(context, state.draft.name),
@@ -172,7 +181,7 @@ class _GroupEditorBody extends StatelessWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
-            child: CompactSearchField(onChanged: model.search),
+            child: SearchField(hint: l10n.search_your_subscriptions, onChanged: model.search),
           ),
         ),
         SliverToBoxAdapter(
@@ -194,7 +203,7 @@ class _GroupEditorBody extends StatelessWidget {
       SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: Text(title, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
+          child: Text(title, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurface)),
         ),
       ),
       SliverList.builder(
@@ -203,6 +212,9 @@ class _GroupEditorBody extends StatelessWidget {
           final subscription = subscriptions[index];
           return CheckboxListTile(
             key: ValueKey(subscriptionKey(subscription)),
+            contentPadding: checkboxRowPadding,
+            minTileHeight: 0,
+            minVerticalPadding: 8,
             secondary: SubscriptionAvatar(subscription: subscription),
             title: Text(subscription.name, maxLines: 1, overflow: TextOverflow.ellipsis),
             subtitle: Text(
@@ -247,7 +259,6 @@ class _NameAndAppearance extends StatelessWidget {
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 labelText: l10n.name,
-                border: const OutlineInputBorder(),
                 errorText: state.showNameError ? l10n.please_enter_a_name : null,
               ),
             ),

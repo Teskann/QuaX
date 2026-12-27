@@ -49,7 +49,7 @@ void main() {
           arguments: SearchArguments(SearchTab.top, query: 'quax'),
           fixtures: {'SearchTimeline': people},
           requestedUris: uris);
-      await tester.tap(find.byIcon(Icons.person_search));
+      await tapTab(tester, 'People');
       await pumpUntilLoaded(tester);
 
       expect(productsOf(uris), ['Top', 'People'], reason: 'Opening People should search the people');
@@ -92,8 +92,8 @@ void main() {
 
       expect(peopleSearchedIn(uris), isEmpty, reason: 'People is not shown, so a new search should not load it');
 
-      for (final icon in [Icons.person_search, Icons.trending_up, Icons.person_search]) {
-        await tester.tap(find.byIcon(icon));
+      for (final tab in ['People', 'Top', 'People']) {
+        await tapTab(tester, tab);
         await pumpUntilLoaded(tester);
       }
 
@@ -119,8 +119,8 @@ void main() {
       expect(find.text('Retry'), findsOneWidget, reason: 'The first load fails, as no answer is recorded yet');
 
       fixtures['SearchTimeline'] = people;
-      for (final icon in [Icons.trending_up, Icons.person_search]) {
-        await tester.tap(find.byIcon(icon));
+      for (final tab in ['Top', 'People']) {
+        await tapTab(tester, tab);
         await pumpUntilLoaded(tester);
       }
 

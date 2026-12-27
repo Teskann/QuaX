@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/lists/x_list.dart';
@@ -11,6 +10,7 @@ import 'package:quax/search/search.dart';
 import 'package:quax/search/search_filters_button.dart';
 import 'package:quax/ui/paged_results.dart';
 
+import '../tweet/pump_tweets.dart';
 import '../fixtures.dart';
 import '../mock_x_client.dart';
 import '../pump_route.dart';
@@ -89,7 +89,7 @@ void main() {
     await pumpSearch(tester, _recordedQuery, SearchTab.top);
     expect(find.byType(SearchFiltersButton), findsOneWidget, reason: 'The Top tab offers the filters');
 
-    await tester.tap(find.byIcon(Icons.list_alt));
+    await tapTab(tester, 'Lists');
     await pumpTransition(tester);
 
     expect(find.byType(SearchFiltersButton), findsNothing, reason: 'The filters would not change the lists found');

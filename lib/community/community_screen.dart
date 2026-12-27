@@ -1,3 +1,4 @@
+import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/community/_about.dart';
@@ -11,7 +12,9 @@ import 'package:quax/tweet/timeline_pagination.dart';
 import 'package:quax/tweet/tweet_context_scope.dart';
 import 'package:quax/ui/banner_page_skeleton.dart';
 import 'package:quax/ui/header_banner.dart';
+import 'package:quax/ui/kept_alive.dart';
 import 'package:quax/ui/loaded_page.dart';
+import 'package:quax/ui/page_tab_bar.dart';
 
 class CommunityScreenArguments {
   final String id;
@@ -65,7 +68,8 @@ class _CommunityBodyState extends State<_CommunityBody> {
     return DefaultTabController(
       length: 2,
       initialIndex: widget.showAbout ? 1 : 0,
-      child: NestedScrollView(
+      child: ExtendedNestedScrollView(
+        onlyOneScrollInBody: true,
         headerSliverBuilder: (context, innerBoxIsScrolled) => [
           BannerAppBar(name: community.name, bannerUrl: community.bannerUrl, innerBoxIsScrolled: innerBoxIsScrolled),
           SliverToBoxAdapter(child: CommunityHeader(community: community)),
@@ -74,14 +78,16 @@ class _CommunityBodyState extends State<_CommunityBody> {
         body: TweetContextScope(
           child: TabBarView(
             children: [
-              PaginatedTweetList(
-                feed: _top.feed,
-                loadPage: _top.loadPage,
-                username: null,
-                firstPageErrorPrefix: (l10n) => l10n.unable_to_load_the_tweets,
-                newPageErrorPrefix: (l10n) => l10n.unable_to_load_the_next_page_of_tweets,
-                emptyMessage: L10n.of(context).no_results,
-                onRefresh: () async {},
+              KeptAlive(
+                child: PaginatedTweetList(
+                  feed: _top.feed,
+                  loadPage: _top.loadPage,
+                  username: null,
+                  firstPageErrorPrefix: (l10n) => l10n.unable_to_load_the_tweets,
+                  newPageErrorPrefix: (l10n) => l10n.unable_to_load_the_next_page_of_tweets,
+                  emptyMessage: L10n.of(context).no_results,
+                  onRefresh: () async {},
+                ),
               ),
               CommunityAbout(community: community),
             ],
@@ -91,16 +97,12 @@ class _CommunityBodyState extends State<_CommunityBody> {
     );
   }
 
-  TabBar _tabBar(BuildContext context) => TabBar(
-    tabs: [
-      Tab(text: L10n.of(context).search_tab_top),
-      Tab(text: L10n.of(context).community_about),
-    ],
-  );
+  FullWidthTabBar _tabBar(BuildContext context) =>
+      FullWidthTabBar(names: [L10n.of(context).search_tab_top, L10n.of(context).community_about]);
 }
 
 class _TabBarHeader extends SliverPersistentHeaderDelegate {
-  final TabBar tabBar;
+  final FullWidthTabBar tabBar;
 
   _TabBarHeader(this.tabBar);
 

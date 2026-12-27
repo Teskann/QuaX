@@ -1,15 +1,17 @@
 import 'dart:convert';
 
-import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 
+import 'package:quax/tweet/tweet_card_style.dart';
+import 'package:quax/tweet/tweet_context_scope.dart';
+import 'package:quax/ui/home_app_bar.dart';
+import 'package:quax/ui/list_sheet.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
-import 'package:quax/profile/profile.dart';
 import 'package:quax/saved/folder_picker.dart';
 import 'package:quax/saved/liked_tweet_model.dart';
 import 'package:quax/saved/saved_tab_order.dart';
@@ -20,12 +22,14 @@ import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
+import 'package:quax/ui/pills.dart';
+import 'package:quax/ui/system_bar_fade.dart';
+import 'package:quax/ui/skeleton_builder.dart';
 
 class SavedScreen extends StatefulWidget {
   final ScrollController scrollController;
-  final bool? showTitle;
 
-  const SavedScreen({super.key, required this.scrollController, this.showTitle});
+  const SavedScreen({super.key, required this.scrollController});
 
   @override
   State<SavedScreen> createState() => _SavedScreenState();
@@ -90,16 +94,6 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildList({required int itemCount, required SavedTweetTile Function(int) tileAt}) {
-    return ListView.builder(
-      controller: widget.scrollController,
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(top: 4),
-      itemCount: itemCount,
-      itemBuilder: (context, index) => tileAt(index),
     );
   }
 
@@ -176,14 +170,16 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
           child: ChoiceChip(
             label: Text(label),
             selected: _filter == value,
-            showCheckmark: false,
-            shape: const StadiumBorder(),
-            side: BorderSide.none,
             onSelected: (_) => setState(() => _filter = value),
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _manageFolders() async {
+    await Navigator.pushNamed(context, routeSavedFolders);
+    if (mounted) setState(() {});
   }
 
   Future<void> _showFolderMenu(String folderId, String label) async {
@@ -199,149 +195,125 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
       return;
     }
 
-    await showModalBottomSheet(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              leading: const Icon(Icons.edit_outlined),
-              title: Text(L10n.of(sheetContext).rename),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                showCreateFolderDialog(context, folderModel, existing: folder);
-              },
-            ),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              leading: const Icon(Icons.delete_outline),
-              title: Text(L10n.of(sheetContext).delete),
-              onTap: () async {
-                Navigator.pop(sheetContext);
-                var deleted = await showDeleteFolderDialog(context, folderModel, folder);
-                if (deleted && mounted && _filter == folderId) {
-                  setState(() => _filter = savedTabAll);
-                }
-              },
-            ),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              leading: const Icon(Icons.folder_copy_outlined),
-              title: Text(L10n.of(sheetContext).manage_folders),
-              onTap: () async {
-                Navigator.pop(sheetContext);
-                await Navigator.pushNamed(context, routeSavedFolders);
-                if (mounted) {
-                  setState(() {});
-                }
-              },
-            ),
-          ],
+    await showListSheet(
+      context,
+      (sheetContext) => ListSheet(
+        title: label,
+        footer: ListTile(
+          leading: const Icon(Icons.folder_copy_outlined),
+          title: Text(L10n.of(sheetContext).manage_folders),
+          onTap: () {
+            Navigator.pop(sheetContext);
+            _manageFolders();
+          },
         ),
+        children: [
+          ListTile(
+            leading: const Icon(Icons.edit_outlined),
+            title: Text(L10n.of(sheetContext).rename),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              showCreateFolderDialog(context, folderModel, existing: folder);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.delete_outline),
+            title: Text(L10n.of(sheetContext).delete),
+            onTap: () async {
+              Navigator.pop(sheetContext);
+              final deleted = await showDeleteFolderDialog(context, folderModel, folder);
+              if (deleted && mounted && _filter == folderId) {
+                setState(() => _filter = savedTabAll);
+              }
+            },
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildSavedBody(SavedTweetModel model) {
-    return ScopedBuilder<SavedTweetModel, List<SavedTweet>>.transition(
-      store: model,
-      onError: (_, e) => FullPageErrorWidget(
-        error: e,
-        stackTrace: null,
-        prefix: (l10n) => l10n.unable_to_load_the_tweets,
-        onRetry: () => model.listSavedTweets(),
-      ),
-      onLoading: (_) => const TweetsSkeletonPage(),
-      onState: (_, data) {
-        var filtered = _applyFilter(data);
-
-        return RefreshIndicator(
-          onRefresh: _refresh,
-          child: filtered.isEmpty
-              ? _buildEmptyState()
-              : _buildList(
-                  itemCount: filtered.length,
-                  tileAt: (i) => SavedTweetTile(id: filtered[i].id, content: filtered[i].content)),
-        );
-      },
+  Widget _savedPosts() {
+    final model = context.read<SavedTweetModel>();
+    return _posts<SavedTweetModel, SavedTweet>(
+      model,
+      onRetry: model.listSavedTweets,
+      tilesOf: (tweets) => [for (final tweet in _applyFilter(tweets)) (id: tweet.id, content: tweet.content)],
     );
   }
 
-  Widget _buildFavoritesBody() {
-    var model = context.read<LikedTweetModel>();
+  Widget _likedPosts() {
+    final model = context.read<LikedTweetModel>();
+    return _posts<LikedTweetModel, LikedTweet>(
+      model,
+      onRetry: model.listLikedTweets,
+      tilesOf: (tweets) => [for (final tweet in tweets) (id: tweet.id, content: tweet.content)],
+    );
+  }
 
-    return ScopedBuilder<LikedTweetModel, List<LikedTweet>>.transition(
-      store: model,
-      onError: (_, e) => FullPageErrorWidget(
-        error: e,
-        stackTrace: null,
-        prefix: (l10n) => l10n.unable_to_load_the_tweets,
-        onRetry: () => model.listLikedTweets(),
-      ),
-      onLoading: (_) => const TweetsSkeletonPage(),
-      onState: (_, data) => RefreshIndicator(
+  Widget _posts<S extends Store<List<T>>, T>(
+    S store, {
+    required VoidCallback onRetry,
+    required List<({String id, String? content})> Function(List<T> posts) tilesOf,
+  }) => SkeletonBuilder<S, List<T>>(
+    store: store,
+    onError: (_, error) => FullPageErrorWidget(
+      error: error,
+      stackTrace: null,
+      prefix: (l10n) => l10n.unable_to_load_the_tweets,
+      onRetry: onRetry,
+    ),
+    onLoading: (_) => const TweetsSkeletonPage(),
+    onState: (context, posts) {
+      final tiles = tilesOf(posts);
+      return RefreshIndicator(
         onRefresh: _refresh,
-        child: data.isEmpty
+        child: tiles.isEmpty
             ? _buildEmptyState()
-            : _buildList(
-                itemCount: data.length,
-                tileAt: (i) => SavedTweetTile(id: data[i].id, content: data[i].content)),
-      ),
-    );
-  }
+            : ListView.separated(
+                controller: widget.scrollController,
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.only(top: 4, bottom: MediaQuery.paddingOf(context).bottom),
+                itemCount: tiles.length,
+                separatorBuilder: (_, _) => const TweetSeparator(),
+                itemBuilder: (_, index) => SavedTweetTile(id: tiles[index].id, content: tiles[index].content),
+              ),
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    var model = context.read<SavedTweetModel>();
 
-    var prefs = PrefService.of(context, listen: false);
-
-    return NestedScrollView(
-      controller: widget.scrollController,
-      headerSliverBuilder: (context, innerBoxIsScrolled) {
-        return [
-          if (widget.showTitle != false)
+    return StatusBarCover(
+      child: NestedScrollView(
+        controller: widget.scrollController,
+        headerSliverBuilder: (context, innerBoxIsScrolled) {
+          return [
             SliverAppBar(
               pinned: false,
               snap: true,
               floating: true,
-              title: Text(L10n.current.saved),
+              title: HomePageTitle(L10n.current.saved),
               actions: [
-                IconButton(
-                    icon: const Icon(Icons.folder_copy_outlined),
-                    tooltip: L10n.current.manage_folders,
-                    onPressed: () async {
-                      await Navigator.pushNamed(context, routeSavedFolders);
-                      if (mounted) {
-                        setState(() {});
-                      }
-                    }),
-                IconButton(
-                    icon: Icon(Icons.settings, semanticLabel: L10n.current.settings),
-                    onPressed: () async {
-                      Navigator.pushNamed(context, routeSettings);
-                    })
+                DiscButton(
+                    icon: Icons.folder_copy_outlined,
+                    label: L10n.current.manage_folders,
+                    onPressed: _manageFolders),
+                const SettingsButton(),
               ],
             )
-        ];
-      },
-      body: MultiProvider(
-        providers: [
-          ChangeNotifierProvider<TweetContextState>(
-              create: (_) => TweetContextState(prefs.get(optionTweetsHideSensitive))),
-        ],
-        child: Column(
-          children: [
-            _buildFolderStrip(),
-            Expanded(
-              child: _filter == savedTabFavorites ? _buildFavoritesBody() : _buildSavedBody(model),
-            ),
-          ],
+          ];
+        },
+        body: TweetContextScope(
+          child: Column(
+            children: [
+              _buildFolderStrip(),
+              Expanded(
+                child: _filter == savedTabFavorites ? _likedPosts() : _savedPosts(),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -364,7 +336,7 @@ class SavedTweetTile extends StatelessWidget {
 
     var tweet = TweetWithCard.fromJson(jsonDecode(content));
 
-    return TweetTile(key: Key(tweet.idStr!), tweet: tweet, clickable: true);
+    return TweetTile(key: Key(tweet.idStr!), tweet: tweet);
   }
 }
 
@@ -383,7 +355,7 @@ class SavedTweetTooLarge extends StatelessWidget {
           children: [
             ListTile(
               leading:
-                  Icon(Icons.error_outline, color: Colors.red.harmonizeWith(Theme.of(context).colorScheme.primary)),
+                  Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error),
               title: Text(L10n.current.oops_something_went_wrong),
               subtitle: Text(L10n.current.saved_tweet_too_large),
             ),
@@ -391,16 +363,5 @@ class SavedTweetTooLarge extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class SavedTweetTooLargeException implements Exception {
-  final String id;
-
-  SavedTweetTooLargeException(this.id);
-
-  @override
-  String toString() {
-    return 'The saved tweet with the ID $id was too large';
   }
 }

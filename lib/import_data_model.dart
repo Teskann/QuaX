@@ -16,6 +16,8 @@ class ImportDataModel extends ChangeNotifier {
       for (var datum in pair.value) {
         if (datum is SavedTweet) {
           _importSavedTweet(batch, datum);
+        } else if (datum is SubscriptionGroup) {
+          _importGroup(batch, datum);
         } else {
           batch.insert(pair.key, datum.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
         }
@@ -25,6 +27,13 @@ class ImportDataModel extends ChangeNotifier {
     }
 
     await batch.commit();
+  }
+
+  // A group already there keeps what a backup does not hold, such as the position in its feed
+  void _importGroup(Batch batch, SubscriptionGroup group) {
+    final row = group.toMap();
+    batch.insert(tableSubscriptionGroup, row, conflictAlgorithm: ConflictAlgorithm.ignore);
+    batch.update(tableSubscriptionGroup, row, where: 'id = ?', whereArgs: [group.id]);
   }
 
   // A post already saved, or saved in several backups, keeps the earliest date it was saved

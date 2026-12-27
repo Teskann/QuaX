@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/constants.dart';
-import 'package:quax/profile/profile.dart';
 import 'package:quax/tweet/_video.dart';
 
 /// Provides the [TweetContextState] and [VideoContextState] that tweet tiles
@@ -25,5 +24,16 @@ class TweetContextScope extends StatelessWidget {
       ],
       child: child,
     );
+  }
+}
+
+class TweetContextState extends ChangeNotifier {
+  bool hideSensitive;
+
+  TweetContextState(this.hideSensitive);
+
+  void setHideSensitive(bool value) {
+    hideSensitive = value;
+    notifyListeners();
   }
 }

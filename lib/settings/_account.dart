@@ -7,11 +7,12 @@ import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/profile/profile.dart';
-import 'package:quax/settings/account_card.dart';
+import 'package:quax/settings/account_row.dart';
 import 'package:quax/settings/accounts_model.dart';
+import 'package:quax/ui/action_row.dart';
 import 'package:quax/ui/errors.dart';
 
-void openAccountSettings(BuildContext context) =>
+Future<void> openAccountSettings(BuildContext context) =>
     Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsAccountFragment()));
 
 class SettingsAccountFragment extends StatefulWidget {
@@ -67,32 +68,57 @@ class _SettingsAccountFragment extends State<SettingsAccountFragment> {
     final l10n = L10n.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.account)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openThenReload(() => widget.logIn(context)),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.add_account),
-      ),
       body: TripleBuilder<AccountsModel, List<Account>>(
         store: _model,
         builder: (context, triple) {
-          if (triple.state.isNotEmpty) return _cards(triple.state);
+          if (triple.state.isNotEmpty) return _rows(triple.state);
           if (triple.isLoading) return const LinearProgressIndicator();
-          if (triple.error != null) return InlineErrorWidget(error: triple.error);
-          return Padding(padding: const EdgeInsets.all(16), child: Text(l10n.no_account_available_message));
+          if (triple.error != null) {
+            return ListView(
+              padding: _padding,
+              children: [
+                ErrorCard(
+                  error: triple.error,
+                  stackTrace: null,
+                  prefix: (l10n) => l10n.catastrophic_failure,
+                  onRetry: _model.load,
+                ),
+                _addRow(l10n),
+              ],
+            );
+          }
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [Text(l10n.no_account_available_message), _addRow(l10n)],
+            ),
+          );
         },
       ),
     );
   }
 
-  Widget _cards(List<Account> accounts) => ListView.builder(
-        // Leaves the last card clear of the button
-        padding: EdgeInsets.fromLTRB(12, 0, 12, 96 + MediaQuery.paddingOf(context).bottom),
-        itemCount: accounts.length,
-        itemBuilder: (context, index) => AccountCard(
-          key: ValueKey(accounts[index].id),
-          account: accounts[index],
-          onAction: (action) => _run(action, accounts[index]),
-          onShowActions: () => _showActions(accounts[index]),
+  EdgeInsets get _padding => EdgeInsets.fromLTRB(16, 4, 16, 16 + MediaQuery.paddingOf(context).bottom);
+
+  Widget _rows(List<Account> accounts) => ListView(
+    padding: _padding,
+    children: [
+      for (final account in accounts)
+        AccountRow(
+          key: ValueKey(account.id),
+          account: account,
+          onAction: (action) => _run(action, account),
+          onShowActions: () => _showActions(account),
         ),
-      );
+      _addRow(L10n.of(context)),
+    ],
+  );
+
+  Widget _addRow(L10n l10n) => IconActionRow(
+    icon: Icons.add,
+    title: l10n.add_account,
+    onTap: () => _openThenReload(() => widget.logIn(context)),
+  );
 }

@@ -15,7 +15,7 @@ Future<bool> confirm(
         content: content == null ? null : Text(content),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(cancelLabel)),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(confirmLabel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(confirmLabel)),
         ],
       ),
     ) ??

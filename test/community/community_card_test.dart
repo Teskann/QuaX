@@ -1,12 +1,12 @@
 import 'dart:io';
 
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/community/community.dart';
 import 'package:quax/community/community_screen.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/tweet/_card.dart';
+import 'package:quax/ui/sized_image.dart';
 
 import '../pump_route.dart';
 import '../tweet/card_fixtures.dart';
@@ -120,12 +120,8 @@ void main() {
       prefs: prefs,
     );
 
-    Finder banner() => find.byWidgetPredicate(
-      (w) =>
-          w is ExtendedImage &&
-          w.image is ExtendedNetworkImageProvider &&
-          (w.image as ExtendedNetworkImageProvider).url == Community.fromUnifiedCard(unified)!.bannerUrl,
-    );
+    Finder banner() =>
+        find.byWidgetPredicate((w) => w is SizedImage && w.url == Community.fromUnifiedCard(unified)!.bannerUrl);
 
     testWidgets('Should show the name and the number of members of a shared community', (tester) async {
       await pumpCard(tester);

@@ -9,6 +9,15 @@ List<String> splitWords(String text, {String prefix = ''}) => text
     .where((word) => word.isNotEmpty)
     .toList();
 
+const _fieldRadius = BorderRadius.all(Radius.circular(8));
+
+/// The text fields of the app, in a lower height.
+InputDecorationThemeData filterFieldTheme(BuildContext context) => Theme.of(context).inputDecorationTheme.copyWith(
+  isDense: true,
+  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+  suffixIconConstraints: const BoxConstraints(minWidth: 48, maxHeight: 48),
+);
+
 final _accountPattern = RegExp(r'^@?(\w{1,50})$');
 
 /// A text field bound to [value], which keeps what is typed even when [value] reads it differently.
@@ -47,7 +56,7 @@ class _FilterTextFieldState extends State<FilterTextField> {
     return TextField(
       controller: _controller,
       keyboardType: widget.keyboardType,
-      decoration: InputDecoration(labelText: widget.label, border: const OutlineInputBorder()),
+      decoration: InputDecoration(labelText: widget.label),
       onChanged: widget.onChanged,
     );
   }
@@ -92,6 +101,9 @@ class _AccountsFieldState extends State<AccountsField> {
     _focusNode.requestFocus();
   }
 
+  /// The text takes only a part of the field, but a tap anywhere in it should start typing.
+  void _openKeyboard() => _focusNode.context?.findAncestorStateOfType<EditableTextState>()?.requestKeyboard();
+
   void _onChanged(String text) {
     if (text.endsWith(' ') || text.endsWith(',')) {
       _add(text.substring(0, text.length - 1));
@@ -105,34 +117,39 @@ class _AccountsFieldState extends State<AccountsField> {
       builder: (context, _) {
         // An empty field shows its label in place of the hint, as a plain text field does
         final labelInside = widget.accounts.isEmpty && _controller.text.isEmpty && !_focusNode.hasFocus;
-        return InputDecorator(
-          decoration: InputDecoration(labelText: widget.label, border: const OutlineInputBorder()),
-          isFocused: _focusNode.hasFocus,
-          isEmpty: labelInside,
-          child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ...widget.accounts.map((account) => InputChip(
-                    label: Text('@$account'),
-                    onDeleted: () => widget.onChanged(widget.accounts.where((e) => e != account).toList()),
-                  )),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 140),
-                child: IntrinsicWidth(
-                  child: TextField(
-                    controller: _controller,
-                    focusNode: _focusNode,
-                    decoration: InputDecoration.collapsed(
-                        hintText: labelInside ? null : L10n.of(context).search_filters_add_account),
-                    onChanged: _onChanged,
-                    onSubmitted: _addAndKeepTyping,
-                    onTapOutside: (_) => _add(_controller.text),
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _openKeyboard,
+          child: InputDecorator(
+            decoration: InputDecoration(labelText: widget.label),
+            isFocused: _focusNode.hasFocus,
+            isEmpty: labelInside,
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ...widget.accounts.map((account) => InputChip(
+                      label: Text('@$account'),
+                      backgroundColor: Theme.of(context).colorScheme.surfaceBright,
+                      onDeleted: () => widget.onChanged(widget.accounts.where((e) => e != account).toList()),
+                    )),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 140),
+                  child: IntrinsicWidth(
+                    child: TextField(
+                      controller: _controller,
+                      focusNode: _focusNode,
+                      decoration: InputDecoration.collapsed(
+                          hintText: labelInside ? null : L10n.of(context).search_filters_add_account),
+                      onChanged: _onChanged,
+                      onSubmitted: _addAndKeepTyping,
+                      onTapOutside: (_) => _add(_controller.text),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -165,18 +182,21 @@ class FilterDateField extends StatelessWidget {
     final date = value;
     return InkWell(
       onTap: () => _pick(context),
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: _fieldRadius,
       child: InputDecorator(
         isEmpty: date == null,
         decoration: InputDecoration(
           labelText: label,
-          border: const OutlineInputBorder(),
           suffixIcon: date == null
-              ? const Icon(Icons.calendar_today)
+              ? const Icon(Icons.calendar_today, size: 20)
               : IconButton(
                   icon: Icon(Icons.clear, semanticLabel: L10n.of(context).clear), onPressed: () => onChanged(null)),
         ),
-        child: date == null ? null : Text(DateFormat.yMd(formattingLocale()).format(date)),
+        // Without a date, an empty text keeps the field as high as the other one
+        child: Text(
+          date == null ? '' : DateFormat.yMd(formattingLocale()).format(date),
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
       ),
     );
   }

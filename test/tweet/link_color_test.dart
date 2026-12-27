@@ -4,8 +4,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
+import 'package:quax/constants.dart';
 import 'package:quax/tweet/_expandable_tweet_text.dart';
 import 'package:quax/tweet/conversation.dart';
+import 'package:quax/ui/app_theme.dart';
 
 import '../fixtures.dart';
 import '../ui/fake_images.dart';
@@ -14,16 +16,12 @@ import 'pump_tweets.dart';
 
 const _postWithEntities = '2095921351106146703';
 
-ColorScheme _scheme(Color seed) => ColorScheme.fromSeed(seedColor: seed);
-
-/// Shows the post under a theme that [scheme] can change while the tile stays on screen.
-Future<void> _pumpPost(WidgetTester tester, ValueNotifier<ColorScheme> scheme) async {
+Future<void> _pumpPost(WidgetTester tester, ThemeData theme) async {
   final chains = Twitter.parseTweetDetail(fixture('TweetDetail', _postWithEntities).body).chains;
   await pumpInApp(
       tester,
-      withAppModels(ValueListenableBuilder<ColorScheme>(
-        valueListenable: scheme,
-        builder: (context, colors, child) => Theme(data: ThemeData(colorScheme: colors), child: child!),
+      withAppModels(Theme(
+        data: theme,
         child: SingleChildScrollView(
           child: Column(
             children: chains
@@ -54,16 +52,21 @@ Map<String, Color?> _linkColors(WidgetTester tester) {
 void main() {
   setUpAll(() => HttpOverrides.global = FakeImageHttpOverrides());
 
-  testWidgets('Should draw the links in the color of the theme loaded after the post', (tester) async {
-    final scheme = ValueNotifier(_scheme(Colors.purple));
-    await _pumpPost(tester, scheme);
-
-    scheme.value = _scheme(Colors.green);
-    await tester.pump();
+  Future<void> expectLinks(WidgetTester tester, Brightness brightness, AccentColor accent, Color color, String reason) async {
+    await _pumpPost(tester, appThemeOf(brightness: brightness, accent: shownAccent(accent, brightness)));
 
     expect(_linkColors(tester).keys, ['#QuaXRunes', '@jack', 'flutter.dev'],
         reason: 'The hashtag, the mention and the link of the post should be tappable');
-    expect(_linkColors(tester).values, everyElement(scheme.value.primary),
-        reason: 'A post already shown should take the new theme color, as after a restart or a theme change');
-  });
+    expect(_linkColors(tester).values, everyElement(color), reason: reason);
+  }
+
+  for (final brightness in Brightness.values) {
+    testWidgets('Should draw the links in the accent color in the ${brightness.name} theme', (tester) async {
+      await expectLinks(tester, brightness, AccentColor.green, AccentColor.green.color, 'Links should follow the accent picked');
+    });
+
+    testWidgets('Should keep the links blue with the white accent in the ${brightness.name} theme', (tester) async {
+      await expectLinks(tester, brightness, AccentColor.white, twitterBlue, 'Links should stand out from the text around them');
+    });
+  }
 }

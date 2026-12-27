@@ -9,13 +9,19 @@ class MissingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: EmojiErrorWidget(
-        emoji: '🧨',
-        message: L10n.current.missing_page,
-        errorMessage: L10n.current.two_home_pages_required,
-        retryText: L10n.current.choose_pages,
-        onRetry: () => Navigator.pushNamed(context, routeSettingsHome),
-        showBackButton: false,
+      body: Center(
+        child: StatusCard(
+          icon: Icons.tab_unselected,
+          level: StatusLevel.neutral,
+          title: L10n.of(context).missing_page,
+          details: L10n.of(context).two_home_pages_required,
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pushNamed(context, routeSettingsHome),
+              child: Text(L10n.of(context).choose_pages),
+            ),
+          ],
+        ),
       ),
     );
   }

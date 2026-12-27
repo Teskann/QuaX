@@ -1,16 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
-import 'package:quax/constants.dart';
-import 'package:quax/profile/profile.dart';
 import 'package:quax/tweet/_media.dart';
 import 'package:quax/tweet/conversation.dart';
+import 'package:quax/tweet/tweet_card_style.dart';
+import 'package:quax/tweet/tweet_context_scope.dart';
 import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/tweet/unavailable_tweet.dart';
-import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/paged_results.dart';
 import 'package:quax/ui/skeleton.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
-import 'package:pref/pref.dart';
-import 'package:provider/provider.dart';
 import 'package:quax/utils/iterables.dart';
 import 'package:quax/utils/paging.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
@@ -18,7 +16,6 @@ import 'package:scroll_to_index/scroll_to_index.dart';
 class StatusScreenArguments {
   final String id;
   final String? username;
-  final bool tweetOpened;
   final int initialMediaIndex;
   final bool openMediaFullScreen;
   final TweetWithCard? initialTweet;
@@ -26,7 +23,6 @@ class StatusScreenArguments {
   StatusScreenArguments(
       {required this.id,
       required this.username,
-      this.tweetOpened = false,
       this.initialMediaIndex = 0,
       this.openMediaFullScreen = false,
       this.initialTweet});
@@ -47,7 +43,6 @@ class StatusScreen extends StatelessWidget {
     return _StatusScreen(
         username: args.username,
         id: args.id,
-        tweetOpened: args.tweetOpened,
         initialMediaIndex: args.initialMediaIndex,
         openMediaFullScreen: args.openMediaFullScreen,
         initialTweet: args.initialTweet);
@@ -57,7 +52,6 @@ class StatusScreen extends StatelessWidget {
 class _StatusScreen extends StatefulWidget {
   final String? username;
   final String id;
-  final bool tweetOpened;
   final int initialMediaIndex;
   final bool openMediaFullScreen;
   final TweetWithCard? initialTweet;
@@ -65,7 +59,6 @@ class _StatusScreen extends StatefulWidget {
   const _StatusScreen(
       {required this.username,
       required this.id,
-      required this.tweetOpened,
       this.initialMediaIndex = 0,
       this.openMediaFullScreen = false,
       this.initialTweet});
@@ -152,7 +145,7 @@ class _StatusScreenState extends State<_StatusScreen> {
 
       Navigator.push(
           context,
-          MaterialPageRoute(
+          MediaViewRoute(
               builder: (context) => TweetMediaView(
                   initialIndex: widget.initialMediaIndex.clamp(0, media.length - 1),
                   media: media,
@@ -195,8 +188,7 @@ class _StatusScreenState extends State<_StatusScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(),
-      body: ChangeNotifierProvider<TweetContextState>(
-        create: (context) => TweetContextState(PrefService.of(context, listen: false).get(optionTweetsHideSensitive)),
+      body: TweetContextScope(
         child: _showingPreview ? _buildPreview(context) : _buildConversation(context),
       ),
     );
@@ -206,17 +198,18 @@ class _StatusScreenState extends State<_StatusScreen> {
     _maybeStartFirstLoad();
     var tweet = widget.initialTweet!;
     return ListView(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       children: [
         TweetConversation(
           id: tweet.idStr!,
           tweets: [tweet],
           username: null,
           isPinned: false,
-          tweetOpened: widget.tweetOpened,
+          openedId: widget.id,
           articleLoading: true,
           initialMediaIndex: widget.initialMediaIndex,
         ),
+        const TweetSeparator(),
         const NextTweetsSkeleton(),
       ],
     );
@@ -225,46 +218,39 @@ class _StatusScreenState extends State<_StatusScreen> {
   Widget _buildConversation(BuildContext context) {
     return PagingListener<int, TweetChain>(
       controller: _pagingController,
-      builder: (context, state, fetchNextPage) => PagedListView<int, TweetChain>(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+      builder: (context, state, fetchNextPage) => PagedListView<int, TweetChain>.separated(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         state: state,
         fetchNextPage: fetchNextPage,
+        separatorBuilder: (_, _) => const TweetSeparator(),
         scrollController: _scrollController,
-        addAutomaticKeepAlives: false,
         shrinkWrap: true,
-        builderDelegate: PagedChildBuilderDelegate(
+        builderDelegate: pagedBuilderDelegate(
           itemBuilder: (context, chain, index) {
             return AutoScrollTag(
               key: ValueKey(chain.id),
               controller: _scrollController,
               index: index,
-              highlightColor: Theme.of(context).colorScheme.primary,
-              child: chain.id == widget.id && (chain.tweets.single.isTombstone ?? false)
+              builder: (context, highlight) => _Highlighted(
+                highlight: highlight,
+                child: chain.id == widget.id && (chain.tweets.single.isTombstone ?? false)
                   ? _buildUnavailable(chain.tweets.single.text)
                   : TweetConversation(
                       id: chain.id,
                       tweets: chain.tweets,
                       username: null,
                       isPinned: chain.isPinned,
-                      tweetOpened: widget.tweetOpened,
+                      openedId: widget.id,
                       initialMediaIndex: chain.id == widget.id ? widget.initialMediaIndex : 0),
+              ),
             );
           },
-          firstPageProgressIndicatorBuilder: (_) => const LoadingSkeleton(child: TweetsSkeleton()),
-          newPageProgressIndicatorBuilder: (_) => const NextTweetsSkeleton(),
-          firstPageErrorIndicatorBuilder: (context, error) => FullPageErrorWidget(
-            error: pagingErrorOf(error)?.error,
-            stackTrace: pagingErrorOf(error)?.stackTrace,
-            prefix: (l10n) => l10n.unable_to_load_the_tweet,
-            onRetry: fetchNextPage,
-          ),
-          newPageErrorIndicatorBuilder: (context, error) => ErrorCard(
-            error: pagingErrorOf(error)?.error,
-            stackTrace: pagingErrorOf(error)?.stackTrace,
-            prefix: (l10n) => l10n.unable_to_load_the_next_page_of_replies,
-            onRetry: fetchNextPage,
-          ),
-          noItemsFoundIndicatorBuilder: (context) => _buildUnavailable(null),
+          firstPageSkeleton: const LoadingSkeleton(child: TweetsSkeleton()),
+          newPageSkeleton: const NextTweetsSkeleton(),
+          firstPageErrorPrefix: (l10n) => l10n.unable_to_load_the_tweet,
+          newPageErrorPrefix: (l10n) => l10n.unable_to_load_the_next_page_of_replies,
+          onRetry: fetchNextPage,
+          empty: _buildUnavailable(null),
         ),
       ),
     );
@@ -273,4 +259,22 @@ class _StatusScreenState extends State<_StatusScreen> {
   /// The opened post, which X does not show. Its author is known when it was opened from a link or a quote
   Widget _buildUnavailable(String? reason) =>
       UnavailableTweetCard(reason: reason, screenName: widget.username, id: widget.id);
+}
+
+/// Covers [child] with a light tint while [highlight] runs.
+class _Highlighted extends StatelessWidget {
+  final Animation<double> highlight;
+  final Widget child;
+
+  const _Highlighted({required this.highlight, required this.child});
+
+  @override
+  Widget build(BuildContext context) => DecoratedBoxTransition(
+    position: DecorationPosition.foreground,
+    decoration: DecorationTween(
+      begin: const BoxDecoration(),
+      end: BoxDecoration(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15)),
+    ).animate(highlight),
+    child: child,
+  );
 }

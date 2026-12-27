@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/subscriptions/_groups.dart';
 import 'package:quax/subscriptions/_list.dart';
-import 'package:quax/subscriptions/_search_field.dart';
+import 'package:quax/ui/search_field.dart';
 import 'package:quax/subscriptions/_selection.dart';
 import 'package:quax/subscriptions/subscriptions.dart';
 import 'package:quax/subscriptions/users_model.dart';
@@ -118,7 +118,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
-    expect(find.byType(CompactSearchField), findsNothing, reason: 'Back should close the search');
+    expect(find.byType(SearchField), findsNothing, reason: 'Back should close the search');
     expect(appClosed, isFalse, reason: 'Back should not close the app while the search is open');
 
     await tester.binding.handlePopRoute();
@@ -141,7 +141,7 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.byType(CompactSearchField), findsNothing, reason: 'The next back should close the search');
+    expect(find.byType(SearchField), findsNothing, reason: 'The next back should close the search');
   });
 
   testWidgets('Should let back close the app when the subscriptions page is in another tab', (tester) async {
@@ -244,7 +244,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.search));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(CompactSearchField), 'ali');
+    await tester.enterText(find.byType(SearchField), 'ali');
     await tester.pumpAndSettle();
 
     expect(_groupTile('Friends'), findsOneWidget, reason: 'The group of the matching account should show');

@@ -6,8 +6,10 @@ import 'package:quax/group/feed_refresh_controller.dart';
 import 'package:quax/release_notes/release_notes_model.dart';
 import 'package:quax/release_notes/release_notes_banner.dart';
 import 'package:quax/tweet/conversation.dart';
+import 'package:quax/tweet/tweet_card_style.dart';
 import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/paged_results.dart';
 import 'package:quax/ui/skeleton.dart';
 import 'package:quax/utils/paging.dart';
 
@@ -118,6 +120,8 @@ class PaginatedTweetList extends StatefulWidget {
 class _PaginatedTweetListState extends State<PaginatedTweetList> {
   final GlobalKey<RefreshIndicatorState> _refreshKey = GlobalKey<RefreshIndicatorState>();
   FeedRefreshController? _refreshController;
+  // The same widget for the same post, so that a page that loads does not rebuild the posts on screen
+  final Expando<Widget> _posts = Expando();
 
   PagingController<int, TweetChain> get _controller => widget.feed.controller;
 
@@ -184,7 +188,7 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
     await _refreshKey.currentState?.show();
   }
 
-  Widget _buildChain(BuildContext context, TweetChain chain) => TweetConversation(
+  Widget _buildChain(TweetChain chain) => _posts[chain] ??= TweetConversation(
         id: chain.id,
         tweets: chain.tweets,
         username: widget.username,
@@ -223,7 +227,10 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
   Widget build(BuildContext context) {
     final list = PagingListener<int, TweetChain>(
       controller: _controller,
-      builder: (context, state, fetchNextPage) => _scrollView(state, fetchNextPage),
+      builder: (context, state, fetchNextPage) => FadeFromSkeleton(
+        loading: state.status == PagingStatus.loadingFirstPage,
+        child: _scrollView(state, fetchNextPage),
+      ),
     );
 
     return _wrapWithRefresh(list);
@@ -236,35 +243,26 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
       ),
       SliverToBoxAdapter(child: _releaseNotes()),
       SliverPadding(
-        padding: EdgeInsets.only(top: 4, bottom: MediaQuery.of(context).padding.bottom),
+        padding: EdgeInsets.only(top: 4, bottom: MediaQuery.paddingOf(context).bottom),
         sliver: _pagedList(state, fetchNextPage),
       ),
     ],
   );
 
   Widget _pagedList(PagingState<int, TweetChain> state, NextPageCallback fetchNextPage) =>
-      PagedSliverList<int, TweetChain>(
+      PagedSliverList<int, TweetChain>.separated(
         state: state,
         fetchNextPage: fetchNextPage,
+        separatorBuilder: (_, _) => const TweetSeparator(),
         addAutomaticKeepAlives: false,
-        builderDelegate: PagedChildBuilderDelegate(
-          animateTransitions: animationsEnabled(context),
-          itemBuilder: (context, chain, index) => _buildChain(context, chain),
-          firstPageProgressIndicatorBuilder: (_) => const TweetsSkeletonPage(),
-          newPageProgressIndicatorBuilder: (_) => const NextTweetsSkeleton(),
-          firstPageErrorIndicatorBuilder: (context, error) => FullPageErrorWidget(
-            error: pagingErrorOf(error)?.error,
-            stackTrace: pagingErrorOf(error)?.stackTrace,
-            prefix: widget.firstPageErrorPrefix,
-            onRetry: fetchNextPage,
-          ),
-          newPageErrorIndicatorBuilder: (context, error) => ErrorCard(
-            error: pagingErrorOf(error)?.error,
-            stackTrace: pagingErrorOf(error)?.stackTrace,
-            prefix: widget.newPageErrorPrefix,
-            onRetry: fetchNextPage,
-          ),
-          noItemsFoundIndicatorBuilder: (context) => Center(child: Text(widget.emptyMessage)),
+        builderDelegate: pagedBuilderDelegate(
+          itemBuilder: (context, chain, index) => _buildChain(chain),
+          firstPageSkeleton: const TweetsSkeletonPage(),
+          newPageSkeleton: const NextTweetsSkeleton(),
+          firstPageErrorPrefix: widget.firstPageErrorPrefix,
+          newPageErrorPrefix: widget.newPageErrorPrefix,
+          onRetry: fetchNextPage,
+          empty: Center(child: Text(widget.emptyMessage)),
         ),
       );
 }

@@ -86,26 +86,6 @@ def generate_icon_png_for_readme():
     result.save(str(output_file), "PNG")
     print("Generated", output_file)
 
-def generate_monochrome():
-    output_file = str(ROOT / "assets" / "icon-monochrome-432x432.png")
-
-    cairosvg.svg2png(
-        bytestring=LOGO_SVG,
-        write_to=output_file,
-        output_width=432,
-        output_height=432,
-    )
-    img = Image.open(output_file).convert("RGBA")
-    mono_img = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
-    for x in range(432):
-        for y in range(432):
-            r, g, b, a = img.getpixel((x, y))
-            if a > 0:
-                mono_img.putpixel((x, y), (255, 255, 255, a))
-
-    mono_img.save(output_file, "PNG")
-    print("Generated", output_file)
-
 def generate_store_icon():
     output_file = ROOT / "fastlane" / "metadata" / "android" / "en-US" / "images" / "icon.png"
     render_launcher_view(512).convert("RGB").save(str(output_file), "PNG")
@@ -114,7 +94,6 @@ def generate_store_icon():
 def main():
     generate_icon_png()
     generate_icon_png_for_readme()
-    generate_monochrome()
     generate_store_icon()
 
 if __name__ == "__main__":

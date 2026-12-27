@@ -34,7 +34,7 @@ class SettingsPostsFragment extends StatelessWidget {
             ),
           ),
           LabeledPref(
-            child: PrefCheckbox(
+            child: PrefSwitch(
               title: Text(L10n.of(context).hide_sensitive_tweets),
               subtitle: Text(L10n.of(context).whether_to_hide_tweets_marked_as_sensitive),
               pref: optionTweetsHideSensitive,

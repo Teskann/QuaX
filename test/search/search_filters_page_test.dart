@@ -433,11 +433,11 @@ void main() {
     testWidgets('Should pick both dates from the calendar', (tester) async {
       final page = await _openPage(tester);
       await _tap(tester, find.text('Date range'));
-      await _tap(tester, find.text('Since'));
+      await _tap(tester, find.widgetWithText(FilterDateField, 'Since'));
       await _tap(tester, find.byIcon(Icons.edit_outlined));
       await tester.enterText(find.descendant(of: find.byType(Dialog), matching: find.byType(TextField)), '01/01/2025');
       await _tap(tester, find.text('OK'));
-      await _tap(tester, find.text('Until'));
+      await _tap(tester, find.widgetWithText(FilterDateField, 'Until'));
       await _tap(tester, find.byIcon(Icons.edit_outlined));
       await tester.enterText(find.descendant(of: find.byType(Dialog), matching: find.byType(TextField)), '07/01/2025');
       await _tap(tester, find.text('OK'));

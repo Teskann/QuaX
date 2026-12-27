@@ -43,7 +43,7 @@ void main() {
     expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget,
         reason: 'Retrying stays available but should look secondary');
     expect(tester.getCenter(find.text('Report')).dx, greaterThan(tester.getCenter(find.text('Retry')).dx),
-        reason: 'Following Material guidelines, the primary action should come last, on the right');
+        reason: 'The primary action should be on the right, as in the dialogs');
   });
 
   testWidgets('Should stay below the status bar when the error replaces a whole screen', (tester) async {

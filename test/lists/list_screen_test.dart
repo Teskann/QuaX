@@ -174,7 +174,7 @@ void main() {
     final shared = recordShares();
     await openList(tester);
 
-    await tester.tap(_inHeader(find.byIcon(Icons.share)));
+    await tester.tap(_inHeader(find.byIcon(Icons.ios_share)));
     await tester.pump();
 
     expect(shared, ['https://x.com/i/lists/$recordedListId'], reason: 'The shared link should open the list on X');

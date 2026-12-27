@@ -56,7 +56,7 @@ void main() {
     await _showNewerPost(tester, host);
 
     expect(
-      find.text(createRelativeDate(_newerPost)),
+      find.bySemanticsLabel(createRelativeDate(_newerPost)),
       findsOneWidget,
       reason: 'A tap on the previous post should not change the format of the post that replaced it',
     );

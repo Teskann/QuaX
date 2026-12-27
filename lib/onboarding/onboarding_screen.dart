@@ -2,20 +2,17 @@ import 'package:animations/animations.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
-import 'package:provider/provider.dart';
 import 'package:quax/client/login_webview.dart';
 import 'package:quax/client/accounts.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
-import 'package:quax/group/group_model.dart';
-import 'package:quax/import_data_model.dart';
 import 'package:quax/onboarding/_other_account_step.dart';
 import 'package:quax/onboarding/_steps.dart';
 import 'package:quax/onboarding/_subscriptions_step.dart';
 import 'package:quax/onboarding/onboarding_model.dart';
 import 'package:quax/settings/_data.dart' as data;
+import 'package:quax/subscriptions/subscription_import_model.dart';
 import 'package:quax/subscriptions/subscription_importer.dart';
-import 'package:quax/subscriptions/users_model.dart';
 import 'package:quax/utils/urls.dart';
 
 /// What the onboarding does outside of itself, replaced in tests.
@@ -42,8 +39,7 @@ class OnboardingActions {
         context, MaterialPageRoute(builder: (_) => const TwitterLoginWebview(guided: true))),
     logOut: (account) => deleteAccount(account.id),
     joinDiscord: (context) => openUri(context, discordInviteUrl),
-    importer: (context) => SubscriptionImporter(
-        context.read<ImportDataModel>(), context.read<GroupsModel>(), context.read<SubscriptionsModel>()),
+    importer: SubscriptionImporter.of,
   );
 }
 
@@ -100,7 +96,7 @@ class _OnboardingWizardState extends State<OnboardingWizard> {
         OnboardingStep.login => LoginStep(model: _model, logIn: () => _actions.logIn(context), logOut: _actions.logOut),
         OnboardingStep.noAccount => NoAccountStep(model: _model, logIn: () => _actions.logIn(context)),
         OnboardingStep.subscriptions =>
-          SubscriptionsStep(model: _model, importModel: _importModel, screenName: state.screenName),
+          SubscriptionsStep(model: _model, importModel: _importModel, account: state.account),
         OnboardingStep.otherAccount => OtherAccountStep(model: _model, importModel: _otherAccountImportModel),
         OnboardingStep.updates => UpdatesStep(model: _model),
         OnboardingStep.community =>
@@ -121,6 +117,7 @@ class _OnboardingWizardState extends State<OnboardingWizard> {
             animation: animation,
             secondaryAnimation: secondaryAnimation,
             transitionType: SharedAxisTransitionType.horizontal,
+            fillColor: Theme.of(context).scaffoldBackgroundColor,
             child: child,
           ),
           child: KeyedSubtree(key: ValueKey(triple.state.step), child: _step(triple.state)),

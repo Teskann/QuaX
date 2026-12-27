@@ -1,9 +1,10 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_file_dialog/flutter_file_dialog.dart';
 import 'package:flutter_triple/flutter_triple.dart';
+import 'package:quax/ui/list_sheet.dart';
+import 'package:quax/ui/action_row.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/saved/liked_tweet_model.dart';
 import 'package:quax/saved/saved_tweet_folder_model.dart';
@@ -15,6 +16,7 @@ import 'package:intl/intl.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/ui/stacked_buttons.dart';
 
 class SettingsExportScreen extends StatefulWidget {
   const SettingsExportScreen({super.key});
@@ -23,229 +25,112 @@ class SettingsExportScreen extends StatefulWidget {
   State<SettingsExportScreen> createState() => _SettingsExportScreenState();
 }
 
+/// The parts of a backup the user can pick.
+enum _Part { settings, subscriptions, groups, groupMembers, savedPosts, savedFolders, likedPosts, accounts }
+
 class _SettingsExportScreenState extends State<SettingsExportScreen> {
-  bool _exportSettings = false;
-  bool _exportSubscriptions = false;
-  bool _exportSubscriptionGroups = false;
-  bool _exportSubscriptionGroupMembers = false;
-  bool _exportTweets = false;
-  bool _exportSavedFolders = false;
-  bool _exportLikedTweets = false;
-  bool _exportAccounts = false;
+  Set<_Part> _picked = const {};
 
-  void toggleExportSubscriptionGroupMembersIfRequired() {
-    if (_exportSubscriptionGroupMembers && (!_exportSubscriptions || !_exportSubscriptionGroups)) {
-      setState(() {
-        _exportSubscriptionGroupMembers = false;
-      });
+  /// The members of the groups mean nothing without the groups and the subscriptions they link.
+  bool get _canPickMembers => _picked.containsAll(const {_Part.subscriptions, _Part.groups});
+
+  void _toggle(_Part part) => setState(() {
+    _picked = _picked.contains(part) ? _picked.difference({part}) : {..._picked, part};
+    if (!_canPickMembers) _picked = _picked.difference({_Part.groupMembers});
+  });
+
+  T? _ifPicked<T>(_Part part, T value) => _picked.contains(part) ? value : null;
+
+  Future<void> _export() async {
+    final groups = context.read<GroupsModel>();
+    final folders = context.read<SavedTweetFolderModel>();
+    final likedPosts = context.read<LikedTweetModel>();
+    final subscriptions = context.read<SubscriptionsModel>();
+    final savedPosts = context.read<SavedTweetModel>();
+    final prefs = PrefService.of(context, listen: false);
+
+    final accounts = _picked.contains(_Part.accounts) ? await encryptAccountsToExport(context) : (encrypted: null);
+    if (accounts == null) return;
+
+    await groups.reloadGroups();
+    await subscriptions.reloadSubscriptions();
+    await savedPosts.listSavedTweets();
+    await folders.listFolders();
+    await likedPosts.listLikedTweets();
+
+    // The stores keep their errors, and the backup would silently miss what could not be read
+    final stores = <Store<Object>>[groups, subscriptions, savedPosts, folders, likedPosts];
+    if (stores.any((store) => store.triple.error != null)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(L10n.of(context).something_broke_in_fritter)),
+        );
+      }
+      return;
     }
+
+    await _save(
+      SettingsData(
+        settings: _ifPicked(_Part.settings, prefs.toMap()),
+        subscriptions: _ifPicked(_Part.subscriptions, subscriptions.state),
+        subscriptionGroups: _ifPicked(_Part.groups, groups.state),
+        subscriptionGroupMembers: _picked.contains(_Part.groupMembers) ? await groups.listGroupMembers() : null,
+        tweets: _ifPicked(_Part.savedPosts, savedPosts.state),
+        savedTweetFolders: _ifPicked(_Part.savedFolders, folders.state),
+        likedTweets: _ifPicked(_Part.likedPosts, likedPosts.state),
+        plainAccounts: null,
+        encryptedAccounts: accounts.encrypted,
+      ),
+    );
   }
 
-  void toggleExportSettings() {
-    setState(() {
-      _exportSettings = !_exportSettings;
-    });
+  Future<void> _save(SettingsData data) async {
+    final fileName = 'quax-${DateFormat('yyyy-MM-dd', 'en_US').format(DateTime.now())}.json';
+    final path = await FlutterFileDialog.saveFile(
+      params: SaveFileDialogParams(fileName: fileName, data: utf8.encode(jsonEncode(data.toJson()))),
+    );
+    if (path == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(L10n.of(context).data_exported_to_fileName(fileName))),
+    );
   }
 
-  void toggleExportSubscriptions() {
-    setState(() {
-      _exportSubscriptions = !_exportSubscriptions;
-    });
+  String _title(L10n l10n, _Part part) => switch (part) {
+    _Part.settings => l10n.settings,
+    _Part.subscriptions => l10n.subscriptions,
+    _Part.groups => l10n.groups,
+    _Part.groupMembers => l10n.export_subscription_group_members,
+    _Part.savedPosts => l10n.export_tweets,
+    _Part.savedFolders => l10n.export_saved_folders,
+    _Part.likedPosts => l10n.export_liked_posts,
+    _Part.accounts => l10n.export_accounts,
+  };
 
-    toggleExportSubscriptionGroupMembersIfRequired();
-  }
-
-  void toggleExportSubscriptionGroups() {
-    setState(() {
-      _exportSubscriptionGroups = !_exportSubscriptionGroups;
-    });
-
-    toggleExportSubscriptionGroupMembersIfRequired();
-  }
-
-  void toggleExportSubscriptionGroupMembers() {
-    setState(() {
-      _exportSubscriptionGroupMembers = !_exportSubscriptionGroupMembers;
-    });
-  }
-
-  void toggleExportTweets() {
-    setState(() {
-      _exportTweets = !_exportTweets;
-    });
-  }
-
-  void toggleExportSavedFolders() {
-    setState(() {
-      _exportSavedFolders = !_exportSavedFolders;
-    });
-  }
-
-  void toggleExportLikedTweets() {
-    setState(() {
-      _exportLikedTweets = !_exportLikedTweets;
-    });
-  }
-
-  void toggleExportAccounts() {
-    setState(() {
-      _exportAccounts = !_exportAccounts;
-    });
-  }
-
-  bool noExportOptionSelected() {
-    return !(_exportSettings ||
-        _exportSubscriptions ||
-        _exportSubscriptionGroups ||
-        _exportSubscriptionGroupMembers ||
-        _exportTweets ||
-        _exportSavedFolders ||
-        _exportLikedTweets ||
-        _exportAccounts);
-  }
+  Widget _row(L10n l10n, _Part part) => CheckboxListTile(
+    contentPadding: checkboxRowPadding,
+    title: Text(_title(l10n, part), style: rowTitleStyle),
+    subtitle: part == _Part.accounts ? Text(l10n.export_accounts_details) : null,
+    value: _picked.contains(part),
+    onChanged: part == _Part.groupMembers && !_canPickMembers ? null : (_) => _toggle(part),
+  );
 
   @override
   Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(L10n.of(context).export),
-      ),
-      floatingActionButton: noExportOptionSelected()
-          ? null
-          : FloatingActionButton(
-              child: Icon(Icons.save, semanticLabel: L10n.of(context).export),
-              onPressed: () async {
-                var groupModel = context.read<GroupsModel>();
-                var savedTweetFolderModel = context.read<SavedTweetFolderModel>();
-                var likedTweetModel = context.read<LikedTweetModel>();
-                var subscriptionsModel = context.read<SubscriptionsModel>();
-                var savedTweetModel = context.read<SavedTweetModel>();
-                var prefs = PrefService.of(context);
-
-                final accounts = _exportAccounts ? await encryptAccountsToExport(context) : (encrypted: null);
-                if (accounts == null) {
-                  return;
-                }
-
-                await groupModel.reloadGroups();
-
-                await subscriptionsModel.reloadSubscriptions();
-
-                await savedTweetModel.listSavedTweets();
-
-                await savedTweetFolderModel.listFolders();
-
-                await likedTweetModel.listLikedTweets();
-
-                // The stores keep their errors, and the backup would silently miss what could not be read
-                final stores = <Store<Object>>[
-                  groupModel,
-                  subscriptionsModel,
-                  savedTweetModel,
-                  savedTweetFolderModel,
-                  likedTweetModel,
-                ];
-                if (stores.any((store) => store.triple.error != null)) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(L10n.of(context).something_broke_in_fritter)),
-                    );
-                  }
-                  return;
-                }
-
-                // TODO: Check exporting
-                var settings = _exportSettings ? prefs.toMap() : null;
-
-                var subscriptions = _exportSubscriptions ? subscriptionsModel.state : null;
-
-                var subscriptionGroups = _exportSubscriptionGroups ? groupModel.state : null;
-
-                var subscriptionGroupMembers =
-                    _exportSubscriptionGroupMembers ? await groupModel.listGroupMembers() : null;
-
-                var tweets = _exportTweets ? savedTweetModel.state : null;
-
-                var savedTweetFolders = _exportSavedFolders ? savedTweetFolderModel.state : null;
-
-                var likedTweets = _exportLikedTweets ? likedTweetModel.state : null;
-
-                var data = SettingsData(
-                    settings: settings,
-                    subscriptions: subscriptions,
-                    subscriptionGroups: subscriptionGroups,
-                    subscriptionGroupMembers: subscriptionGroupMembers,
-                    tweets: tweets,
-                    savedTweetFolders: savedTweetFolders,
-                    likedTweets: likedTweets,
-                    plainAccounts: null,
-                    encryptedAccounts: accounts.encrypted);
-
-                var exportData = jsonEncode(data.toJson());
-
-                var dateFormat = DateFormat('yyyy-MM-dd', 'en_US');
-                var fileName = 'quax-${dateFormat.format(DateTime.now())}.json';
-
-                // This platform can support the directory picker, so display it
-                var path = await FlutterFileDialog.saveFile(
-                    params:
-                        SaveFileDialogParams(fileName: fileName, data: Uint8List.fromList(utf8.encode(exportData))));
-                if (path != null && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        L10n.of(context).data_exported_to_fileName(fileName),
-                      ),
-                    ),
-                  );
-                }
-              },
+      appBar: AppBar(title: Text(l10n.export)),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(child: ListView(children: [for (final part in _Part.values) _row(l10n, part)])),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: StackedButtons(
+                children: [FilledButton(onPressed: _picked.isEmpty ? null : _export, child: Text(l10n.export))],
+              ),
             ),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Expanded(
-              child: SingleChildScrollView(
-                  child: Column(
-            children: [
-              CheckboxListTile(
-                  value: _exportSettings,
-                  title: Text(L10n.of(context).export_settings),
-                  onChanged: (v) => toggleExportSettings()),
-              CheckboxListTile(
-                  value: _exportSubscriptions,
-                  title: Text(L10n.of(context).export_subscriptions),
-                  onChanged: (v) => toggleExportSubscriptions()),
-              CheckboxListTile(
-                  value: _exportSubscriptionGroups,
-                  title: Text(L10n.of(context).export_subscription_groups),
-                  onChanged: (v) => toggleExportSubscriptionGroups()),
-              CheckboxListTile(
-                  value: _exportSubscriptionGroupMembers,
-                  title: Text(L10n.of(context).export_subscription_group_members),
-                  onChanged: _exportSubscriptions && _exportSubscriptionGroups
-                      ? (v) => toggleExportSubscriptionGroupMembers()
-                      : null),
-              CheckboxListTile(
-                  value: _exportTweets,
-                  title: Text(L10n.of(context).export_tweets),
-                  onChanged: (v) => toggleExportTweets()),
-              CheckboxListTile(
-                  value: _exportSavedFolders,
-                  title: Text(L10n.of(context).export_saved_folders),
-                  onChanged: (v) => toggleExportSavedFolders()),
-              CheckboxListTile(
-                  value: _exportLikedTweets,
-                  title: Text(L10n.of(context).export_liked_posts),
-                  onChanged: (v) => toggleExportLikedTweets()),
-              CheckboxListTile(
-                  value: _exportAccounts,
-                  title: Text(L10n.of(context).export_accounts),
-                  subtitle: Text(L10n.of(context).export_accounts_details),
-                  onChanged: (v) => toggleExportAccounts()),
-            ],
-          ))),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -11,18 +11,22 @@ import 'package:quax/community/community_card.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/space/space_card.dart';
-import 'package:quax/tweet/_card_frame.dart';
+import 'package:quax/tweet/attachment_block.dart';
 import 'package:quax/tweet/_carousel_card.dart';
 import 'package:quax/tweet/_grok_card.dart';
 import 'package:quax/tweet/_media.dart';
 import 'package:quax/tweet/_video.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/sized_image.dart';
 import 'package:quax/utils/urls.dart';
 import 'package:intl/intl.dart';
 import 'package:quax/ui/locale_fallback.dart';
 import 'package:logging/logging.dart';
 import 'package:pref/pref.dart';
 import 'package:timeago/timeago.dart' as timeago;
+
+/// Tells whether a card named [name] is the preview of a link.
+bool isLinkPreview(String? name) => const {'summary', 'summary_large_image', 'player'}.contains(name);
 
 class TweetCard extends StatelessWidget {
   static final log = Logger('TweetCard');
@@ -32,13 +36,12 @@ class TweetCard extends StatelessWidget {
 
   const TweetCard({super.key, required this.tweet, required this.card});
 
-  Widget _createCard(String? url, Widget child) => CardFrame(url: url, child: child);
-
   String get _tweetUrl => 'https://x.com/${tweet.user?.screenName}/status/${tweet.idStr}';
 
   Widget _createUnsupportedCard(BuildContext context) {
     final l10n = L10n.of(context);
     return StatusCard(
+      margin: attachmentMargin,
       icon: Icons.web_asset_off_outlined,
       title: l10n.unsupported_card_title,
       details: l10n.unsupported_card,
@@ -56,51 +59,33 @@ class TweetCard extends StatelessWidget {
     );
   }
 
-  Widget _createImage(String size, Map<String, dynamic>? image, BoxFit fit, {double? aspectRatio}) {
-    if (image == null) {
-      return Container();
-    }
-
-    Widget child;
-
-    if (size == 'disabled') {
-      child = Container();
-    } else {
-      child = ExtendedImage.network(
-        image['url'],
-        cache: true,
-        fit: fit,
-      );
+  Widget? _createImage(String size, Map<String, dynamic>? image, {double? aspectRatio}) {
+    if (image == null || size == 'disabled') {
+      return null;
     }
 
     return AspectRatio(
       aspectRatio: aspectRatio ?? image['width'] / image['height'],
-      child: child,
+      child: SizedImage(image['url']),
     );
   }
-
-  Widget _createListTile(String title, String? description, String? uri) =>
-      CardDetails(title: title, description: description, uri: uri);
 
   Widget _createVoteBar(BuildContext context, String label, double count, double total, bool isLeading,
       {Widget? leading}) {
     var colorScheme = Theme.of(context).colorScheme;
-    var fillColor = isLeading ? colorScheme.primaryContainer : colorScheme.secondaryContainer;
-    var textStyle = TextStyle(
-      color: isLeading ? colorScheme.onPrimaryContainer : colorScheme.onSurface,
-      fontWeight: isLeading ? FontWeight.w600 : FontWeight.normal,
-    );
+    var fillColor = isLeading ? colorScheme.surfaceContainerHighest : colorScheme.surfaceContainerHigh;
+    var textStyle = TextStyle(fontSize: 14, fontWeight: isLeading ? FontWeight.w700 : FontWeight.w400);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.only(bottom: 6),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(6),
         child: Stack(children: [
           Positioned.fill(
             child: LinearProgressIndicator(
               value: total == 0 ? 0 : count / total,
               color: fillColor,
-              backgroundColor: colorScheme.surfaceContainerHighest,
+              backgroundColor: colorScheme.surfaceContainerLow,
             ),
           ),
           Container(
@@ -115,7 +100,7 @@ class TweetCard extends StatelessWidget {
                 const SizedBox(width: 12),
               ],
               if (isLeading) ...[
-                Icon(Icons.check_circle, size: 18, color: colorScheme.onPrimaryContainer),
+                Icon(Icons.check_circle, size: 16, color: colorScheme.primary),
                 const SizedBox(width: 8),
               ],
               Expanded(child: Text(label, style: textStyle)),
@@ -128,10 +113,9 @@ class TweetCard extends StatelessWidget {
     );
   }
 
-  dynamic _createWebsiteCard(Map<String, dynamic> unifiedCard, String uri, Widget media) {
+  dynamic _createWebsiteCard(Map<String, dynamic> unifiedCard, String uri, Widget? media) {
     final details = unifiedCard['component_objects']['details_1']['data'];
-    return WebsiteCard(
-        uri: uri, media: media, title: details['title']['content'], subtitle: details['subtitle']['content']);
+    return LinkCard(url: uri, media: media, title: details['title']['content'], site: details['subtitle']['content']);
   }
 
   Map<String, dynamic>? _extractUnifiedCard(dynamic bindingValues) {
@@ -144,7 +128,7 @@ class TweetCard extends StatelessWidget {
     return json is String ? jsonDecode(json) as Map<String, dynamic> : null;
   }
 
-  dynamic _createUnifiedCard(BuildContext context, Map<String, dynamic> card, String imageKey, String imageSize) {
+  dynamic _createUnifiedCard(BuildContext context, Map<String, dynamic> card, String imageSize) {
     final Map<String, dynamic>? unifiedCard = _extractUnifiedCard(card['binding_values']);
 
     if (unifiedCard == null) {
@@ -162,15 +146,22 @@ class TweetCard extends StatelessWidget {
               'url': media['media_url_https'],
               'width': media['original_info']['width'],
               'height': media['original_info']['height'],
-            },
-            BoxFit.contain);
+            });
         return _createWebsiteCard(unifiedCard, uri, child);
       case 'video_website':
         // https://twitter.com/yenisafak/status/1560244349451096064
         var media = unifiedCard['media_entities'][unifiedCard['component_objects']['media_1']['data']['id']];
         var uri = unifiedCard['destination_objects']['browser_with_docked_media_1']['data']['url_data']['url'];
 
-        var child = TweetMedia(media: [Media.fromJson(media)], username: tweet.user!.screenName!, sensitive: false);
+        // A quote shows a small link, where a player would not fit
+        var child = AttachmentBlock.isIn(context)
+            ? _createImage(imageSize, {'url': media['media_url_https']}, aspectRatio: 1)
+            : TweetMedia(
+                media: [Media.fromJson(media)],
+                username: tweet.user!.screenName!,
+                sensitive: false,
+                margin: EdgeInsets.zero,
+                borderRadius: BorderRadius.zero);
         return _createWebsiteCard(unifiedCard, uri, child);
       case 'video_app':
         // ad to install the Grok app, eg https://x.com/grok/status/2114225197637070993
@@ -218,7 +209,7 @@ class TweetCard extends StatelessWidget {
     final thumbnails = List.generate(numberOfChoices, (index) => url(index, imageKey));
     final gallery = List.generate(numberOfChoices, (index) => url(index, '_original') ?? thumbnails[index])
         .nonNulls
-        .map((original) => createMediaFromUrl(original, null))
+        .map(createMediaFromUrl)
         .toList();
 
     return List.generate(numberOfChoices, (index) {
@@ -238,7 +229,7 @@ class TweetCard extends StatelessWidget {
 
   void _openImages(BuildContext context, List<Media> media, int index) => Navigator.push(
       context,
-      MaterialPageRoute(
+      MediaViewRoute(
           builder: (context) => TweetMediaView(
               initialIndex: index, media: media, username: tweet.user?.screenName ?? '', tweetMedia: false)));
 
@@ -265,7 +256,7 @@ class TweetCard extends StatelessWidget {
     }
 
     return Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16),
+        margin: attachmentMargin,
         child: Column(
           children: [
             ...List.generate(
@@ -278,8 +269,7 @@ class TweetCard extends StatelessWidget {
                     counts[index] > 0 && counts[index] == maxCount,
                     leading: images.elementAtOrNull(index))),
             Container(
-              alignment: Alignment.centerRight,
-              margin: const EdgeInsets.only(top: 8),
+              alignment: AlignmentDirectional.centerStart,
               child: Text.rich(
                 TextSpan(children: [
                   TextSpan(
@@ -290,7 +280,7 @@ class TweetCard extends StatelessWidget {
                   ),
                   const TextSpan(text: ' • '),
                   TextSpan(text: endsAtText)
-                ]),
+                ], style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ),
             )
           ],
@@ -325,57 +315,25 @@ class TweetCard extends StatelessWidget {
     }
 
     switch (card['name']) {
-      case 'summary':
-        var image = card['binding_values']['thumbnail_image$imageKey']?['image_value'];
-
-        return _createCard(
-            _findCardUrl(card),
-            Row(
-              children: [
-                Expanded(flex: 1, child: _createImage(imageSize, image, BoxFit.contain)),
-                Expanded(
-                    flex: 4,
-                    child: _createListTile(
-                        card['binding_values']['title']['string_value'],
-                        card['binding_values']?['description']?['string_value'],
-                        card['binding_values']?['vanity_url']?['string_value']))
-              ],
-            ));
+      case 'summary' || 'player':
+        final values = card['binding_values'];
+        final image = values['thumbnail_image$imageKey'] ?? values['player_image$imageKey'];
+        return LinkCard(
+          url: _findCardUrl(card),
+          media: _createImage(imageSize, image?['image_value'], aspectRatio: 1),
+          small: true,
+          title: values['title']['string_value'],
+          site: values['vanity_url']?['string_value'],
+        );
       case 'summary_large_image':
-        var image = card['binding_values']['thumbnail_image$imageKey']?['image_value'];
-
-        return _createCard(
-            _findCardUrl(card),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _createImage(imageSize, image, BoxFit.contain),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
-                  child: _createListTile(
-                      card['binding_values']['title']['string_value'],
-                      card['binding_values']?['description']?['string_value'],
-                      card['binding_values']?['vanity_url']?['string_value']),
-                ),
-              ],
-            ));
-      case 'player':
-        var image = card['binding_values']['player_image$imageKey']?['image_value'];
-
-        return _createCard(
-            _findCardUrl(card),
-            Row(
-              children: [
-                Expanded(flex: 1, child: _createImage(imageSize, image, BoxFit.cover, aspectRatio: 1)),
-                Expanded(
-                    flex: 4,
-                    child: _createListTile(
-                        card['binding_values']['title']['string_value'],
-                        card['binding_values']?['description']?['string_value'],
-                        card['binding_values']?['vanity_url']?['string_value']))
-              ],
-            ));
+        final values = card['binding_values'];
+        return LinkCard(
+          url: _findCardUrl(card),
+          media: _createImage(imageSize, values['thumbnail_image$imageKey']?['image_value']),
+          title: values['title']['string_value'],
+          description: values['description']?['string_value'],
+          site: values['vanity_url']?['string_value'],
+        );
       case 'poll2choice_text_only':
         return _createVoteCard(context, card, 2);
       case 'poll3choice_text_only':
@@ -391,22 +349,15 @@ class TweetCard extends StatelessWidget {
         var title = card['binding_values']['title']['string_value'];
         var vanityUrl = card['binding_values']['vanity_url']['string_value'];
 
-        return _createCard(
-            url,
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _createImage(imageSize, image, BoxFit.contain),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
-                  child: _createListTile(title, null, vanityUrl),
-                ),
-              ],
-            ));
+        return LinkCard(
+          url: url,
+          media: _createImage(imageSize, image),
+          title: title,
+          site: vanityUrl,
+        );
       case 'unified_card':
         try {
-          return _createUnifiedCard(context, card, imageKey, imageSize);
+          return _createUnifiedCard(context, card, imageSize);
         } catch (e) {
           log.severe('Unable to render the unified card');
           return _createUnsupportedCard(context);
@@ -417,20 +368,12 @@ class TweetCard extends StatelessWidget {
         var image = card['binding_values']['event_thumbnail$imageKey']?['image_value'];
 
         // TODO: This opens the URL externally. Create a screen for it in QuaX
-        return _createCard(
-            url,
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _createImage(imageSize, image, BoxFit.contain),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
-                  child: _createListTile(card['binding_values']['event_title']['string_value'],
-                      card['binding_values']['event_subtitle']?['string_value'], null),
-                ),
-              ],
-            ));
+        return LinkCard(
+          url: url,
+          media: _createImage(imageSize, image),
+          title: card['binding_values']['event_title']['string_value'],
+          site: card['binding_values']['event_subtitle']?['string_value'],
+        );
       case '745291183405076480:broadcast':
         // https://twitter.com/KwasiKwarteng/status/1573229010779516929
         var uri = card['binding_values']['card_url']['string_value'];
@@ -442,14 +385,17 @@ class TweetCard extends StatelessWidget {
 
         var aspectRatio = width / height;
 
-        var child = TweetVideo(
-            username: 'username',
-            loop: false,
-            metadata: TweetVideoMetadata(aspectRatio, image, () async {
-              var broadcast = await Twitter.getBroadcastDetails(key);
+        // A quote shows a small link, where a player would not fit
+        var child = AttachmentBlock.isIn(context)
+            ? _createImage(imageSize, image == null ? null : {'url': image}, aspectRatio: 1)
+            : TweetVideo(
+                username: 'username',
+                loop: false,
+                metadata: TweetVideoMetadata(aspectRatio, image, () async {
+                  var broadcast = await Twitter.getBroadcastDetails(key);
 
-              return TweetVideoUrls(broadcast['source']['noRedirectPlaybackUrl'], null);
-            }));
+                  return TweetVideoUrls(broadcast['source']['noRedirectPlaybackUrl'], null);
+                }));
 
         var username = card['binding_values']['broadcaster_username']['string_value'];
         var title = card['binding_values']['broadcast_title']['string_value'];
@@ -458,48 +404,12 @@ class TweetCard extends StatelessWidget {
         //var state = card['binding_values']['broadcast_state']['string_value'];
 
         // TODO: This opens the URL externally. Create a screen for it in QuaX
-        return _createCard(
-            uri,
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                child,
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
-                  child: _createListTile(title, '@$username', null),
-                ),
-              ],
-            ));
+        return LinkCard(url: uri, media: child, title: title, site: '@$username');
       case '3691233323:audiospace':
         final id = card['binding_values']?['id']?['string_value'] as String?;
         return id == null ? _createUnsupportedCard(context) : SpaceCard(id: id);
       default:
         return _createUnsupportedCard(context);
     }
-  }
-}
-
-class UnknownCardType implements Exception {
-  final String? tweet;
-  final String type;
-
-  UnknownCardType(this.tweet, this.type);
-
-  @override
-  String toString() {
-    return 'UnknownCardType{tweet: $tweet, type: $type}';
-  }
-}
-
-class UnknownUnifiedCardType implements Exception {
-  final String? tweet;
-  final String type;
-
-  UnknownUnifiedCardType(this.tweet, this.type);
-
-  @override
-  String toString() {
-    return 'UnknownUnifiedCardType{tweet: $tweet, type: $type}';
   }
 }

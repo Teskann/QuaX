@@ -1,4 +1,3 @@
-import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +13,6 @@ import 'package:quax/group/group_model.dart';
 import 'package:quax/home/home_model.dart';
 import 'package:quax/settings/_account.dart';
 import 'package:quax/subscriptions/users_model.dart';
-import 'package:quax/tweet/tweet_card_style.dart';
 import 'package:quax/ui/errors.dart';
 
 import '../client/fresh_accounts.dart';
@@ -220,16 +218,16 @@ void main() {
         reason: 'Without a reset time from X there is nothing reliable to show, so the plain title should stay');
   });
 
-  testWidgets('Should look like a tweet, with a bright red icon', (tester) async {
+  testWidgets('Should look like the other cards, with a red icon', (tester) async {
     await pumpCard(tester, StateError('boom'));
 
     final context = tester.element(find.byType(ErrorCard));
     final colors = Theme.of(context).colorScheme;
-    final red = Colors.red.harmonizeWith(colors.primary);
+    final red = colors.error;
     expect(tester.widget<Icon>(find.byIcon(Icons.error_outline)).color, red,
-        reason: 'The icon should use a red brighter than the error color of the theme');
-    expect(tester.widget<Card>(find.byType(Card)).color, tweetCardColor(context),
-        reason: 'The card sits among tweets, so it should share their background, true black mode included');
+        reason: 'The icon should have the red of errors, whatever the accent');
+    expect(tester.widget<Card>(find.byType(Card)).color, isNull,
+        reason: 'The card should look like the others of the app, true black mode included');
   });
 
   testWidgets('Should unfold long details when tapped, and fold them back on a second tap', (tester) async {
@@ -237,7 +235,7 @@ void main() {
     await pumpCard(tester, StateError(details));
 
     Text detailsText() => tester.widget<Text>(find.textContaining('Something went'));
-    expect(detailsText().maxLines, 2, reason: 'Long details should first be clamped to keep the card compact');
+    expect(detailsText().maxLines, 3, reason: 'Long details should first be clamped to keep the card compact');
 
     await tester.tap(find.textContaining('Something went'));
     await tester.pumpAndSettle();
@@ -245,7 +243,7 @@ void main() {
 
     await tester.tap(find.textContaining('Something went'));
     await tester.pumpAndSettle();
-    expect(detailsText().maxLines, 2, reason: 'Tapping again should fold the details back');
+    expect(detailsText().maxLines, 3, reason: 'Tapping again should fold the details back');
   });
 
   testWidgets('Should not offer to unfold details that already fit', (tester) async {

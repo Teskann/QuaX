@@ -4,10 +4,10 @@ import 'dart:ui' as ui;
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_triple/flutter_triple.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/article/article.dart';
-import 'package:quax/article/entities/entity_value.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/profile/media_grid/media_grid_skeleton.dart';
 import 'package:quax/tweet/_photo.dart';
@@ -16,13 +16,19 @@ import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/image_skeleton.dart';
 import 'package:quax/ui/paged_results.dart';
 import 'package:quax/ui/skeleton.dart';
+import 'package:quax/ui/skeleton_builder.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../tweet/pump_tweets.dart';
 import 'pump_app.dart';
+import 'skeleton_picture.dart';
 
 // extended_image draws the spinner of Flutter itself, not the one of material_ui
 final _spinner = find.byWidgetPredicate((widget) => '${widget.runtimeType}' == 'CircularProgressIndicator');
+
+class _Loaded extends Store<String> {
+  _Loaded() : super('');
+}
 
 Future<Uint8List> _pixels(WidgetTester tester, Key key) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
@@ -100,6 +106,30 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(await _pixels(tester, key), isNot(start), reason: 'The light should move');
     });
+
+    testWidgets('Should go on from where it is when the page is built again', (tester) async {
+      const key = Key('skeleton');
+      final rebuilds = ValueNotifier(0);
+      addTearDown(rebuilds.dispose);
+      await pumpInApp(
+        tester,
+        RepaintBoundary(
+          key: key,
+          child: ValueListenableBuilder(
+            valueListenable: rebuilds,
+            builder: (_, count, _) => LoadingSkeleton(child: Bone(width: 300, height: 20, key: ValueKey(count))),
+          ),
+        ),
+        settle: false,
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      final before = await _pixels(tester, key);
+
+      rebuilds.value++;
+      await tester.pump();
+
+      expect(await _pixels(tester, key), before, reason: 'A page that updates should not start the light again');
+    });
   });
 
   group('SkeletonPage', () {
@@ -124,17 +154,59 @@ void main() {
   });
 
   group('FadeFromSkeleton', () {
-    testWidgets('Should show the content at once when the animations are disabled', (tester) async {
-      await pumpInApp(
+    testWidgets('Should mix the skeleton with the content, without showing the background in between', (tester) async {
+      const key = Key('page');
+      const red = Color(0xFFFF0000);
+      const blue = Color(0xFF0000FF);
+      Future<void> pump({required bool loading}) => pumpInApp(
         tester,
-        const FadeFromSkeleton(skeleton: Text('skeleton'), child: Text('content')),
+        RepaintBoundary(
+          key: key,
+          child: FadeFromSkeleton(
+            loading: loading,
+            child: ColoredBox(color: loading ? red : blue, child: const SizedBox.expand()),
+          ),
+        ),
         settle: false,
-        prefs: {optionDisableAnimations: true},
       );
+      Future<Color> middle() async {
+        final pixels = await _pixels(tester, key);
+        final at = pixels.length ~/ 8 * 4;
+        return Color.fromARGB(pixels[at + 3], pixels[at], pixels[at + 1], pixels[at + 2]);
+      }
 
-      expect(find.text('skeleton'), findsNothing, reason: 'Nothing should fade');
-      expect(find.text('content'), findsOneWidget, reason: 'The content should show');
+      await pump(loading: true);
+      await pump(loading: false);
+      await tester.pump(const Duration(milliseconds: 25));
+      final mixed = await middle();
+      expect(mixed.r, closeTo(0.5, 0.05), reason: 'Half of the skeleton should show halfway');
+      expect(mixed.b, closeTo(0.5, 0.05), reason: 'Half of the content should show halfway');
+
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(await middle(), blue, reason: 'Only the content should show at the end');
     });
+  });
+
+  testWidgets('SkeletonBuilder Should fade from the skeleton to what the store loaded', (tester) async {
+    final store = _Loaded();
+    addTearDown(store.destroy);
+    store.setLoading(true);
+    await pumpInApp(
+      tester,
+      SkeletonBuilder<_Loaded, String>(
+        store: store,
+        onLoading: (_) => const Text('skeleton'),
+        onError: (_, _) => const Text('error'),
+        onState: (_, state) => Text(state),
+      ),
+      settle: false,
+    );
+
+    store.update('content');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 125));
+    expect(find.text('content'), findsOneWidget, reason: 'The content is loaded');
+    expect(skeletonOverContent(tester), closeTo(0.5, 0.1), reason: 'The skeleton should be halfway out');
   });
 
   group('PagedResults', () {
@@ -168,8 +240,8 @@ void main() {
 
         expect(find.text('content'), findsOneWidget, reason: 'The content is loaded');
         expect(
-          find.byType(SkeletonPage),
-          disabled ? findsNothing : findsOneWidget,
+          skeletonOverContent(tester),
+          disabled ? 0 : greaterThan(0),
           reason: 'The skeleton should fade out only when animations are allowed',
         );
       });
@@ -268,28 +340,51 @@ void main() {
     testWidgets('Should show a skeleton while a photo loads', (tester) async {
       await _pumpImage(tester, fullScreen: false);
 
-      expect(find.byType(LoadingSkeleton), findsOneWidget, reason: 'The photo should have its shape while it loads');
+      expect(find.byType(ImageSkeleton), findsOneWidget, reason: 'The photo should have its shape while it loads');
       expect(_spinner, findsNothing, reason: 'No spinner should show in a post');
     });
 
-    testWidgets('Should show a skeleton for an image of an article, whose height is unknown', (tester) async {
+    testWidgets('Should sweep a light across a photo that loads, without building anything again', (tester) async {
+      const key = Key('photo');
       await pumpInApp(
         tester,
-        SingleChildScrollView(
-          child: Builder(builder: const ImageEntity(imageUrl: 'https://example.com/article.jpg').toWidget),
-        ),
+        const RepaintBoundary(key: key, child: SizedBox(width: 300, height: 20, child: ImageSkeleton())),
+        settle: false,
+      );
+      final start = await _pixels(tester, key);
+      final built = <Element>[];
+      debugOnRebuildDirtyWidget = (element, _) => built.add(element);
+      addTearDown(() => debugOnRebuildDirtyWidget = null);
+
+      await tester.pump(const Duration(milliseconds: 400));
+      debugOnRebuildDirtyWidget = null;
+
+      expect(await _pixels(tester, key), isNot(start), reason: 'The light should move');
+      expect(built, isEmpty, reason: 'A feed shows many photos that load: building them each frame makes it jerky');
+    });
+
+    testWidgets('Should not move while a photo loads when the animations are disabled', (tester) async {
+      await pumpInApp(tester, const ImageSkeleton(), prefs: {optionDisableAnimations: true});
+
+      expect(tester.hasRunningAnimations, isFalse, reason: 'No light should sweep across the photo');
+    });
+
+    testWidgets('Should show a skeleton for an image whose height is unknown', (tester) async {
+      await pumpInApp(
+        tester,
+        SingleChildScrollView(child: ExtendedImage.network('https://example.com/article.jpg', fit: BoxFit.fitWidth)),
         settle: false,
       );
 
       expect(tester.takeException(), isNull, reason: 'The skeleton should not ask for an infinite height');
-      expect(tester.getSize(find.byType(LoadingSkeleton)).height, 200, reason: 'The skeleton should have a height');
+      expect(tester.getSize(find.byType(ImageSkeleton)).height, 200, reason: 'The skeleton should have a height');
     });
 
     testWidgets('Should keep the spinner of a photo opened full screen', (tester) async {
       await _pumpImage(tester, fullScreen: true);
 
       expect(_spinner, findsOneWidget, reason: 'A full screen photo keeps its spinner');
-      expect(find.byType(LoadingSkeleton), findsNothing, reason: 'A shape as big as the screen would be a nuisance');
+      expect(find.byType(ImageSkeleton), findsNothing, reason: 'A shape as big as the screen would be a nuisance');
     });
   });
 }
