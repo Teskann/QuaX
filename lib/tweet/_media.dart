@@ -4,10 +4,11 @@ import 'package:async_button_builder/async_button_builder.dart';
 import 'package:dart_twitter_api/twitter_api.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/tweet/tweet_context_scope.dart';
+import 'package:quax/ui/sensitive_notice.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
-import 'package:quax/profile/profile.dart';
-import 'package:quax/tweet/_card_frame.dart';
+import 'package:quax/tweet/attachment_block.dart';
 import 'package:quax/tweet/_photo.dart';
 import 'package:quax/tweet/_video.dart';
 import 'package:quax/tweet/_video_controls.dart';
@@ -19,7 +20,6 @@ import 'package:path/path.dart' as path;
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 
 class _TweetMediaItem extends StatefulWidget {
   final int index;
@@ -98,8 +98,8 @@ class _TweetMediaItemState extends State<_TweetMediaItem> {
           mediaIndex: widget.mediaIndex);
     } else {
       media = GestureDetector(
-        child: Container(
-          color: Colors.black26,
+        child: ColoredBox(
+          color: Theme.of(context).colorScheme.surfaceContainerHigh,
           child: Center(
             child: Text(
               L10n.of(context).tap_to_show_getMediaType_item_type(getMediaType(item.type)),
@@ -120,14 +120,17 @@ class _TweetMediaItemState extends State<_TweetMediaItem> {
     return Stack(
       children: [
         Center(child: media),
-        Positioned(
-          right: 0,
+        // The buttons of a video are at the top right
+        Align(
+          alignment: item.type == 'video' ? Alignment.topLeft : Alignment.topRight,
           child: Container(
-            alignment: Alignment.topRight,
-            color: Colors.black38,
             margin: const EdgeInsets.all(8),
-            padding: const EdgeInsets.all(8),
-            child: Text('${widget.index} / ${widget.total}'),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(12)),
+            child: Text(
+              '${widget.index} / ${widget.total}',
+              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+            ),
           ),
         )
       ],
@@ -153,7 +156,7 @@ class TweetMedia extends StatefulWidget {
       required this.username,
       this.initialMediaIndex = 0,
       this.tweetId,
-      this.margin = const EdgeInsets.only(top: 8, left: 16, right: 16),
+      this.margin = attachmentMargin,
       this.borderRadius = cardRadius,
       this.onPageChanged});
 
@@ -171,28 +174,29 @@ class _TweetMediaState extends State<TweetMedia> {
   }
 
   @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     var largestAspectRatio =
     widget.media.map((e) => ((e.sizes!.large!.w) ?? 1) / ((e.sizes!.large!.h) ?? 1)).reduce(math.min);
 
     return Consumer<TweetContextState>(builder: (context, model, child) {
       if (model.hideSensitive && (widget.sensitive ?? false)) {
-        return Card(
-          child: Center(
-              child: EmojiErrorWidget(
-            emoji: '🍆🙈🍆',
-            message: L10n.current.possibly_sensitive,
-            errorMessage: L10n.current.possibly_sensitive_tweet,
-            retryText: L10n.current.yes_please,
-            onRetry: () async => model.setHideSensitive(false),
-          )),
-        );
+        return SensitiveNotice(details: L10n.of(context).possibly_sensitive_tweet, margin: widget.margin);
       }
 
       return Container(
         margin: widget.margin,
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(borderRadius: widget.borderRadius),
+        decoration: BoxDecoration(
+          borderRadius: widget.borderRadius,
+          color: AttachmentBlock.isIn(context) ? colors.surfaceContainerHigh : colors.surfaceContainerLow,
+        ),
         child: AspectRatio(
           aspectRatio: largestAspectRatio,
           child: PageView.builder(
@@ -212,7 +216,7 @@ class _TweetMediaState extends State<TweetMedia> {
                     ? null
                     : () => Navigator.push(
                         context,
-                        MaterialPageRoute(
+                        MediaViewRoute(
                             builder: (context) => TweetMediaView(
                                 initialIndex: index,
                                 media: widget.media,
@@ -226,16 +230,18 @@ class _TweetMediaState extends State<TweetMedia> {
                     username: widget.username,
                     tweetId: widget.tweetId),
               );
-              return Skeleton.replace(
-                replacement: const Bone(),
-                child: isVideo ? tile : Semantics(button: true, label: L10n.of(context).image, child: tile),
-              );
+              return isVideo ? tile : Semantics(button: true, label: L10n.of(context).image, child: tile);
             },
           ),
         ),
       );
     });
   }
+}
+
+/// Opens a [TweetMediaView].
+class MediaViewRoute extends MaterialPageRoute<void> {
+  MediaViewRoute({required super.builder});
 }
 
 class TweetMediaView extends StatefulWidget {
@@ -257,10 +263,9 @@ class TweetMediaView extends StatefulWidget {
   State<TweetMediaView> createState() => _TweetMediaViewState();
 }
 
-Media createMediaFromUrl(String? url, double? height) {
+Media createMediaFromUrl(String? url) {
   Media media = Media();
   if (url != null) {
-    ExtendedImage.network(url, fit: BoxFit.fitWidth, height: height);
     media.url = url;
     media.mediaUrlHttps = url;
     media.displayUrl = url;
@@ -349,6 +354,7 @@ Future<void> downloadAllTweetMedia(BuildContext context, List<Media> media, Stri
 }
 
 class _TweetMediaViewState extends State<TweetMediaView> {
+  late final _controller = ExtendedPageController(initialPage: widget.initialIndex);
   late Media _media;
 
   @override
@@ -359,16 +365,13 @@ class _TweetMediaViewState extends State<TweetMediaView> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    String? size;
-    var prefs = PrefService.of(context, listen: false);
-    if (widget.tweetMedia) {
-      var size = prefs.get(optionImageQuality);
-      if (size == 'disabled') {
-        size = 'medium';
-      }
-    }
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         actions: [
@@ -400,7 +403,7 @@ class _TweetMediaViewState extends State<TweetMediaView> {
 
               SharePlus.instance.share(ShareParams(files: [XFile.fromData(fileBytes, mimeType: 'image/jpeg')]));
             },
-            child: const Icon(Icons.share),
+            child: const Icon(Icons.ios_share),
           ),
         ],
       ),
@@ -413,15 +416,13 @@ class _TweetMediaViewState extends State<TweetMediaView> {
           return _TweetMediaThing(
               item: item,
               username: widget.username,
-              size: size,
+              size: null,
               pullToClose: true,
               inPageView: true,
               tweetId: widget.tweetId,
               mediaIndex: index);
         },
-        controller: ExtendedPageController(
-          initialPage: widget.initialIndex,
-        ),
+        controller: _controller,
         onPageChanged: (index) => setState(() {
           _media = widget.media[index];
         }),

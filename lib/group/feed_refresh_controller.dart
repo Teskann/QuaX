@@ -11,7 +11,7 @@ class FeedRefreshController {
   }
 
   void unregister(Future<void> Function() handler) {
-    if (identical(_handler, handler)) {
+    if (_handler == handler) {
       _handler = null;
     }
   }

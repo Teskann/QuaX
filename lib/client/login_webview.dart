@@ -9,6 +9,7 @@ import 'package:quax/client/accounts.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/subscriptions/_import.dart' show SubscriptionImportScreen;
+import 'package:quax/ui/confirm.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:webview_cookie_manager_plus/webview_cookie_manager_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -138,29 +139,19 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
 
   Future<void> _close(Account account) async {
     if (widget.guided) return Navigator.pop(context, account);
-    Navigator.pop(context);
+    final navigator = Navigator.of(context)..pop();
     final screenName = account.screenName;
     if (screenName == null) return;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(L10n.of(context).import_subscriptions),
-        content: Text(L10n.of(context).import_subscriptions_text(screenName)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(L10n.of(context).no)),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => SubscriptionImportScreen(screenName: screenName)),
-              );
-            },
-            child: Text(L10n.of(context).yes),
-          ),
-        ],
-      ),
+    final l10n = L10n.of(context);
+    final importing = await confirm(
+      navigator.context,
+      title: l10n.import_subscriptions,
+      content: l10n.import_subscriptions_text(screenName),
+      cancelLabel: l10n.no,
+      confirmLabel: l10n.yes,
     );
+    if (!importing) return;
+    await navigator.push(MaterialPageRoute<void>(builder: (_) => SubscriptionImportScreen(screenName: screenName)));
   }
 
   @override

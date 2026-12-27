@@ -1,94 +1,64 @@
-import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pref/pref.dart';
-import 'package:provider/provider.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/profile/media_grid/media_grid.dart';
 import 'package:quax/profile/media_grid/media_grid_items/media_grid_item.dart';
-import 'package:quax/profile/media_kind.dart';
-import 'package:quax/profile/profile.dart';
-import 'package:quax/ui/errors.dart';
 import 'package:quax/user.dart';
 import 'package:quax/utils/paging.dart';
 
+enum MediaKind { photos, videos }
+
+/// The photos of [user], or their videos.
 class ProfileMediaGrid extends StatefulWidget {
   final UserWithExtra user;
-  final BasePrefService pref;
-  final MediaKindModel kind;
+  final MediaKind kind;
 
-  const ProfileMediaGrid({super.key, required this.user, required this.pref, required this.kind});
+  const ProfileMediaGrid({super.key, required this.user, required this.kind});
 
   @override
   State<ProfileMediaGrid> createState() => _ProfileMediaGridState();
 }
 
 class _ProfileMediaGridState extends State<ProfileMediaGrid> {
-  late final Map<MediaKind, CursorPagingController<String, MediaGridItem>> _paging = {
-    for (final kind in MediaKind.values) kind: CursorPagingController<String, MediaGridItem>((c) => _fetchPage(kind, c)),
-  };
-
   static const int pageSize = 20;
-  int loadTweetsCounter = 0;
+
+  late final _paging = CursorPagingController<String, MediaGridItem>(_fetchPage);
+  int _loadTweetsCounter = 0;
+
+  bool get _photos => widget.kind == MediaKind.photos;
 
   @override
   void dispose() {
-    for (final paging in _paging.values) {
-      paging.dispose();
-    }
+    _paging.dispose();
     super.dispose();
   }
 
-  void incrementLoadTweetsCounter() {
-    ++loadTweetsCounter;
-  }
-
-  int getLoadTweetsCounter() {
-    return loadTweetsCounter;
-  }
-
-  Future<CursorPage<String, MediaGridItem>> _fetchPage(MediaKind kind, String? cursor) async {
-    var result = await Twitter.getTweets(
+  Future<CursorPage<String, MediaGridItem>> _fetchPage(String? cursor) async {
+    final result = await Twitter.getTweets(
       widget.user.idStr!,
-      kind == MediaKind.photos ? 'photos' : 'media',
+      _photos ? 'photos' : 'media',
       const [],
       cursor: cursor,
       count: pageSize,
       includeReplies: false,
-      getTweetsCounter: getLoadTweetsCounter,
-      incrementTweetsCounter: incrementLoadTweetsCounter,
+      getTweetsCounter: () => _loadTweetsCounter,
+      incrementTweetsCounter: () => ++_loadTweetsCounter,
     );
 
     final page = mediaPageFromStatus(result, cursor);
-    return (items: page.items.where((item) => (item is PhotoGridItem) == (kind == MediaKind.photos)).toList(), nextCursor: page.nextCursor);
+    final items = page.items.where((item) => (item is PhotoGridItem) == _photos).toList();
+    return (items: items, nextCursor: page.nextCursor);
   }
-
-  Widget _grid(MediaKind kind) => MediaGrid(
-        key: ValueKey(kind),
-        controller: _paging[kind]!.pagingController,
-        firstPageErrorPrefix: (l10n) => l10n.unable_to_load_the_tweets,
-        newPageErrorPrefix: (l10n) => l10n.unable_to_load_the_next_page_of_tweets,
-        errorScreenName: widget.user.screenName,
-        emptyMessage: L10n.of(context).could_not_find_any_tweets_by_this_user,
-      );
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<TweetContextState>(builder: (context, model, child) {
-      if (model.hideSensitive && (widget.user.possiblySensitive ?? false)) {
-        return EmojiErrorWidget(
-          emoji: '🍆🙈🍆',
-          message: L10n.current.possibly_sensitive,
-          errorMessage: L10n.current.possibly_sensitive_profile,
-          onRetry: () async => model.setHideSensitive(false),
-          retryText: L10n.current.yes_please,
-        );
-      }
-
-      return TripleBuilder<MediaKindModel, MediaKind>(
-        store: widget.kind,
-        builder: (context, triple) => _grid(triple.state),
-      );
-    });
+    final l10n = L10n.of(context);
+    return MediaGrid(
+      controller: _paging.pagingController,
+      firstPageErrorPrefix: (l10n) => l10n.unable_to_load_the_tweets,
+      newPageErrorPrefix: (l10n) => l10n.unable_to_load_the_next_page_of_tweets,
+      errorScreenName: widget.user.screenName,
+      emptyMessage: _photos ? l10n.no_photos : l10n.no_videos,
+    );
   }
 }

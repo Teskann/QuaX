@@ -2,6 +2,7 @@ import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
+import 'package:quax/ui/home_app_bar.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
@@ -10,7 +11,7 @@ import 'package:quax/search/search.dart';
 import 'package:quax/subscriptions/_groups.dart';
 import 'package:quax/subscriptions/_import.dart';
 import 'package:quax/subscriptions/_list.dart';
-import 'package:quax/subscriptions/_search_field.dart';
+import 'package:quax/ui/search_field.dart';
 import 'package:quax/subscriptions/_selection.dart';
 import 'package:quax/subscriptions/subscription_display.dart';
 import 'package:quax/subscriptions/subscription_kind.dart';
@@ -20,6 +21,7 @@ import 'package:quax/subscriptions/subscriptions_page_model.dart';
 import 'package:quax/subscriptions/users_model.dart';
 import 'package:quax/ui/back_interceptors.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/pills.dart';
 
 /// The id of the subscriptions page among the pages of the home screen.
 const subscriptionsPageId = 'subscriptions';
@@ -101,33 +103,26 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
       final selected = subscriptions.where((s) => page.selected.contains(SubscriptionRef.of(s))).toList();
       return SelectionAppBar(selected: selected, onClear: _pageModel.clearSelection);
     }
-    final settings = IconButton(
-      icon: const Icon(Icons.settings),
-      tooltip: l10n.settings,
-      onPressed: () => Navigator.pushNamed(context, routeSettings),
-    );
     if (page.searching) {
       return AppBar(
-        leading: IconButton(icon: const Icon(Icons.arrow_back), tooltip: l10n.close, onPressed: _closeSearch),
-        titleSpacing: 0,
-        title: CompactSearchField(controller: _searchController, onChanged: _pageModel.search, autofocus: true),
-        actions: [settings],
+        automaticallyImplyLeading: false,
+        titleSpacing: 12,
+        title: SearchField(
+          controller: _searchController,
+          hint: l10n.search_your_subscriptions,
+          autofocus: true,
+          onChanged: _pageModel.search,
+          onBack: _closeSearch,
+        ),
+        actions: const [SettingsButton()],
       );
     }
     return AppBar(
-      title: Text(l10n.subscriptions),
+      title: HomePageTitle(l10n.subscriptions),
       actions: [
-        IconButton(
-          icon: const Icon(Icons.search),
-          tooltip: l10n.search_your_subscriptions,
-          onPressed: _pageModel.openSearch,
-        ),
-        IconButton(
-          icon: const Icon(Icons.input),
-          tooltip: l10n.import_subscriptions,
-          onPressed: () => openImport(context),
-        ),
-        settings,
+        DiscButton(icon: Icons.search, label: l10n.search_your_subscriptions, onPressed: _pageModel.openSearch),
+        DiscButton(icon: Icons.input, label: l10n.import_subscriptions, onPressed: () => openImport(context)),
+        const SettingsButton(),
       ],
     );
   }

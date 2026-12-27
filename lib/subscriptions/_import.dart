@@ -1,16 +1,16 @@
-import 'dart:async';
-
+import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-
-import 'package:quax/group/group_model.dart';
-import 'package:quax/import_data_model.dart';
-import 'package:quax/subscriptions/subscription_importer.dart';
-import 'package:quax/subscriptions/users_model.dart';
-import 'package:quax/ui/errors.dart';
-import 'package:provider/provider.dart';
+import 'package:quax/client/accounts.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/subscriptions/_import_choices.dart';
+import 'package:quax/subscriptions/_import_progress.dart';
+import 'package:quax/subscriptions/_other_account_import.dart';
+import 'package:quax/subscriptions/subscription_import_model.dart';
+import 'package:quax/subscriptions/subscription_importer.dart';
+import 'package:quax/ui/busy_bar.dart';
+import 'package:quax/ui/stacked_buttons.dart';
 
+/// Imports the subscriptions of an account logged in, or of any other. Starts at once when given a [screenName].
 class SubscriptionImportScreen extends StatefulWidget {
   final String? screenName;
 
@@ -21,173 +21,119 @@ class SubscriptionImportScreen extends StatefulWidget {
 }
 
 class _SubscriptionImportScreenState extends State<SubscriptionImportScreen> {
-  String? _screenName;
-  StreamController<int>? _streamController;
+  // Not destroyed with the page, as an import under way goes on after the user left
+  late final _importModel = SubscriptionImportModel(SubscriptionImporter.of(context));
 
   @override
   void initState() {
     super.initState();
-    _screenName = widget.screenName;
+    if (widget.screenName case final screenName?) _importModel.prepare(screenName);
   }
 
-  Future importSubscriptions() async {
-    setState(() {
-      _streamController = StreamController();
-    });
-
-    try {
-      var screenName = _screenName;
-      if (screenName == null || screenName.isEmpty) {
-        return;
-      }
-
-      var importer = SubscriptionImporter(
-          context.read<ImportDataModel>(), context.read<GroupsModel>(), context.read<SubscriptionsModel>());
-
-      var size = await importer.size(screenName);
-      var maxCount = await _chooseHowMany(size);
-      if (maxCount == null) {
-        if (mounted) setState(() => _streamController = null);
-        return;
-      }
-
-      _streamController?.add(0);
-      await _streamController?.addStream(importer.import(size.userId, maxCount));
-      _streamController?.close();
-    } catch (e, stackTrace) {
-      _streamController?.addError(e, stackTrace);
-    }
-  }
-
-  /// How many subscriptions to import: all of them, unless there are more than X lets the feeds load and the user
-  /// chooses fewer. Null when the user cancels.
-  Future<int?> _chooseHowMany(SubscriptionImportSize size) async {
-    var count = size.count;
-    var limit = size.limit;
-    if (count == null || !size.exceedsLimit || !mounted) {
-      return count ?? 1 << 31; // unknown count: import everything
-    }
-    return showDialog<int>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(L10n.of(context).import_subscriptions),
-        content: Text(L10n.of(context).import_too_many_subscriptions_warning(count.toString(), limit.toString())),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, count),
-              child: Text(L10n.of(context).import_count_subscriptions(count))),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, limit),
-              child: Text(L10n.of(context).import_count_subscriptions(limit))),
-        ],
-      ),
+  Future<void> _openOtherAccount() async {
+    final finished = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => const _OtherAccountImportScreen()),
     );
+    if (finished == true && mounted) Navigator.pop(context);
   }
 
-  Widget _intro(BuildContext context) {
-    final theme = Theme.of(context);
-    return Text(L10n.of(context).import_subscriptions_intro,
-        style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant));
-  }
-
-  Widget _field(BuildContext context, bool running) => ImportUsernameField(
-      initialValue: widget.screenName, enabled: !running, onChanged: (value) => setState(() => _screenName = value));
-
-  Widget _status(BuildContext context, AsyncSnapshot<int> snapshot) {
-    final l10n = L10n.of(context);
-    if (snapshot.error != null) {
-      return ErrorCard(error: snapshot.error, stackTrace: snapshot.stackTrace, prefix: (l10n) => l10n.unable_to_import);
-    }
-    return switch (snapshot.connectionState) {
-      ConnectionState.none || ConnectionState.waiting => const SizedBox.shrink(),
-      ConnectionState.active => Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 8, children: [
-          // ignore: deprecated_member_use
-          const LinearProgressIndicator(year2023: false),
-          Text(l10n.imported_snapshot_data_users_so_far(snapshot.data.toString())),
-        ]),
-      ConnectionState.done => ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(Icons.check_circle, size: 36, color: Theme.of(context).colorScheme.primary),
-          title: Text(l10n.subscriptions_imported(snapshot.data ?? 0)),
-        ),
-    };
-  }
-
-  Widget _importButton(BuildContext context, bool running) {
-    final canImport = !running && (_screenName?.isNotEmpty ?? false);
-    return FilledButton.icon(
-      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-      onPressed: canImport ? importSubscriptions : null,
-      icon: const Icon(Icons.download),
-      label: Text(L10n.of(context).import),
-    );
-  }
+  Widget _choices() =>
+      ImportChoices(accounts: knownAccounts, onImport: _importModel.prepare, onOtherAccount: _openOtherAccount);
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(L10n.of(context).import_subscriptions)),
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: StreamBuilder<int>(
-              stream: _streamController?.stream,
-              builder: (context, snapshot) {
-                final running = snapshot.connectionState == ConnectionState.active && snapshot.error == null;
-                return Column(children: [
-                  Expanded(
-                    child: ListView(padding: const EdgeInsets.all(16), children: [
-                      _intro(context),
-                      const SizedBox(height: 24),
-                      _field(context, running),
-                      const SizedBox(height: 16),
-                      _status(context, snapshot),
-                    ]),
-                  ),
-                  Padding(padding: const EdgeInsets.all(16), child: _importButton(context, running)),
-                ]);
-              },
-            ),
-          ),
-        ),
+    final l10n = L10n.of(context);
+    return TripleBuilder<SubscriptionImportModel, SubscriptionImportProgress>(
+      store: _importModel,
+      builder: (context, _) => _ImportPage(
+        busy: _importModel.isRunning,
+        title: l10n.import_subscriptions,
+        text: l10n.onboarding_import_text,
+        content: [_importModel.canStart ? _choices() : ImportProgress(_importModel)],
+        action: _importModel.state is ImportFinished
+            ? FilledButton(onPressed: () => Navigator.pop(context), child: Text(l10n.finish))
+            : null,
       ),
     );
   }
 }
 
-/// The username of the X account to import the subscriptions of
-class ImportUsernameField extends StatelessWidget {
-  final String? initialValue;
-  final bool enabled;
-  final ValueChanged<String> onChanged;
-  final ValueChanged<String>? onSubmitted;
+class _OtherAccountImportScreen extends StatefulWidget {
+  const _OtherAccountImportScreen();
 
-  const ImportUsernameField(
-      {super.key, this.initialValue, this.enabled = true, required this.onChanged, this.onSubmitted});
+  @override
+  State<_OtherAccountImportScreen> createState() => _OtherAccountImportScreenState();
+}
+
+class _OtherAccountImportScreenState extends State<_OtherAccountImportScreen> {
+  // Not destroyed with the page, as an import under way goes on after the user left
+  late final _importModel = SubscriptionImportModel(SubscriptionImporter.of(context));
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    // Shaped like the Material 3 search bar, as the user looks an account up
-    return TextFormField(
-      initialValue: initialValue,
-      enabled: enabled,
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: colors.surfaceContainerHigh,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide.none),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        prefixIcon: const Padding(padding: EdgeInsetsDirectional.only(start: 12), child: Icon(Icons.alternate_email)),
-        hintText: L10n.of(context).username,
-        counterText: '',
+    final l10n = L10n.of(context);
+    return OtherAccountImport(
+      importModel: _importModel,
+      finishedAction: FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.finish)),
+      pageBuilder: ({required busy, required content, required action}) => _ImportPage(
+        busy: busy,
+        title: l10n.import_another_account,
+        text: l10n.import_subscriptions_intro,
+        content: content,
+        action: action,
       ),
-      maxLength: 15,
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^[a-zA-Z0-9_]+'))],
-      textInputAction: TextInputAction.go,
-      onChanged: onChanged,
-      onFieldSubmitted: onSubmitted,
     );
   }
+}
+
+class _ImportPage extends StatelessWidget {
+  final bool busy;
+  final String title;
+  final String text;
+  final List<Widget> content;
+  final Widget? action;
+
+  const _ImportPage({
+    required this.busy,
+    required this.title,
+    required this.text,
+    required this.content,
+    required this.action,
+  });
+
+  Widget _body(BuildContext context) => Column(
+    children: [
+      Expanded(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(
+              text,
+              style: TextStyle(fontSize: 16, height: 1.4, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 20),
+            ...content,
+          ],
+        ),
+      ),
+      if (action case final action?)
+        Padding(padding: const EdgeInsets.all(16), child: StackedButtons(children: [action])),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(title)),
+    body: SafeArea(
+      child: Column(
+        children: [
+          BusyBar(busy: busy),
+          Expanded(
+            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600), child: _body(context)),
+          ),
+        ],
+      ),
+    ),
+  );
 }

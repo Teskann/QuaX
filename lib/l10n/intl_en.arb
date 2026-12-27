@@ -1,6 +1,8 @@
 {
   "accessibility": "Accessibility",
   "@accessibility": {},
+  "accessibility_summary": "Text size, animations",
+  "@accessibility_summary": {},
   "account": "Accounts",
   "@account": {},
   "account_settings": "Account settings",
@@ -16,6 +18,12 @@
   "account_suspended_title": "𝕏 suspended your account",
   "@account_suspended_title": {
     "description": "Title of the error shown when 𝕏 says the account used is suspended"
+  },
+  "accounts_count": "{count, plural, =0{No account} one{1 account} other{{count} accounts}}",
+  "@accounts_count": {
+    "placeholders": {
+      "count": {}
+    }
   },
   "action_bar_preview_text": "This is how the buttons under each post will look.",
   "@action_bar_preview_text": {},
@@ -43,14 +51,12 @@
   "@allow_background_play_other_apps": {},
   "allow_background_play_other_apps_description": "Allow other apps to play in the background",
   "@allow_background_play_other_apps_description": {},
-  "always_show_full_tweet_contents": "Always show full tweet contents",
+  "always_show_full_tweet_contents": "Always show full post contents",
   "@always_show_full_tweet_contents": {},
-  "always_show_full_tweet_contents_description": "Always show the full contents of a tweet, even if it's long, without the \"Show more\" button",
+  "always_show_full_tweet_contents_description": "Always show the full contents of a post, even if it's long, without the \"Show more\" button",
   "@always_show_full_tweet_contents_description": {},
   "an_update_for_fritter_is_available": "An update for QuaX is available! 🚀",
   "@an_update_for_fritter_is_available": {},
-  "app_info": "App Info",
-  "@app_info": {},
   "appeal": "Appeal",
   "@appeal": {
     "description": "Button: opens the form of 𝕏 to contest the suspension of an account. A verb."
@@ -121,9 +127,49 @@
   "@color_and_icon": {
     "description": "Tooltip of the button that opens the choice of a group's color and icon"
   },
+  "color_blue": "Blue",
+  "@color_blue": {
+    "description": "Name of an accent color of the app, read by screen readers"
+  },
+  "color_green": "Green",
+  "@color_green": {
+    "description": "Name of an accent color of the app, read by screen readers"
+  },
+  "color_indigo": "Indigo",
+  "@color_indigo": {
+    "description": "Name of an accent color of the app, read by screen readers"
+  },
   "color_number": "Color {index}",
   "@color_number": {
     "description": "Screen reader label of a color swatch in the group editor"
+  },
+  "color_orange": "Orange",
+  "@color_orange": {
+    "description": "Name of an accent color of the app, read by screen readers"
+  },
+  "color_pink": "Pink",
+  "@color_pink": {
+    "description": "Name of an accent color of the app, read by screen readers"
+  },
+  "color_red": "Red",
+  "@color_red": {
+    "description": "Name of an accent color of the app, read by screen readers"
+  },
+  "color_turquoise": "Turquoise",
+  "@color_turquoise": {
+    "description": "Name of an accent color of the app, read by screen readers"
+  },
+  "color_violet": "Violet",
+  "@color_violet": {
+    "description": "Name of an accent color of the app, read by screen readers"
+  },
+  "color_white": "White",
+  "@color_white": {
+    "description": "Name of an accent color of the app, read by screen readers"
+  },
+  "color_yellow": "Yellow",
+  "@color_yellow": {
+    "description": "Name of an accent color of the app, read by screen readers"
   },
   "community": "Community",
   "@community": {},
@@ -167,14 +213,20 @@
   "@customize_action_bar": {},
   "dark": "Dark",
   "@dark": {},
-  "data": "Data",
-  "@data": {},
   "data_exported_to_fileName": "Data exported to {fileName}",
   "@data_exported_to_fileName": {},
   "data_imported_successfully": "Data imported successfully",
   "@data_imported_successfully": {},
   "date_subscribed": "Date Subscribed",
   "@date_subscribed": {},
+  "days_short": "{count} d",
+  "@days_short": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "default_color": "Default color",
   "@default_color": {},
   "default_feed_tab": "Default feed tab",
@@ -205,8 +257,6 @@
   "@disable_warnings_for_unrelated_posts_in_feed": {},
   "disable_warnings_for_unrelated_posts_in_feed_description": "𝕏 is known to sometimes show posts in feed from people you do not follow. This option hides the QuaX warning shown above the feed when this issue occurs.",
   "@disable_warnings_for_unrelated_posts_in_feed_description": {},
-  "disabled": "Disabled",
-  "@disabled": {},
   "discard": "Discard",
   "@discard": {
     "description": "Button of the dialog asking to discard the changes of a group: close without saving"
@@ -263,23 +313,17 @@
   "@exit_full_screen": {},
   "export": "Export",
   "@export": {},
-  "export_accounts": "Export accounts?",
+  "export_accounts": "𝕏 accounts",
   "@export_accounts": {},
-  "export_accounts_details": "Exports the authentication cookies of your x.com accounts, encrypted with a password you choose. Keep this backup to yourself.",
+  "export_accounts_details": "Your sessions, encrypted with a password you choose. Keep this backup to yourself.",
   "@export_accounts_details": {},
-  "export_liked_posts": "Export liked posts?",
+  "export_liked_posts": "Liked posts",
   "@export_liked_posts": {},
-  "export_saved_folders": "Export saved folders?",
+  "export_saved_folders": "Folders of saved posts",
   "@export_saved_folders": {},
-  "export_settings": "Export settings?",
-  "@export_settings": {},
-  "export_subscription_group_members": "Export subscription group members?",
+  "export_subscription_group_members": "Group members",
   "@export_subscription_group_members": {},
-  "export_subscription_groups": "Export subscription groups?",
-  "@export_subscription_groups": {},
-  "export_subscriptions": "Export subscriptions?",
-  "@export_subscriptions": {},
-  "export_tweets": "Export posts?",
+  "export_tweets": "Saved posts",
   "@export_tweets": {},
   "export_your_data": "Export your data",
   "@export_your_data": {},
@@ -287,8 +331,6 @@
   "@failed_to_load_video": {},
   "favorites": "Likes",
   "@favorites": {},
-  "feed": "Feed",
-  "@feed": {},
   "feed_contains_unrelated_tweets": "Your feed seems to contain posts from people you do not follow. This is a known bug on 𝕏's side. To fix it, try to log out from your current account and log in with another account.",
   "@feed_contains_unrelated_tweets": {},
   "feed_issue_detected": "Feed issue detected",
@@ -330,6 +372,8 @@
   "@full_screen": {},
   "general": "General",
   "@general": {},
+  "general_summary": "Language, updates, default tab",
+  "@general_summary": {},
   "group_name": "{name}",
   "@group_name": {},
   "groups": "Groups",
@@ -354,6 +398,16 @@
   "@hide_sensitive_tweets": {},
   "home": "Home",
   "@home": {},
+  "home_summary": "Pages shown and their order",
+  "@home_summary": {},
+  "hours_short": "{count} h",
+  "@hours_short": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "icon": "Icon",
   "@icon": {},
   "icon_number": "Icon {index}",
@@ -368,6 +422,8 @@
   "@image_quality": {},
   "import": "Import",
   "@import": {},
+  "import_another_account": "Another account",
+  "@import_another_account": {},
   "import_backup": "Import backup",
   "@import_backup": {},
   "import_count_subscriptions": "{count, plural, one{Import {count} subscription} other{Import {count} subscriptions}}",
@@ -449,8 +505,6 @@
   "@language": {},
   "language_subtitle": "Requires a restart",
   "@language_subtitle": {},
-  "large": "Large",
-  "@large": {},
   "let_the_developers_know_if_something_is_broken": "Let the developers know if something's broken",
   "@let_the_developers_know_if_something_is_broken": {},
   "licenses": "Licenses",
@@ -493,11 +547,9 @@
   "@log_out": {
     "description": "Button removing the X account the user just logged in with from QuaX"
   },
-  "logging": "Logging",
-  "@logging": {},
   "logging_in_quax": "Logging in QuaX",
   "@logging_in_quax": {},
-  "logging_in_quax_information": "The account you're logged in doesn't change your experience. Subscriptions, groups and saved posts are local to the app and don't affect your real account. The authentication is needed to actually fetch data from 𝕏, and doesn't enable support for interacting with posts (like, repost, ...). You can login with several accounts: in this case, QuaX will chose one of them randomly for each request it makes to x.com (search, show a profile, display feed, ...). This might help reducing \"Too many requests\" errors.",
+  "logging_in_quax_information": "The account you're logged in doesn't change your experience. Subscriptions, groups and saved posts are local to the app and don't affect your real account. The authentication is needed to actually fetch data from 𝕏, and doesn't enable support for interacting with posts (like, repost, ...). You can login with several accounts: in this case, QuaX will choose one of them randomly for each request it makes to x.com (search, show a profile, display feed, ...). This might help reducing \"Too many requests\" errors.",
   "@logging_in_quax_information": {},
   "login": "Login",
   "@login": {},
@@ -515,9 +567,19 @@
   "@media_grid_columns": {},
   "media_grid_columns_description": "Number of columns in the media grid",
   "@media_grid_columns_description": {},
+  "media_summary": "Quality, sound, downloads",
+  "@media_summary": {},
   "members_after_count": "{count, plural, one{Member} other{Members}}",
   "@members_after_count": {
     "description": "The word after the number of members of a community or of a list, as in \"42 Members\". The number is shown apart, in bold",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutes_short": "{count} min",
+  "@minutes_short": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -528,10 +590,6 @@
   "@missing_page": {},
   "more": "More",
   "@more": {},
-  "more_colors": "More colors",
-  "@more_colors": {
-    "description": "Tooltip of the button that shows every color a group can take"
-  },
   "more_info": "More info",
   "@more_info": {},
   "more_options": "More options",
@@ -600,6 +658,8 @@
   "@no_liked_posts_yet": {},
   "no_members_yet": "No members yet",
   "@no_members_yet": {},
+  "no_photos": "No photos",
+  "@no_photos": {},
   "no_results": "No results",
   "@no_results": {},
   "no_results_for": "No results for:",
@@ -610,6 +670,8 @@
   "@no_subscription_matches": {},
   "no_subscriptions_try_searching_or_importing_some": "No subscriptions. Try searching or importing some!",
   "@no_subscriptions_try_searching_or_importing_some": {},
+  "no_videos": "No videos",
+  "@no_videos": {},
   "not_found_message": "𝕏 sometimes answers this way even in normal use. Try again in a moment.",
   "@not_found_message": {
     "description": "Details of that error, above a single Retry button"
@@ -628,21 +690,8 @@
   "@ok": {},
   "onboarding_all_set_title": "You're all set!",
   "@onboarding_all_set_title": {},
-  "onboarding_backup_description": "Pick up QuaX right where you left off",
-  "@onboarding_backup_description": {
-    "description": "Under \"Import backup\" in the welcome wizard: restoring a backup brings QuaX back as it was"
-  },
   "onboarding_continue_without_account": "Continue without an account",
   "@onboarding_continue_without_account": {},
-  "onboarding_import_from": "Import from @{screenName}",
-  "@onboarding_import_from": {
-    "description": "Button importing the subscriptions of the X account the user just logged in with",
-    "placeholders": {
-      "screenName": {
-        "type": "String"
-      }
-    }
-  },
   "onboarding_import_from_another_account": "Import from another account",
   "@onboarding_import_from_another_account": {},
   "onboarding_import_text": "Bring the accounts you follow on 𝕏 into QuaX. Your 𝕏 account stays untouched.",
@@ -674,15 +723,15 @@
   "@onboarding_not_now": {},
   "onboarding_start_fresh": "Get started",
   "@onboarding_start_fresh": {},
-  "onboarding_start_fresh_description": "Set QuaX up step by step",
-  "@onboarding_start_fresh_description": {},
   "onboarding_theme_text": "You can change it anytime in the settings.",
   "@onboarding_theme_text": {},
   "onboarding_theme_title": "Choose your theme",
   "@onboarding_theme_title": {},
-  "onboarding_updates_details": "Each time QuaX starts, it checks GitHub for a new version. Recommended, as 𝕏 changes often and QuaX can stop working without updates. Optional if QuaX was installed with an app that can update it automatically.",
-  "@onboarding_updates_details": {},
-  "onboarding_updates_text": "Get notified when a new version of QuaX is out.",
+  "onboarding_updates_at_launch": "Check at launch",
+  "@onboarding_updates_at_launch": {},
+  "onboarding_updates_at_launch_description": "QuaX checks GitHub for a new version.",
+  "@onboarding_updates_at_launch_description": {},
+  "onboarding_updates_text": "𝕏 changes often, and an old version of QuaX may stop working.",
   "@onboarding_updates_text": {},
   "onboarding_updates_title": "Updates",
   "@onboarding_updates_title": {},
@@ -738,8 +787,6 @@
   "@possibly_sensitive_profile": {},
   "possibly_sensitive_tweet": "This post contains potentially sensitive content. Would you like to view it?",
   "@possibly_sensitive_tweet": {},
-  "prefix": "prefix",
-  "@prefix": {},
   "private_profile": "Private profile",
   "@private_profile": {},
   "profile_banner": "Banner",
@@ -774,10 +821,6 @@
         "type": "String"
       }
     }
-  },
-  "recommended": "Recommended",
-  "@recommended": {
-    "description": "Badge next to an option the user is advised to turn on"
   },
   "refresh": "Refresh",
   "@refresh": {},
@@ -995,14 +1038,10 @@
       }
     }
   },
-  "select": "Select",
-  "@select": {},
   "select_subscription": "Select {name}",
   "@select_subscription": {
     "description": "Screen reader label of the avatar of a subscription, which selects it"
   },
-  "send": "Send",
-  "@send": {},
   "session_expired": "Session expired",
   "@session_expired": {},
   "session_rejected_message": "Check that the account still works on x.com, then log in again.",
@@ -1028,7 +1067,7 @@
   "@share_base_url": {},
   "share_base_url_description": "Use a custom base URL when sharing",
   "@share_base_url_description": {},
-  "share_tweet_as_image": "Share tweet as image",
+  "share_tweet_as_image": "Share post as image",
   "@share_tweet_as_image": {},
   "share_tweet_content": "Share post content",
   "@share_tweet_content": {},
@@ -1135,6 +1174,8 @@
   "@theme": {},
   "theme_mode": "Theme Mode",
   "@theme_mode": {},
+  "theme_summary": "Light, dark, color",
+  "@theme_summary": {},
   "there_were_no_trends_returned_this_is_unexpected_please_report_as_a_bug_if_possible": "There were no trends returned. This is unexpected! Please report as a bug, if possible.",
   "@there_were_no_trends_returned_this_is_unexpected_please_report_as_a_bug_if_possible": {},
   "this_group_contains_no_subscriptions": "This group contains no subscriptions!",
@@ -1147,32 +1188,22 @@
   "@this_user_does_not_follow_anyone": {},
   "this_user_does_not_have_anyone_following_them": "This user does not have anyone following them!",
   "@this_user_does_not_have_anyone_following_them": {},
-  "thread": "Thread",
-  "@thread": {},
-  "thumbnail": "Thumbnail",
-  "@thumbnail": {},
   "timed_out": "Timed out",
   "@timed_out": {},
   "translate": "Translate",
   "@translate": {},
-  "trending": "Trending",
-  "@trending": {},
-  "trends": "Trends",
-  "@trends": {},
   "true_black": "True Black?",
   "@true_black": {},
-  "true_black_tweet_cards": "True black tweet cards?",
-  "@true_black_tweet_cards": {},
   "tweet_unavailable": "Post unavailable",
   "@tweet_unavailable": {},
   "tweet_unavailable_no_reason": "It was probably deleted, or comes from a private or suspended account.",
   "@tweet_unavailable_no_reason": {},
   "tweets": "Posts",
   "@tweets": {},
-  "tweets_and_replies": "Posts & Replies",
-  "@tweets_and_replies": {},
   "tweets_number": "{num, plural, zero{no posts} one{one post} two{two posts} few{{numFormatted} posts} many{{numFormatted} post} other{{numFormatted} posts}}",
   "@tweets_number": {},
+  "tweets_summary": "Dates, sensitive content, buttons",
+  "@tweets_summary": {},
   "two_home_pages_required": "You need to have at least 2 home screen pages.",
   "@two_home_pages_required": {},
   "unable_to_find_the_available_trend_locations": "Unable to find the available trend locations.",
@@ -1253,12 +1284,10 @@
   "@unsupported_url": {},
   "use_absolute_timestamp": "Use absolute timestamp",
   "@use_absolute_timestamp": {},
-  "use_absolute_timestamp_description": "Display absolute timestamp on tweet",
+  "use_absolute_timestamp_description": "Display absolute timestamp on posts",
   "@use_absolute_timestamp_description": {},
   "use_true_black_for_the_dark_mode_theme": "Use true black for the dark mode theme",
   "@use_true_black_for_the_dark_mode_theme": {},
-  "use_true_black_for_tweet_cards": "Use true black for tweet cards",
-  "@use_true_black_for_tweet_cards": {},
   "user_not_found": "User not found",
   "@user_not_found": {},
   "username": "Username",

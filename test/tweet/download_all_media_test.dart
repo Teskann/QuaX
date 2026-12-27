@@ -5,10 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
-import 'package:quax/constants.dart';
 import 'package:quax/tweet/_media.dart';
 import 'package:quax/tweet/tweet.dart';
-import 'package:quax/tweet/tweet_actions.dart';
 import 'package:quax/utils/downloads.dart';
 
 import '../fixtures.dart';
@@ -25,14 +23,13 @@ TweetWithCard _post(String id) => tweetsOf(Twitter.parseTweetDetail(fixture('Twe
 Future<void> _openMoreMenu(WidgetTester tester, String id) async {
   await pumpInApp(
     tester,
-    withAppModels(SingleChildScrollView(child: TweetTile(clickable: true, tweet: _post(id)))),
-    prefs: {optionTweetActions: defaultTweetActions.withToggled(TweetAction.more).encode()},
+    withAppModels(SingleChildScrollView(child: TweetTile(tweet: _post(id)))),
     settle: false,
   );
   await tester.pump();
-  await tester.ensureVisible(find.byIcon(Icons.more_vert));
+  await tester.ensureVisible(find.byIcon(Icons.more_horiz));
   await tester.pump();
-  await tester.tap(find.byIcon(Icons.more_vert));
+  await tester.tap(find.byIcon(Icons.more_horiz));
   // The media keep loading, so the page never settles
   await tester.pump(const Duration(seconds: 1));
 }

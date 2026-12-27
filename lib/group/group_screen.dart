@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/group/_feed.dart';
 import 'package:quax/group/_feed_shell.dart';
@@ -9,6 +8,7 @@ import 'package:quax/group/feed_chunk.dart';
 import 'package:quax/group/refresh/shown_feed_id.dart';
 import 'package:quax/tweet/tweet_skeleton.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/skeleton_builder.dart';
 import 'package:provider/provider.dart';
 
 class GroupScreenArguments {
@@ -60,12 +60,7 @@ class _GroupScreenState extends State<GroupScreen> {
   @override
   Widget build(BuildContext context) {
     final args = ModalRoute.of(context)!.settings.arguments as GroupScreenArguments;
-    return SubscriptionGroupScreen(
-      scrollController: _scrollController,
-      id: args.id,
-      name: args.name,
-      actions: const [],
-    );
+    return SubscriptionGroupScreen(scrollController: _scrollController, id: args.id, name: args.name);
   }
 }
 
@@ -76,7 +71,7 @@ class SubscriptionGroupScreenContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ScopedBuilder<GroupModel, SubscriptionGroupGet>.transition(
+    return SkeletonBuilder<GroupModel, SubscriptionGroupGet>(
       store: context.read<GroupModel>(),
       onLoading: (_) => const TweetsSkeletonPage(),
       onError: (_, error) =>
@@ -96,28 +91,18 @@ class SubscriptionGroupScreen extends StatelessWidget {
   final FeedScrollController scrollController;
   final String id;
   final String name;
-  final List<Widget>? actions;
 
-  const SubscriptionGroupScreen(
-      {super.key,
-      required this.scrollController,
-      required this.id,
-      required this.name,
-      this.actions});
+  const SubscriptionGroupScreen({super.key, required this.scrollController, required this.id, required this.name});
 
   @override
   Widget build(BuildContext context) {
     return GroupFeedShell(
       scrollController: scrollController,
       groupId: id,
-      titleBuilder: (context) => Text(name),
+      titleBuilder: (_) => Text(name, overflow: TextOverflow.ellipsis),
       bodyBuilder: (context) => SubscriptionGroupScreenContent(id: id),
-      actionsBuilder: (context) => defaultGroupActions(
-        context,
-        model: context.read<GroupModel>(),
-        scrollToTopController: scrollController,
-        extra: actions ?? const [],
-      ),
+      actionsBuilder: (context) =>
+          defaultGroupActions(context, model: context.read<GroupModel>(), scrollToTopController: scrollController),
     );
   }
 }

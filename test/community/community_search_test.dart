@@ -11,6 +11,7 @@ import 'package:quax/search/search.dart';
 import 'package:quax/search/search_filters_button.dart';
 import 'package:quax/ui/paged_results.dart';
 
+import '../tweet/pump_tweets.dart';
 import '../fixtures.dart';
 import '../mock_x_client.dart';
 import '../pump_route.dart';
@@ -81,7 +82,7 @@ void main() {
     await _search(tester, _recordedQuery, tab: SearchTab.top);
     expect(find.byType(SearchFiltersButton), findsOneWidget, reason: 'The Top tab offers the filters');
 
-    await tester.tap(find.byIcon(Icons.groups));
+    await tapTab(tester, 'Communities');
     await pumpTransition(tester);
 
     expect(find.byType(SearchFiltersButton), findsNothing,

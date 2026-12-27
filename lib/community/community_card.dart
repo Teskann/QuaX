@@ -1,10 +1,10 @@
-import 'package:extended_image/extended_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/community/_header.dart';
 import 'package:quax/community/community.dart';
 import 'package:quax/community/community_screen.dart';
 import 'package:quax/generated/l10n.dart';
-import 'package:quax/tweet/_card_frame.dart';
+import 'package:quax/tweet/attachment_block.dart';
+import 'package:quax/ui/sized_image.dart';
 
 /// The card of a post that shares a community: its banner, its name, its members and a button that opens it.
 class CommunityCard extends StatelessWidget {
@@ -19,16 +19,12 @@ class CommunityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final banner = showBanner ? community.bannerUrl : null;
     final theme = Theme.of(context);
-    return CardFrame(
+    return AttachmentBlock(
       onTap: () => openCommunity(context, community.id),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (banner != null)
-            AspectRatio(
-              aspectRatio: _bannerAspectRatio,
-              child: ExtendedImage.network(banner, cache: true, fit: BoxFit.cover),
-            ),
+          if (banner != null) AspectRatio(aspectRatio: _bannerAspectRatio, child: SizedImage(banner)),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
             child: Column(

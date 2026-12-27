@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/ui/app_theme.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
@@ -44,9 +47,12 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Text(title, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant));
+    return Text(title, style: theme.textTheme.titleMedium?.merge(titleStyle));
   }
 }
+
+const _nameSize = 14.0;
+const _nameHeight = 1.2;
 
 class GroupsGrid extends StatelessWidget {
   final List<SubscriptionGroup> groups;
@@ -59,8 +65,10 @@ class GroupsGrid extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 100,
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 240,
+        // Two lines of a name, however big the text is
+        mainAxisExtent: max(60, MediaQuery.textScalerOf(context).scale(_nameSize) * _nameHeight * 2),
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
       ),
@@ -107,8 +115,8 @@ class _NewGroupTile extends StatelessWidget {
     return _GroupGridTile(
       icon: Icons.add,
       label: L10n.of(context).new_group,
-      foreground: colors.primary,
-      border: BorderSide(color: colors.outlineVariant),
+      background: colors.surfaceContainerHigh,
+      foreground: colors.onSurface,
       onTap: () => openGroupEditor(context),
     );
   }
@@ -117,18 +125,16 @@ class _NewGroupTile extends StatelessWidget {
 class _GroupGridTile extends StatelessWidget {
   final IconData icon;
   final String label;
-  final Color? background;
+  final Color background;
   final Color foreground;
-  final BorderSide border;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
   const _GroupGridTile({
     required this.icon,
     required this.label,
-    this.background,
+    required this.background,
     required this.foreground,
-    this.border = BorderSide.none,
     required this.onTap,
     this.onLongPress,
   });
@@ -136,37 +142,35 @@ class _GroupGridTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: background ?? Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: border),
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(6),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          // With a large system font, the content shrinks so that the tile stays square
-          child: LayoutBuilder(
-            builder: (context, box) => FittedBox(
-              fit: BoxFit.scaleDown,
-              child: SizedBox(
-                width: box.maxWidth,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 22, color: foreground),
-                    const SizedBox(height: 4),
-                    Text(
-                      label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: foreground, height: 1.25),
-                    ),
-                  ],
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              width: 60,
+              color: background,
+              child: Icon(icon, size: 24, color: foreground),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: _nameSize, fontWeight: FontWeight.w700, height: _nameHeight),
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

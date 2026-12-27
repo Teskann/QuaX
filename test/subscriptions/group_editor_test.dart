@@ -127,7 +127,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await pumpUntilGone(tester, find.byType(GroupEditorScreen));
 
     expect(_groups(tester), isEmpty, reason: 'The group should be gone');
@@ -161,10 +161,10 @@ void main() {
     expect(_ticked(tester, 'alice'), isTrue, reason: 'The change should be kept');
   });
 
-  testWidgets('Should show first a color picked outside the quick choices', (tester) async {
+  testWidgets('Should select the nearest color for a group saved with a color no longer offered', (tester) async {
     final groupId = await tester.runAsync(() async {
       await follow([account('alice')]);
-      return createGroup('Friends', [], color: Colors.brown);
+      return createGroup('Friends', [], color: Colors.lightGreen);
     });
     await _openEditor(tester, groupId: groupId);
 
@@ -172,9 +172,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester.getSemantics(find.bySemanticsLabel(RegExp(r'^Color \d+$')).first),
-      isSemantics(label: 'Color 17', isSelected: true),
-      reason: 'The color of the group should show, selected, in the first place of the quick choices',
+      tester.getSemantics(find.bySemanticsLabel('Color 4')),
+      isSemantics(label: 'Color 4', isSelected: true),
+      reason: 'Light green is no longer offered, so the group should show the green that is',
     );
   });
 }

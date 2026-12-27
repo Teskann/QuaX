@@ -135,6 +135,14 @@ Accounts hold the authentication cookies, so they are not in SQLite: `accounts.d
 
 Exported backups hold the accounts under `encryptedAccounts` (`settings/encrypted_accounts.dart`): Argon2id derives a key from a password the user picks, and AES-256-GCM encrypts them. The file states its Argon2id settings, so they can change without breaking older backups, and the import caps them, as anyone can hand over a backup. Backups made before hold them in clear under `accounts`.
 
+### Look
+
+`ui/app_theme.dart` builds the light, dark and true black themes: neutral grays, plus one accent the user picks (`ui/theme_color_picker.dart`). Widgets take their colors from `Theme.of(context).colorScheme` and never check which theme is on.
+
+- Posts have no card. What a post holds (link, quote, poll) sits in one gray `AttachmentBlock` (`tweet/_card_frame.dart`), which draws nothing when it is already inside another one.
+- Pages scroll behind the navigation bar of Android: the page transitions add `SystemBarFade` to every route, and scrolling content ends with the padding of `MediaQuery.paddingOf(context).bottom`.
+- Lists loading page by page go through `ui/paged_results.dart`, and first loads show a skeleton through `SkeletonBuilder`.
+
 ### Navigation
 
 Routes are defined as constants in `constants.dart` (`routeHome`, `routeProfile`, etc.) and registered in `main.dart`. Deep links from x.com URLs are parsed in `utils/urls.dart` into sealed `ProfileUriInfo` / `PostUriInfo` / `CommunityUriInfo` / `ListUriInfo` classes, then navigated in `main.dart`.

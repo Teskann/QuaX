@@ -6,7 +6,7 @@ import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/import_data_model.dart';
-import 'package:quax/onboarding/onboarding_model.dart';
+import 'package:quax/subscriptions/subscription_import_model.dart';
 import 'package:quax/subscriptions/subscription_importer.dart';
 import 'package:quax/subscriptions/users_model.dart';
 

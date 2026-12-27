@@ -187,6 +187,24 @@ void main() {
     expect(find.text('Add an account'), findsNWidgets(2), reason: 'A focused field should show its hint');
   });
 
+  testWidgets('Should open the keyboard wherever an accounts field is tapped', (tester) async {
+    await _openSearch(tester);
+    await _openFiltersPage(tester);
+    await tester.tap(find.text('Accounts'));
+    await tester.pumpAndSettle();
+    final field = find.ancestor(of: find.text('In reply to'), matching: find.byType(AccountsField));
+    final rightSide = tester.getTopRight(field) + const Offset(-20, 24);
+
+    await tester.tapAt(rightSide);
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue, reason: 'A tap on the right of the field should open the keyboard');
+
+    tester.testTextInput.hide();
+    await tester.tapAt(rightSide);
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue, reason: 'A closed keyboard should open again');
+  });
+
   testWidgets('Should paint the count of filters in the color of the theme', (tester) async {
     await _openSearch(tester, query: _imagesQuery);
     final badge = tester.widget<Badge>(find.byType(Badge));
@@ -452,7 +470,7 @@ Future<void> _addAccount(WidgetTester tester, String field, String account) asyn
 }
 
 Future<void> _pickDate(WidgetTester tester, String field, String typed) async {
-  await _tapInPage(tester, find.text(field));
+  await _tapInPage(tester, find.widgetWithText(FilterDateField, field));
   await tester.tap(find.byIcon(Icons.edit_outlined));
   await tester.pumpAndSettle();
   await tester.enterText(find.descendant(of: find.byType(Dialog), matching: find.byType(TextField)), typed);

@@ -72,7 +72,7 @@ class _DiscordInviteDialogState extends State<_DiscordInviteDialog> {
           onPressed: _dismiss,
           child: Text(L10n.of(context).close),
         ),
-        TextButton(
+        FilledButton(
           onPressed: _join,
           child: Text(L10n.of(context).discord_popup_join),
         ),

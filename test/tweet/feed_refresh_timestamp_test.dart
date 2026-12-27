@@ -6,7 +6,7 @@ import 'package:quax/tweet/paginated_tweet_list.dart';
 import 'package:quax/tweet/tweet.dart';
 import 'package:quax/ui/dates.dart';
 
-import '../profile/profile_content_test.dart' show profileTimeline, quaxTestsId;
+import '../profile/pump_profile.dart';
 import 'pump_tweets.dart';
 import '../ui/pump_app.dart';
 

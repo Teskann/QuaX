@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_triple/flutter_triple.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/group/feed_scroll_controller.dart';
@@ -15,10 +14,10 @@ import 'package:quax/home/_feed.dart';
 import 'package:quax/home/_missing.dart';
 import 'package:quax/home/_saved.dart';
 import 'package:quax/home/home_model.dart';
-import 'package:quax/search/search.dart';
 import 'package:quax/subscriptions/subscriptions.dart';
 import 'package:quax/trends/trends_screen.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/skeleton_builder.dart';
 
 typedef NavigationTitleBuilder = String Function(BuildContext context);
 
@@ -90,7 +89,7 @@ class _HomeScreenState extends State<_HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ScopedBuilder<HomeModel, List<HomePage>>.transition(
+    return SkeletonBuilder<HomeModel, List<HomePage>>(
       store: widget.model,
       onError: (_, e) => ScaffoldErrorWidget(
         prefix: (l10n) => l10n.unable_to_load_home_pages,
@@ -112,16 +111,12 @@ class _HomeScreenState extends State<_HomeScreen> {
                 return SubscriptionGroupScreen(
                   scrollController: scrollControllers[index]!,
                   id: page.id.replaceAll('group-', ''),
-                  name: '',
+                  name: page.titleBuilder(context),
                 );
               }
               switch (page.id) {
                 case 'feed':
-                  return FeedScreen(
-                    scrollController: scrollControllers[index]!,
-                    id: '-1',
-                    name: L10n.current.feed,
-                  );
+                  return FeedScreen(scrollController: scrollControllers[index]!);
                 case subscriptionsPageId:
                   return SubscriptionsScreen(
                     scrollController: scrollControllers[index]!,
@@ -212,26 +207,10 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
 
   @override
   Widget build(BuildContext context) {
-    final l10n = L10n.of(context);
+    final showLabels = widget.prefs.get<bool>(optionShowNavigationLabels) ?? false;
+    final iconScale = showLabels ? 1.0 : 1.2;
 
     return Scaffold(
-      drawer: Drawer(
-        child: ListView(
-          children: [
-            ListTile(
-              leading: const Icon(Icons.search),
-              title: Text(l10n.search),
-              onTap: () =>
-                  Navigator.pushNamed(context, routeSearch, arguments: SearchArguments(SearchTab.top, focusInputOnOpen: true)),
-            ),
-            ListTile(
-              leading: const Icon(Icons.settings),
-              title: Text(l10n.settings),
-              onTap: () => Navigator.pushNamed(context, routeSettings),
-            )
-          ],
-        ),
-      ),
       body: PageView(
         controller: _pageController,
         onPageChanged: (page) {
@@ -241,37 +220,21 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentPage,
-        labelBehavior: widget.prefs.get(optionShowNavigationLabels)
+        labelBehavior: showLabels
             ? NavigationDestinationLabelBehavior.alwaysShow
             : NavigationDestinationLabelBehavior.alwaysHide,
         shadowColor: Colors.transparent,
         backgroundColor: Colors.transparent,
         indicatorColor: Colors.transparent,
-        height: 64,
-        destinations: widget.pages.asMap().entries
-            .map(
-              (e) {
-                final index = e.key;
-                final page = e.value;
-                final isSelected = _currentPage == index;
-                final scale = widget.prefs.get(optionShowNavigationLabels) ? 1.0 : (isSelected ? 1.2 : 1.2);
-                return NavigationDestination(
-                  icon: AnimatedScale(
-                    scale: scale,
-                    duration: const Duration(milliseconds: 0),
-                    curve: Curves.easeOut,
-                    child: page.icon,
-                  ),
-                  selectedIcon: AnimatedScale(
-                    scale: scale,
-                    duration: const Duration(milliseconds: 0),
-                    curve: Curves.easeOut,
-                    child: page.selectedIcon,
-                  ),
-                  label: page.titleBuilder(context),
-                );
-              })
-            .toList(),
+        height: 60,
+        destinations: [
+          for (final page in widget.pages)
+            NavigationDestination(
+              icon: Transform.scale(scale: iconScale, child: page.icon),
+              selectedIcon: Transform.scale(scale: iconScale, child: page.selectedIcon),
+              label: page.titleBuilder(context),
+            ),
+        ],
         onDestinationSelected: (index) async {
           if (index == _currentPage) {
             final tappedId = widget.pages[index].id;

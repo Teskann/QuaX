@@ -15,10 +15,10 @@ class ImageEntity extends EntityValue {
         onTap: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
+            MediaViewRoute(
               builder: (context) => TweetMediaView(
                 initialIndex: 0,
-                media: [createMediaFromUrl(imageUrl, null)],
+                media: [createMediaFromUrl(imageUrl)],
                 username: "Unknown",
                 tweetMedia: false,
               ),

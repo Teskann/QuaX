@@ -16,10 +16,8 @@ Future<void> showMoreActionsSheet(BuildContext context, List<MoreActionsEntry> e
   return showListSheet(
     context,
     (sheetContext) => ListSheet(
-      icon: Icons.more_vert,
       title: L10n.of(sheetContext).more,
       footer: ListTile(
-        contentPadding: listSheetTilePadding,
         leading: const Icon(Icons.tune),
         title: Text(L10n.of(sheetContext).customize_action_bar),
         onTap: () {
@@ -42,7 +40,6 @@ class _EntryTile extends StatelessWidget {
     final onTap = entry.onTap;
 
     return ListTile(
-      contentPadding: listSheetTilePadding,
       leading: Icon(entry.icon),
       title: Text(entry.label),
       trailing: entry.count == null ? null : Text(entry.count!),

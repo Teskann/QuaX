@@ -1,32 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:quax/client/client.dart';
-import 'package:quax/profile/profile.dart';
 import 'package:quax/tweet/conversation.dart';
+import 'package:quax/tweet/tweet_card_style.dart';
 import 'package:quax/tweet/tweet_skeleton.dart';
-import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/paged_results.dart';
 import 'package:quax/user.dart';
-import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:quax/generated/l10n.dart';
-import 'package:quax/ui/skeleton.dart';
 import 'package:quax/utils/paging.dart';
-import 'package:pref/pref.dart';
-import 'package:provider/provider.dart';
 
 class ProfileTweets extends StatefulWidget {
   final UserWithExtra user;
   final String type;
   final bool includeReplies;
   final List<String> pinnedTweets;
-  final BasePrefService pref;
 
-  const ProfileTweets(
-      {super.key,
-      required this.user,
-      required this.type,
-      required this.includeReplies,
-      required this.pinnedTweets,
-      required this.pref});
+  const ProfileTweets({
+    super.key,
+    required this.user,
+    required this.type,
+    required this.includeReplies,
+    required this.pinnedTweets,
+  });
 
   @override
   State<ProfileTweets> createState() => _ProfileTweetsState();
@@ -34,7 +29,6 @@ class ProfileTweets extends StatefulWidget {
 
 class _ProfileTweetsState extends State<ProfileTweets> with AutomaticKeepAliveClientMixin<ProfileTweets> {
   late final CursorPagingController<String, TweetChain> _paging;
-  PagingController<int, TweetChain> get _pagingController => _paging.pagingController;
 
   static const int pageSize = 20;
   int loadTweetsCounter = 0;
@@ -83,60 +77,21 @@ class _ProfileTweetsState extends State<ProfileTweets> with AutomaticKeepAliveCl
   @override
   Widget build(BuildContext context) {
     super.build(context);
-
-    return Consumer<TweetContextState>(builder: (context, model, child) {
-      if (model.hideSensitive && (widget.user.possiblySensitive ?? false)) {
-        return EmojiErrorWidget(
-          emoji: '🍆🙈🍆',
-          message: L10n.current.possibly_sensitive,
-          errorMessage: L10n.current.possibly_sensitive_profile,
-          onRetry: () async => model.setHideSensitive(false),
-          retryText: L10n.current.yes_please,
-        );
-      }
-
-      return RefreshIndicator(
-        onRefresh: () async => _pagingController.refresh(),
-        child: PagingListener<int, TweetChain>(
-          controller: _pagingController,
-          builder: (context, state, fetchNextPage) => PagedListView<int, TweetChain>(
-            padding: EdgeInsets.zero,
-            state: state,
-            fetchNextPage: fetchNextPage,
-            addAutomaticKeepAlives: false,
-            builderDelegate: PagedChildBuilderDelegate(
-              animateTransitions: animationsEnabled(context),
-              itemBuilder: (context, chain, index) {
-                return TweetConversation(
-                    id: chain.id, tweets: chain.tweets, username: widget.user.screenName!, isPinned: chain.isPinned);
-              },
-              firstPageProgressIndicatorBuilder: (_) => const TweetsSkeletonPage(),
-              newPageProgressIndicatorBuilder: (_) => const NextTweetsSkeleton(),
-              firstPageErrorIndicatorBuilder: (context, error) => FullPageErrorWidget(
-                error: pagingErrorOf(error)?.error,
-                stackTrace: pagingErrorOf(error)?.stackTrace,
-                prefix: (l10n) => l10n.unable_to_load_the_tweets,
-                screenName: widget.user.screenName,
-                onRetry: fetchNextPage,
-              ),
-              newPageErrorIndicatorBuilder: (context, error) => ErrorCard(
-                error: pagingErrorOf(error)?.error,
-                stackTrace: pagingErrorOf(error)?.stackTrace,
-                prefix: (l10n) => l10n.unable_to_load_the_next_page_of_tweets,
-                screenName: widget.user.screenName,
-                onRetry: fetchNextPage,
-              ),
-              noItemsFoundIndicatorBuilder: (context) {
-                return Center(
-                  child: Text(
-                    L10n.of(context).could_not_find_any_tweets_by_this_user,
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      );
-    });
+    final screenName = widget.user.screenName;
+    return RefreshIndicator(
+      onRefresh: () async => _paging.pagingController.refresh(),
+      child: PagedResults<TweetChain>(
+        controller: _paging.pagingController,
+        itemBuilder: (_, chain) =>
+            TweetConversation(id: chain.id, tweets: chain.tweets, username: screenName!, isPinned: chain.isPinned),
+        separator: const TweetSeparator(),
+        skeleton: const TweetsSkeleton(count: 2),
+        firstPageSkeleton: const TweetsSkeletonPage(),
+        errorPrefix: (l10n) => l10n.unable_to_load_the_tweets,
+        newPageErrorPrefix: (l10n) => l10n.unable_to_load_the_next_page_of_tweets,
+        errorScreenName: screenName,
+        emptyMessage: L10n.of(context).could_not_find_any_tweets_by_this_user,
+      ),
+    );
   }
 }

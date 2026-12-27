@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:flutter/widgets.dart' show BuildContext;
+import 'package:provider/provider.dart';
 import 'package:quax/client/accounts.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
@@ -31,6 +33,9 @@ class SubscriptionImporter {
   final SubscriptionsModel subscriptionsModel;
 
   const SubscriptionImporter(this.importModel, this.groupsModel, this.subscriptionsModel);
+
+  SubscriptionImporter.of(BuildContext context)
+    : this(context.read<ImportDataModel>(), context.read<GroupsModel>(), context.read<SubscriptionsModel>());
 
   Future<SubscriptionImportSize> size(String screenName) async {
     final user = (await Twitter.getProfileByScreenName(screenName)).user;

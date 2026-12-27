@@ -1,15 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/tweet/tweet.dart';
-import 'package:quax/tweet/tweet_card_style.dart';
 import 'package:quax/utils/iterables.dart';
 
-class TweetConversation extends StatefulWidget {
+class TweetConversation extends StatelessWidget {
   final String id;
   final String? username;
   final bool isPinned;
   final List<TweetWithCard> tweets;
-  final bool tweetOpened;
+
+  /// The post whose page this is.
+  final String? openedId;
   final bool articleLoading;
   final int initialMediaIndex;
 
@@ -19,57 +20,33 @@ class TweetConversation extends StatefulWidget {
       required this.username,
       required this.isPinned,
       required this.tweets,
-      this.tweetOpened = false,
+      this.openedId,
       this.articleLoading = false,
       this.initialMediaIndex = 0});
 
-  @override
-  State<TweetConversation> createState() => _TweetConversationState();
-}
+  bool _isOpened(TweetWithCard tweet) => openedId != null && tweet.idStr == openedId;
 
-class _TweetConversationState extends State<TweetConversation> {
+  /// On the page of a post, the one that starts the conversation is drawn larger than the replies.
+  bool _isLarge(TweetWithCard tweet) => openedId != null && tweet.inReplyToStatusIdStr == null;
+
   @override
   Widget build(BuildContext context) {
-    if (widget.tweets.length == 1) {
-      return TweetTile(
-          clickable: true,
-          tweet: widget.tweets.first,
-          currentUsername: widget.username,
-          isPinned: widget.isPinned,
-          tweetOpened: widget.tweetOpened,
-          articleLoading: widget.articleLoading,
-          initialMediaIndex: widget.initialMediaIndex);
-    }
-
     var tiles = <Widget>[];
-    var tweets = widget.tweets.sorted((a, b) => a.idStr!.compareTo(b.idStr!)).toList(growable: false);
+    var tweets = this.tweets.sorted((a, b) => a.idStr!.compareTo(b.idStr!)).toList(growable: false);
 
     for (var i = 0; i < tweets.length; i++) {
       tiles.add(TweetTile(
-          clickable: true,
           tweet: tweets[i],
-          currentUsername: widget.username,
-          isPinned: widget.isPinned,
-          isThread: i == 0,
+          currentUsername: username,
+          isPinned: isPinned && i == 0,
+          tweetOpened: _isOpened(tweets[i]),
+          large: _isLarge(tweets[i]),
+          articleLoading: articleLoading,
           threadConnectTop: i > 0,
           threadConnectBottom: i < tweets.length - 1,
-          initialMediaIndex: tweets[i].idStr == widget.id ? widget.initialMediaIndex : 0));
+          initialMediaIndex: tweets[i].idStr == id ? initialMediaIndex : 0));
     }
 
-    // One rounded card for the whole thread, so its tweets read as a single surface
-    return Column(
-      children: [
-        Card(
-          clipBehavior: Clip.antiAlias,
-          color: tweetCardColor(context),
-          child: Column(
-            children: [
-              ...tiles,
-            ],
-          ),
-        ),
-        const TweetSeparator(),
-      ],
-    );
+    return Column(children: tiles);
   }
 }

@@ -49,7 +49,7 @@ class _SettingsTweetActionsFragmentState extends State<SettingsTweetActionsFragm
       ),
       body: ReorderableListView.builder(
         buildDefaultDragHandles: false,
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         header: const _Preview(),
         itemCount: config.settings.length,
         onReorderItem: (oldIndex, newIndex) => _save(config.withMoved(oldIndex, newIndex)),
@@ -150,7 +150,7 @@ class _Preview extends StatelessWidget {
       child: Card(
         clipBehavior: Clip.antiAlias,
         margin: EdgeInsets.zero,
-        child: IgnorePointer(child: TweetTile(clickable: false, tweet: _sampleTweet(context), addSeparator: false)),
+        child: IgnorePointer(child: TweetTile(tweet: _sampleTweet(context))),
       ),
     );
   }

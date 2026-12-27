@@ -28,8 +28,9 @@ class BannerPageSkeleton extends StatelessWidget {
       Row(
         children: [
           Expanded(child: Text(BoneMock.name, style: Theme.of(context).textTheme.headlineSmall)),
-          const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.person_add)),
-          const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.share)),
+          const Padding(padding: EdgeInsets.all(6), child: Bone.circle(size: 36)),
+          const SizedBox(width: 6),
+          Bone(width: 100, height: 36, borderRadius: BorderRadius.circular(18)),
         ],
       ),
       for (var i = 0; i < detailLines; i++)

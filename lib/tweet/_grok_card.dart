@@ -1,9 +1,10 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:quax/tweet/_card_frame.dart';
+import 'package:quax/tweet/attachment_block.dart';
 import 'package:quax/tweet/_expandable_tweet_text.dart';
 import 'package:quax/tweet/_grok_avatar.dart';
+import 'package:quax/utils/text_width.dart';
 import 'package:quax/utils/urls.dart';
 
 final _renderTags = RegExp(r'<grok:render[^>]*>.*?</grok:render>', dotAll: true);
@@ -57,8 +58,8 @@ class GrokShareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CardFrame(
-      url: share.uri,
+    return AttachmentBlock(
+      onTap: () => openUri(context, share.uri),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -81,22 +82,11 @@ class _GrokQuestion extends StatelessWidget {
 
   static const _padding = EdgeInsets.symmetric(horizontal: 14, vertical: 10);
 
-  double _lineWidth(BuildContext context, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: share.question, style: style),
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width;
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final style = Theme.of(context).textTheme.bodyMedium!.copyWith(color: colors.onPrimaryContainer);
-    final bubbleWidth = _lineWidth(context, style) + _padding.horizontal + 4;
+    final bubbleWidth = textWidth(context, share.question, style) + _padding.horizontal + 4;
     return Align(
       alignment: Alignment.centerRight,
       child: ConstrainedBox(
@@ -118,6 +108,7 @@ class _GrokQuestion extends StatelessWidget {
               textSpans: [TextSpan(text: share.question)],
               onTap: () => openUri(context, share.uri),
               maxLines: 3,
+              background: colors.primaryContainer,
             ),
           ),
         ),
@@ -155,6 +146,7 @@ class _GrokAnswer extends StatelessWidget {
               style: theme.textTheme.bodyMedium,
               child: ExpandableTweetText(
                 textSpans: [TextSpan(text: share.answer)],
+                background: theme.colorScheme.surfaceContainerHigh,
                 onTap: () => openUri(context, share.uri),
               ),
             ),

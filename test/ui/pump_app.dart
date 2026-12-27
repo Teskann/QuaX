@@ -21,7 +21,6 @@ Future<void> pumpInApp(WidgetTester tester, Widget body,
   await tester.pumpWidget(PrefService(
     service: PrefServiceCache(defaults: {
       optionThemeTrueBlack: false,
-      optionThemeTrueBlackTweetCards: false,
       optionLocale: 'en',
       optionNonConfirmationBiasMode: false,
       alwaysShowFullTweetContents: false,

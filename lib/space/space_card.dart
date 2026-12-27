@@ -7,6 +7,7 @@ import 'package:quax/space/space_model.dart';
 import 'package:quax/space/space_placeholder.dart';
 import 'package:quax/space/space_screen.dart';
 import 'package:quax/space/space_status.dart';
+import 'package:quax/tweet/attachment_block.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/ui/skeleton.dart';
 import 'package:quax/user.dart';
@@ -58,16 +59,7 @@ class _SpaceCardFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final space = this.space;
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12),
-      width: double.infinity,
-      child: Material(
-        color: Theme.of(context).colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: space == null ? null : () => openSpace(context, space.id), child: child),
-      ),
-    );
+    return AttachmentBlock(onTap: space == null ? null : () => openSpace(context, space.id), child: child);
   }
 }
 
@@ -146,7 +138,6 @@ class SpaceListenButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    final colors = Theme.of(context).colorScheme;
     final (IconData icon, String label) = switch (space.state) {
       SpaceState.live => (Icons.graphic_eq, l10n.space_listen_live),
       SpaceState.ended when space.canPlay => (Icons.play_arrow, l10n.space_play_recording),
@@ -156,10 +147,6 @@ class SpaceListenButton extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: FilledButton.icon(
-        style: FilledButton.styleFrom(
-          backgroundColor: colors.onPrimaryContainer,
-          foregroundColor: colors.primaryContainer,
-        ),
         onPressed: space.canPlay ? () => openSpace(context, space.id, autoplay: true) : null,
         icon: Icon(icon),
         label: Text(label),

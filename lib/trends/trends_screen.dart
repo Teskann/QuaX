@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/ui/home_app_bar.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/search/search.dart';
@@ -10,6 +11,9 @@ import 'package:quax/search/search_query.dart';
 import 'package:quax/trends/_list.dart';
 import 'package:quax/trends/_settings.dart';
 import 'package:quax/trends/_tabs.dart';
+import 'package:quax/ui/search_field.dart';
+import 'package:quax/ui/page_tab_bar.dart';
+import 'package:quax/ui/pills.dart';
 
 class TrendsScreen extends StatefulWidget {
   final ScrollController scrollController;
@@ -43,6 +47,15 @@ class _TrendsScreenState extends State<TrendsScreen> with AutomaticKeepAliveClie
     }
   }
 
+  void _addLocation() => showModalBottomSheet(context: context, builder: (context) => const TrendsSettings());
+
+  Widget _searchBar() => SearchField(
+    controller: _queryController,
+    focusNode: widget.focusNode,
+    onSubmitted: _openResults,
+    trailing: SearchFiltersButton(count: 0, onPressed: _openFilters),
+  );
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -50,25 +63,26 @@ class _TrendsScreenState extends State<TrendsScreen> with AutomaticKeepAliveClie
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        toolbarHeight: kToolbarHeight + 16,
-        titleSpacing: 8,
-        title: SearchBar(
-          controller: _queryController,
-          focusNode: widget.focusNode,
-          textInputAction: TextInputAction.search,
-          hintText: L10n.of(context).search,
-          leading: const Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Icon(Icons.search)),
-          onSubmitted: _openResults,
-          trailing: [SearchFiltersButton(count: 0, onPressed: _openFilters)],
+        titleSpacing: 12,
+        title: _searchBar(),
+        actions: const [SettingsButton()],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(PageTabBar.height),
+          // Carries the line of the tabs on under the button
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: Theme.of(context).colorScheme.surfaceContainerHigh)),
+            ),
+            child: Row(
+              children: [
+                const Expanded(child: TrendsTabBar()),
+                DiscButton(icon: Icons.add, label: L10n.of(context).add_location, onPressed: _addLocation),
+                const SizedBox(width: 8),
+              ],
+            ),
+          ),
         ),
-        bottom: TrendsTabBar(),
       ),
-      floatingActionButton: FloatingActionButton(
-          child: Icon(Icons.add, semanticLabel: L10n.of(context).add_location),
-          onPressed: () async => showModalBottomSheet(
-                context: context,
-                builder: (context) => const TrendsSettings(),
-              )),
       body: TrendsList(
         scrollController: widget.scrollController,
       ),

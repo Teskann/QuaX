@@ -1,24 +1,45 @@
-import 'package:dynamic_color/dynamic_color.dart';
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/database/entities.dart';
 
 typedef GroupTone = ({Color background, Color foreground});
 
-final _schemeCache = <(int, int, Brightness), ColorScheme>{};
+/// The colors a group can have, as saved, with the shade each one is shown in. They are all as light and as vivid as
+/// each other, so that no group stands out more than another, and dark enough for white text.
+final Map<Color, Color> _groupShades = {
+  Colors.red: Color(0xFFAF4F52),
+  Colors.orange: Color(0xFFAA5823),
+  Colors.amber: Color(0xFF926A01),
+  Colors.green: Color(0xFF28864B),
+  Colors.teal: Color(0xFF00837E),
+  Colors.lightBlue: Color(0xFF077BAB),
+  Colors.indigo: Color(0xFF526DBA),
+  Colors.deepPurple: Color(0xFF7860B2),
+  Colors.purple: Color(0xFF955599),
+  Colors.pink: Color(0xFFA84F75),
+  Colors.blueGrey: Color(0xFF69737D),
+};
 
-/// The color of a group, adapted to the theme: leaning toward its accent color, light or dark like it.
-GroupTone groupTone(BuildContext context, Color? color) {
-  final theme = Theme.of(context);
-  final primary = theme.colorScheme.primary;
-  if (color == null) {
-    return (background: theme.colorScheme.secondaryContainer, foreground: theme.colorScheme.onSecondaryContainer);
+final List<Color> groupColors = _groupShades.keys.toList();
+
+/// The one of [groupColors] nearest to [color], as a group may have been saved with any other color.
+Color nearestGroupColor(Color color) {
+  final hsl = HSLColor.fromColor(color);
+  if (hsl.saturation < 0.25) return Colors.blueGrey;
+  double distance(Color other) {
+    final gap = (HSLColor.fromColor(other).hue - hsl.hue).abs();
+    return min(gap, 360 - gap);
   }
-  final scheme = _schemeCache.putIfAbsent((
-    color.toARGB32(),
-    primary.toARGB32(),
-    theme.brightness,
-  ), () => ColorScheme.fromSeed(seedColor: color.harmonizeWith(primary), brightness: theme.brightness));
-  return (background: scheme.primaryContainer, foreground: scheme.onPrimaryContainer);
+
+  return groupColors.where((other) => other != Colors.blueGrey).reduce((a, b) => distance(b) < distance(a) ? b : a);
+}
+
+GroupTone groupTone(BuildContext context, Color? color) {
+  final colors = Theme.of(context).colorScheme;
+  return color == null
+      ? (background: colors.surfaceContainerHigh, foreground: colors.onSurface)
+      : (background: _groupShades[nearestGroupColor(color)]!, foreground: Colors.white);
 }
 
 const _maxShownGroupTags = 2;

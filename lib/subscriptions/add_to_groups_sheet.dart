@@ -1,6 +1,7 @@
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:quax/ui/list_sheet.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/group/group_model.dart';
@@ -105,6 +106,9 @@ class _GroupChoice extends StatelessWidget {
     final wholeSelectionInGroup = selectedInGroup == selectedRefs.length;
     final tone = groupTone(context, group.color);
     return CheckboxListTile(
+      contentPadding: checkboxRowPadding,
+      minTileHeight: 0,
+      minVerticalPadding: 8,
       tristate: true,
       value: wholeSelectionInGroup ? true : (selectedInGroup == 0 ? false : null),
       secondary: CircleAvatar(

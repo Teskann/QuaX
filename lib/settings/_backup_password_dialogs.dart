@@ -70,7 +70,7 @@ class _NewBackupPasswordDialogState extends State<_NewBackupPasswordDialog> {
         child: Form(
           key: _form,
           child: AutofillGroup(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
+            child: Column(mainAxisSize: MainAxisSize.min, spacing: 10, children: [
               Text(l10n.backup_password_export_details),
               TextFormField(
                   controller: _password,
@@ -91,7 +91,7 @@ class _NewBackupPasswordDialogState extends State<_NewBackupPasswordDialog> {
       ),
       actions: [
         TextButton(onPressed: () => _closeOnce(context), child: Text(l10n.cancel)),
-        TextButton(onPressed: _submit, child: Text(l10n.export)),
+        FilledButton(onPressed: _submit, child: Text(l10n.export)),
       ],
     );
   }
@@ -150,7 +150,7 @@ class _DecryptAccountsDialogState extends State<_DecryptAccountsDialog> {
         title: Text(l10n.backup_password_import_title),
         content: SingleChildScrollView(
           child: AutofillGroup(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
+            child: Column(mainAxisSize: MainAxisSize.min, spacing: 10, children: [
               Text(l10n.backup_password_import_details),
               TextField(
                   controller: _password,
@@ -168,7 +168,7 @@ class _DecryptAccountsDialogState extends State<_DecryptAccountsDialog> {
           TextButton(
               onPressed: _decrypting ? null : () => _closeOnce(context),
               child: Text(l10n.backup_password_skip_accounts)),
-          TextButton(onPressed: _decrypting ? null : _submit, child: Text(l10n.import)),
+          FilledButton(onPressed: _decrypting ? null : _submit, child: Text(l10n.import)),
         ],
       ),
     );

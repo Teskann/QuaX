@@ -33,18 +33,6 @@ extension SubscriptionKindDisplay on SubscriptionKind {
     SubscriptionKind.list => l10n.n_lists(count),
   };
 
-  IconData get followIcon => switch (this) {
-    SubscriptionKind.user || SubscriptionKind.search => Icons.person_add,
-    SubscriptionKind.community => Icons.group_add,
-    SubscriptionKind.list => Icons.playlist_add,
-  };
-
-  IconData get unfollowIcon => switch (this) {
-    SubscriptionKind.user || SubscriptionKind.search => Icons.person_remove,
-    SubscriptionKind.community => Icons.group_remove,
-    SubscriptionKind.list => Icons.playlist_remove,
-  };
-
   /// Shown on the subscriptions page when none of this kind is followed.
   String emptyMessage(L10n l10n) => switch (this) {
     SubscriptionKind.user => l10n.no_subscriptions_try_searching_or_importing_some,
@@ -144,7 +132,6 @@ class KindFilters extends StatelessWidget {
     final counts = countByKind(subscriptions);
     Widget chip(String label, int count, SubscriptionKind? kind) => FilterChip(
       label: Text(l10n.label_with_count(label, count)),
-      labelStyle: Theme.of(context).textTheme.labelMedium,
       labelPadding: const EdgeInsets.symmetric(horizontal: 2),
       // Keeps the spacing around the chips to the padding below
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,

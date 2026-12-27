@@ -10,11 +10,21 @@ class UsersScreen extends StatefulWidget {
   final String title;
   final CursorPageFetcher<String, UserWithExtra> fetch;
   final ErrorPrefix errorPrefix;
+  final ErrorPrefix? newPageErrorPrefix;
+  final String? emptyMessage;
 
   /// A first page already loaded, so that it is not asked again.
   final CursorPage<String, UserWithExtra>? firstPage;
 
-  const UsersScreen({super.key, required this.title, required this.fetch, required this.errorPrefix, this.firstPage});
+  const UsersScreen({
+    super.key,
+    required this.title,
+    required this.fetch,
+    required this.errorPrefix,
+    this.newPageErrorPrefix,
+    this.emptyMessage,
+    this.firstPage,
+  });
 
   static Future<void> open(BuildContext context, UsersScreen screen) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
@@ -50,6 +60,8 @@ class _UsersScreenState extends State<UsersScreen> {
         itemBuilder: (context, user) => UserTile(user: UserSubscription.fromUser(user)),
         skeleton: const UserTileSkeleton(),
         errorPrefix: widget.errorPrefix,
+        newPageErrorPrefix: widget.newPageErrorPrefix,
+        emptyMessage: widget.emptyMessage,
       ),
     );
   }

@@ -8,24 +8,29 @@ class SkeletonLight extends PaintingEffect {
   final Color color;
   final Color light;
   final double screenWidth;
-  final Animation<double> progress;
 
-  const SkeletonLight({required this.color, required this.light, required this.screenWidth, required this.progress})
-    // Skeletonizer draws the light again only while its own animation runs
+  const SkeletonLight({required this.color, required this.light, required this.screenWidth})
     : super(duration: sweepDuration);
 
   @override
   Paint createPaint(double t, Rect rect, TextDirection? textDirection) {
-    // Not [t], which starts again each time the skeleton is rebuilt
     return Paint()
       ..shader = LinearGradient(
         begin: const Alignment(-1, -0.2),
         end: const Alignment(1, 0.2),
         colors: [color, light, color],
         stops: const [0.2, 0.5, 0.8],
-      ).createShader(rect.topLeft + Offset((progress.value * 1.6 - 0.8) * screenWidth, 0) & Size.square(screenWidth));
+      ).createShader(rect.topLeft + Offset((t * 1.6 - 0.8) * screenWidth, 0) & Size.square(screenWidth));
   }
 
   @override
   SkeletonLight lerp(PaintingEffect? other, double t) => this;
+
+  // Skeletonizer starts the light again when it changes
+  @override
+  bool operator ==(Object other) =>
+      other is SkeletonLight && color == other.color && light == other.light && screenWidth == other.screenWidth;
+
+  @override
+  int get hashCode => Object.hash(color, light, screenWidth);
 }

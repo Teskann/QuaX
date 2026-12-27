@@ -36,8 +36,9 @@ class XListHeader extends StatelessWidget {
               Expanded(
                 child: Text(list.name, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
               ),
-              FollowButton(subscription: ListSubscription.fromList(list), color: theme.colorScheme.primary),
               ShareLinkButton(path: '/i/lists/${list.id}'),
+              const SizedBox(width: 6),
+              FollowButton(subscription: ListSubscription.fromList(list)),
             ],
           ),
           if (description != null) ...[const SizedBox(height: 4), Text(description)],
@@ -156,7 +157,7 @@ class XListCount extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Facepile(urls: photos),
-        CountLabel(count: count, label: label, tappable: true),
+        CountLabel(count: count, label: label),
       ],
     ),
   );

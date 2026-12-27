@@ -10,7 +10,7 @@ class FeedScrollController extends ScrollController {
   }
 
   void unregister(Future<bool> Function() scrollListToTop) {
-    if (identical(_scrollListToTop, scrollListToTop)) {
+    if (_scrollListToTop == scrollListToTop) {
       _scrollListToTop = null;
     }
   }

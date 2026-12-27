@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:quax/client/client.dart';
@@ -48,16 +49,38 @@ List<TweetChain> unseenChains(Iterable<TweetChain> chains, [Iterable<TweetChain>
       .toList();
 }
 
-/// The cached pages of the chunk [hash], in their order.
-Future<List<CachedPage>> readCachedPages(DatabaseExecutor database, String hash) async {
-  final rows = await database.query(tableFeedGroupChunk, where: 'hash = ?', whereArgs: [hash], orderBy: 'rowid');
-  return rows.map(_pageOf).toList();
-}
+typedef _Row = Map<String, Object?>;
 
-CachedPage _pageOf(Map<String, Object?> row) =>
+/// The cached pages of the chunk [hash], in their order.
+Future<List<CachedPage>> readCachedPages(DatabaseExecutor database, String hash) async =>
+    _pagesOf(await _readRows(database, hash));
+
+Future<List<_Row>> _readRows(DatabaseExecutor database, String hash) async =>
+    _copyOf(await database.query(tableFeedGroupChunk, where: 'hash = ?', whereArgs: [hash], orderBy: 'rowid'));
+
+/// The rows as plain maps, which can be sent to an isolate.
+List<_Row> _copyOf(List<_Row> rows) => rows.map(Map.of).toList();
+
+/// Reads the posts in an isolate: a whole feed takes long enough to freeze the screen.
+Future<List<CachedPage>> _pagesOf(List<_Row> rows) => Isolate.run(() => rows.map(_pageOf).toList());
+
+Future<Map<String, List<CachedPage>>> _pagesByChunk(List<_Row> rows) => Isolate.run(
+  () => rows
+      .groupBy((row) => row['hash'] as String)
+      .map((hash, rows) => MapEntry(hash, rows.map(_pageOf).toList())),
+);
+
+/// The rows of the chunk [hash] once [firstPage] is merged into them, or null when it brings nothing new.
+Future<List<_Row>?> _mergeIntoRows(String hash, List<_Row> rows, TweetStatus firstPage) => Isolate.run(() {
+  final pages = rows.map(_pageOf).toList();
+  final merged = mergeFirstPage(pages, firstPage);
+  return identical(merged, pages) ? null : merged.map((page) => _rowOf(hash, page)).toList();
+});
+
+CachedPage _pageOf(_Row row) =>
     CachedPage(chainsFromStoredChunks([row]), row['cursor_bottom'] as String?);
 
-Map<String, Object?> _rowOf(String hash, CachedPage page) => {
+_Row _rowOf(String hash, CachedPage page) => {
   'hash': hash,
   'cursor_bottom': page.cursor,
   'response': jsonEncode(page.chains.map((chain) => chain.toJson()).toList()),
@@ -138,10 +161,9 @@ class FeedCache {
     final database = await _database();
     final written = await database.transaction((transaction) async {
       if (!_isLive(hash)) return false;
-      final pages = await readCachedPages(transaction, hash);
-      final merged = mergeFirstPage(pages, firstPage);
-      if (identical(merged, pages)) return false;
-      await _writePages(transaction, hash, merged);
+      final merged = await _mergeIntoRows(hash, await _readRows(transaction, hash), firstPage);
+      if (merged == null) return false;
+      await _writeRows(transaction, hash, merged);
       return true;
     });
     if (written) _stored.add(hash);
@@ -151,8 +173,7 @@ class FeedCache {
   Future<void> storeNextPage(String hash, String cursor, TweetStatus nextPage) async {
     final database = await _database();
     final written = await database.transaction((transaction) async {
-      final pages = await readCachedPages(transaction, hash);
-      if (!_isLive(hash) || pages.lastOrNull?.cursor != cursor) return false;
+      if (!_isLive(hash) || await _lastCursor(transaction, hash) != cursor) return false;
       await transaction.insert(tableFeedGroupChunk, _rowOf(hash, CachedPage.fromResponse(nextPage)));
       return true;
     });
@@ -209,9 +230,9 @@ class FeedCache {
 
   /// The page cached after the page of the chunk [hash] that ends at [cursor], if there is one.
   Future<CachedPage?> cachedPageAfter(String hash, String cursor) async {
-    final pages = await readCachedPages(await _database(), hash);
-    final index = pages.indexWhere((page) => page.cursor == cursor);
-    return index == -1 || index + 1 == pages.length ? null : pages[index + 1];
+    final rows = await _readRows(await _database(), hash);
+    final next = rows.skipWhile((row) => row['cursor_bottom'] != cursor).skip(1).firstOrNull;
+    return next == null ? null : (await _pagesOf([next])).single;
   }
 
   /// The cached pages of each of the chunks [hashes], read in one query.
@@ -224,7 +245,7 @@ class FeedCache {
       whereArgs: hashList,
       orderBy: 'hash, rowid',
     );
-    return rows.groupBy((row) => row['hash'] as String).map((hash, rows) => MapEntry(hash, rows.map(_pageOf).toList()));
+    return _pagesByChunk(_copyOf(rows));
   }
 
   /// Deletes the cache of the chunks no feed is made of anymore, and stops storing pages for them.
@@ -246,10 +267,22 @@ class FeedCache {
 
   bool _isLive(String hash) => _liveHashes?.contains(hash) ?? true;
 
-  Future<void> _writePages(DatabaseExecutor database, String hash, List<CachedPage> pages) async {
+  Future<String?> _lastCursor(DatabaseExecutor database, String hash) async {
+    final rows = await database.query(
+      tableFeedGroupChunk,
+      columns: ['cursor_bottom'],
+      where: 'hash = ?',
+      whereArgs: [hash],
+      orderBy: 'rowid DESC',
+      limit: 1,
+    );
+    return rows.firstOrNull?['cursor_bottom'] as String?;
+  }
+
+  Future<void> _writeRows(DatabaseExecutor database, String hash, List<_Row> rows) async {
     await database.delete(tableFeedGroupChunk, where: 'hash = ?', whereArgs: [hash]);
-    for (final page in pages) {
-      await database.insert(tableFeedGroupChunk, _rowOf(hash, page));
+    for (final row in rows) {
+      await database.insert(tableFeedGroupChunk, row);
     }
   }
 }

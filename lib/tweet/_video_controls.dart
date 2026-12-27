@@ -6,7 +6,11 @@ import 'package:path/path.dart' as path;
 import 'package:pref/pref.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/tweet/video_quality.dart';
+import 'package:quax/ui/list_sheet.dart';
+import 'package:quax/ui/play_symbol.dart';
+import 'package:quax/ui/skeleton.dart' show animationsEnabled;
 import 'package:quax/utils/downloads.dart';
+import 'package:quax/utils/iterables.dart';
 
 const _kSeekSeconds = 10;
 
@@ -15,6 +19,9 @@ const _kSeekSeconds = 10;
 /// [videoPlayerController] being swapped on a quality change.
 VideoPlayerValue _valueOf(BetterPlayerController controller) =>
     controller.videoPlayerController?.value ?? VideoPlayerValue(duration: Duration.zero);
+
+/// The gray of the labels laid over a video.
+const _glassColor = Color(0x8C000000);
 
 class QuaxControls extends StatefulWidget {
   final BetterPlayerController controller;
@@ -35,10 +42,13 @@ class QuaxControls extends StatefulWidget {
 }
 
 class _QuaxControlsState extends State<QuaxControls> {
-  bool _visible = true;
+  /// Read once: the video has other controls in full screen, and these can be rebuilt while it is.
+  late final bool _fullScreen = _controller.isFullScreen;
+  // In a post, the video starts with only its time, its progress and the buttons always at hand
+  late bool _visible = _fullScreen;
   Timer? _hideTimer;
 
-  double _lastTapX = 0;
+  double _doubleTapX = 0;
   int _seekFeedback = 0;
   Timer? _feedbackTimer;
 
@@ -47,7 +57,7 @@ class _QuaxControlsState extends State<QuaxControls> {
   @override
   void initState() {
     super.initState();
-    _scheduleHide();
+    if (_visible) _scheduleHide();
   }
 
   @override
@@ -73,10 +83,10 @@ class _QuaxControlsState extends State<QuaxControls> {
     }
   }
 
-  void _onDoubleTap() {
+  void _seekFrom(double tapX) {
     final width = context.size?.width ?? 0;
     final value = _valueOf(_controller);
-    final back = _lastTapX < width / 2;
+    final back = tapX < width / 2;
     final delta = Duration(seconds: back ? -_kSeekSeconds : _kSeekSeconds);
     var target = value.position + delta;
     final duration = value.duration ?? Duration.zero;
@@ -92,44 +102,77 @@ class _QuaxControlsState extends State<QuaxControls> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Listener(
+    // The controls stay as long as a finger is on the video
+    onPointerDown: (_) => _hideTimer?.cancel(),
+    onPointerUp: (_) => _visible ? _scheduleHide() : null,
+    onPointerCancel: (_) => _visible ? _scheduleHide() : null,
+    child: _layers(),
+  );
+
+  Widget _layers() {
+    // Away from the edge in full screen, where Android has its own gestures
+    final margin = _fullScreen ? const EdgeInsets.fromLTRB(20, 20, 20, 24) : EdgeInsets.zero;
+
     return Stack(
       children: [
         Positioned.fill(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _toggle,
-            onDoubleTapDown: (d) => _lastTapX = d.localPosition.dx,
-            onDoubleTap: _onDoubleTap,
-            child: AnimatedOpacity(
-              opacity: _visible ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 200),
-              child: Stack(
-                children: [
-                  // IgnorePointer so the opaque scrim never swallows taps,
-                  // which would make the controls impossible to dismiss.
-                  const Positioned.fill(
-                    child: IgnorePointer(child: ColoredBox(color: Colors.black45)),
-                  ),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      ignoring: !_visible,
-                      child: Listener(
-                        onPointerDown: (_) {
-                          if (_visible) _scheduleHide();
-                        },
-                        child: _controls(),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            onDoubleTapDown: (details) => _doubleTapX = details.localPosition.dx,
+            onDoubleTap: () => _seekFrom(_doubleTapX),
+          ),
+        ),
+        // The controls are above the taps on the video, not inside: theirs would wait for a double tap too.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: _WhenShown(
+              shown: _visible,
+              child: const ColoredBox(color: Color(0x33000000)),
             ),
           ),
         ),
-        // Buffering spinner, shown even while the controls are hidden.
-        Positioned.fill(
-          child: IgnorePointer(child: _BufferingIndicator(controller: _controller)),
+        Center(
+          child: _PlayPauseButton(controller: _controller, shown: _visible),
+        ),
+        Positioned(
+          top: margin.top,
+          right: margin.right,
+          child: Row(
+            children: [
+              _WhenShown(
+                shown: _visible,
+                child: _MoreButton(
+                  controller: _controller,
+                  username: widget.username,
+                  qualities: widget.qualities,
+                  downloadUrl: widget.downloadUrl,
+                ),
+              ),
+              _WhenShown(
+                shown: _visible || !_fullScreen,
+                child: _MuteButton(controller: _controller),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          left: margin.left,
+          right: margin.right,
+          bottom: margin.bottom,
+          child: _WhenShown(
+            shown: _visible || !_fullScreen,
+            child: _ProgressBar(controller: _controller, controlsShown: _visible),
+          ),
+        ),
+        Positioned(
+          right: margin.right,
+          bottom: margin.bottom + 2,
+          child: _WhenShown(
+            shown: _visible,
+            child: _FullscreenButton(controller: _controller),
+          ),
         ),
         if (_seekFeedback != 0)
           Positioned.fill(
@@ -144,43 +187,44 @@ class _QuaxControlsState extends State<QuaxControls> {
     );
   }
 
-  Widget _controls() {
-    final accent = Theme.of(context).colorScheme.secondary;
-    return Stack(
-      children: [
-        Center(child: _PlayPauseButton(controller: _controller)),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          child: _BottomBar(
-            controller: _controller,
-            username: widget.username,
-            qualities: widget.qualities,
-            downloadUrl: widget.downloadUrl,
-            accentColor: accent,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _seekFeedbackBadge() {
     final back = _seekFeedback < 0;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24),
-      padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
-      child: Column(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: const ShapeDecoration(color: _glassColor, shape: StadiumBorder()),
+      child: Row(
         mainAxisSize: MainAxisSize.min,
+        spacing: 6,
         children: [
-          Icon(back ? Icons.fast_rewind : Icons.fast_forward, color: Colors.white),
-          const SizedBox(height: 4),
-          Text('$_kSeekSeconds s', style: const TextStyle(color: Colors.white, fontSize: 12)),
+          Icon(back ? Icons.fast_rewind_rounded : Icons.fast_forward_rounded, color: Colors.white, size: 20),
+          const Text(
+            '$_kSeekSeconds s',
+            style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+          ),
         ],
       ),
     );
   }
+}
+
+/// Fades [child] in and out. It takes taps as soon as it starts to show.
+class _WhenShown extends StatelessWidget {
+  final bool shown;
+  final Widget child;
+
+  const _WhenShown({required this.shown, required this.child});
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    ignoring: !shown,
+    child: AnimatedOpacity(
+      opacity: shown ? 1 : 0,
+      duration: animationsEnabled(context) ? const Duration(milliseconds: 200) : Duration.zero,
+      curve: Curves.easeOut,
+      child: child,
+    ),
+  );
 }
 
 /// Rebuilds [builder] whenever the player emits an event, always reading the
@@ -218,81 +262,19 @@ class _PlayerListenableState extends State<_PlayerListenable> {
   Widget build(BuildContext context) => widget.builder(context, _valueOf(widget.controller));
 }
 
-class _BufferingIndicator extends StatelessWidget {
-  final BetterPlayerController controller;
-
-  const _BufferingIndicator({required this.controller});
-
-  @override
-  Widget build(BuildContext context) {
-    return _PlayerListenable(
-      controller: controller,
-      builder: (context, value) => value.isBuffering
-          ? const Center(child: CircularProgressIndicator())
-          : const SizedBox.shrink(),
-    );
-  }
-}
-
-class _BottomBar extends StatelessWidget {
-  final BetterPlayerController controller;
-  final String username;
-  final List<TweetVideoQuality> qualities;
-  final String? downloadUrl;
-  final Color accentColor;
-
-  const _BottomBar({
-    required this.controller,
-    required this.username,
-    required this.qualities,
-    required this.downloadUrl,
-    required this.accentColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 14, right: 4),
-          child: Row(
-            children: [
-              _PositionIndicator(controller: controller),
-              const Spacer(),
-              _MuteButton(controller: controller),
-              _MoreButton(
-                controller: controller,
-                username: username,
-                qualities: qualities,
-                downloadUrl: downloadUrl,
-              ),
-              _FullscreenButton(controller: controller),
-            ],
-          ),
-        ),
-        Transform.translate(
-          offset: const Offset(0, -8),
-          child: Padding(
-            padding: const EdgeInsets.only(left: 14, right: 16, bottom: 6),
-            child: _SeekBar(controller: controller, accentColor: accentColor),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 String _playbackLabel(BuildContext context, {required bool playing, required bool finished}) {
   final l10n = L10n.of(context);
   if (finished) return l10n.replay;
   return playing ? l10n.pause : l10n.play;
 }
 
+/// Also there while the video is stopped, even if not [shown]: nothing else tells to play it. The loading shows without
+/// the button too.
 class _PlayPauseButton extends StatefulWidget {
   final BetterPlayerController controller;
+  final bool shown;
 
-  const _PlayPauseButton({required this.controller});
+  const _PlayPauseButton({required this.controller, required this.shown});
 
   @override
   State<_PlayPauseButton> createState() => _PlayPauseButtonState();
@@ -337,7 +319,10 @@ class _PlayPauseButtonState extends State<_PlayPauseButton> {
           setState(() => _buffering = false);
           break;
         case BetterPlayerEventType.progress:
-          setState(() => _playing = widget.controller.isPlaying() ?? _playing);
+          setState(() {
+            _playing = widget.controller.isPlaying() ?? _playing;
+            _buffering = widget.controller.isBuffering() ?? _buffering;
+          });
           break;
         default:
           break;
@@ -353,137 +338,127 @@ class _PlayPauseButtonState extends State<_PlayPauseButton> {
   }
 
   void _onTap() {
-    if (_completed) {
-      widget.controller.seekTo(Duration.zero);
-      widget.controller.play();
-    } else if (widget.controller.isPlaying() ?? false) {
-      widget.controller.pause();
-    } else {
-      widget.controller.play();
-    }
+    final playing = widget.controller.isPlaying() ?? false;
+    if (_completed) widget.controller.seekTo(Duration.zero);
+    playing ? widget.controller.pause() : widget.controller.play();
+    // Without waiting for the player to confirm
+    setState(() {
+      _playing = !playing;
+      _completed = false;
+    });
+  }
+
+  Widget _symbol() {
+    if (_buffering) return const VideoSpinner(color: Colors.black);
+    if (_completed) return const Icon(Icons.replay_rounded, color: Colors.black, size: 32);
+    return PlayPauseGlyph(playing: _playing, size: _playSize * _glyphScale);
   }
 
   @override
   Widget build(BuildContext context) {
-    // While buffering, yield the center to the spinner instead of overlapping it.
-    if (_buffering) return const SizedBox(width: 64, height: 64);
-    return Semantics(
-      button: true,
-      label: _playbackLabel(context, playing: _playing, finished: _completed),
-      child: GestureDetector(
-        onTap: _onTap,
-        child: Container(
-          width: 64,
-          height: 64,
-          decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
-          child: Center(
-            child: _completed
-                ? const Icon(Icons.replay, color: Colors.white, size: 32)
-                : AnimatedPlayPause(playing: _playing, color: Colors.white, size: 32),
-          ),
-        ),
+    final shown = widget.shown || !_playing;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        _WhenShown(shown: shown, child: _button(context)),
+        if (_buffering) IgnorePointer(child: _WhenShown(shown: !shown, child: const VideoSpinner())),
+      ],
+    );
+  }
+
+  Widget _button(BuildContext context) => Semantics(
+    button: true,
+    label: _playbackLabel(context, playing: _playing, finished: _completed),
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _onTap,
+      child: _Disc(
+        size: _playSize,
+        color: Colors.white,
+        child: PlaySymbolSwitcher(child: _symbol()),
       ),
-    );
-  }
-}
-
-class AnimatedPlayPause extends StatefulWidget {
-  final bool playing;
-  final double? size;
-  final Color? color;
-
-  const AnimatedPlayPause({super.key, required this.playing, this.size, this.color});
-
-  @override
-  State<AnimatedPlayPause> createState() => _AnimatedPlayPauseState();
-}
-
-class _AnimatedPlayPauseState extends State<AnimatedPlayPause>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    value: widget.playing ? 1 : 0,
-    duration: const Duration(milliseconds: 250),
+    ),
   );
-
-  @override
-  void didUpdateWidget(AnimatedPlayPause oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.playing != oldWidget.playing) {
-      widget.playing ? _controller.forward() : _controller.reverse();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedIcon(
-      icon: AnimatedIcons.play_pause,
-      progress: _controller,
-      size: widget.size,
-      color: widget.color,
-    );
-  }
 }
 
-class _PositionIndicator extends StatelessWidget {
+/// Keeps the symbol of a button readable on any picture. Blurred shadows are too slow: they made the tabs of posts lag.
+class _Disc extends StatelessWidget {
+  final double size;
+  final Color color;
+  final Widget? child;
+
+  const _Disc({required this.size, this.color = _glassColor, this.child});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    child: child,
+  );
+}
+
+const _playSize = 56.0;
+
+/// The size of the play symbol in its disc.
+const _glyphScale = 0.78;
+
+/// The loading of a video.
+class VideoSpinner extends StatelessWidget {
+  final Color color;
+
+  const VideoSpinner({super.key, this.color = Colors.white});
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox.square(dimension: 32, child: CircularProgressIndicator(color: color, strokeWidth: 3));
+}
+
+String _formatTime(Duration time) {
+  final hours = time.inHours;
+  final minutes = '${time.inMinutes.remainder(60)}';
+  final seconds = '${time.inSeconds.remainder(60)}'.padLeft(2, '0');
+  return hours > 0 ? '$hours:${minutes.padLeft(2, '0')}:$seconds' : '$minutes:$seconds';
+}
+
+class VideoTime extends StatelessWidget {
+  final String text;
+
+  VideoTime(Duration time, {super.key, Duration? outOf}) : text = [time, ?outOf].map(_formatTime).join(' / ');
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+    decoration: BoxDecoration(color: _glassColor, borderRadius: BorderRadius.circular(4)),
+    child: Text(
+      text,
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        fontFeatures: [FontFeature.tabularFigures()],
+      ),
+    ),
+  );
+}
+
+/// How much of the video plays with its time shown, before it hides with the other controls.
+const _timeShownAtStart = Duration(seconds: 5);
+
+/// The line on the bottom edge of the video, moved by a swipe on it or just above, with the time.
+/// A tap there goes to the video.
+class _ProgressBar extends StatefulWidget {
   final BetterPlayerController controller;
+  final bool controlsShown;
 
-  const _PositionIndicator({required this.controller});
-
-  static String _fmt(Duration d) {
-    final h = d.inHours;
-    final m = d.inMinutes.remainder(60);
-    final s = d.inSeconds.remainder(60);
-    final mm = h > 0 ? m.toString().padLeft(2, '0') : m.toString();
-    final ss = s.toString().padLeft(2, '0');
-    return h > 0 ? '$h:$mm:$ss' : '$mm:$ss';
-  }
+  const _ProgressBar({required this.controller, required this.controlsShown});
 
   @override
-  Widget build(BuildContext context) {
-    return _PlayerListenable(
-      controller: controller,
-      builder: (context, value) {
-        final duration = value.duration ?? Duration.zero;
-        return RichText(
-          text: TextSpan(
-            text: '${_fmt(value.position)} ',
-            style: const TextStyle(fontSize: 14.0, color: Colors.white, fontWeight: FontWeight.bold),
-            children: [
-              TextSpan(
-                text: '/ ${_fmt(duration)}',
-                style: TextStyle(
-                  fontSize: 14.0,
-                  color: Colors.white.withValues(alpha: 0.75),
-                  fontWeight: FontWeight.normal,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  State<_ProgressBar> createState() => _ProgressBarState();
 }
 
-/// Custom because the library's default progress bar draws square-cornered bars.
-class _SeekBar extends StatefulWidget {
-  final BetterPlayerController controller;
-  final Color accentColor;
-
-  const _SeekBar({required this.controller, required this.accentColor});
-
-  @override
-  State<_SeekBar> createState() => _SeekBarState();
-}
-
-class _SeekBarState extends State<_SeekBar> with SingleTickerProviderStateMixin {
+class _ProgressBarState extends State<_ProgressBar> with SingleTickerProviderStateMixin {
   late final void Function(BetterPlayerEvent) _listener;
   late final _ticker = createTicker(_onTick);
 
@@ -505,14 +480,13 @@ class _SeekBarState extends State<_SeekBar> with SingleTickerProviderStateMixin 
       if (mounted) setState(_sync);
     };
     widget.controller.addEventsListener(_listener);
-    _ticker.start();
   }
 
   // The player only samples position ~every 300ms; interpolate between samples
   // off the ticker so the played bar advances smoothly at ~60fps.
   void _onTick(Duration elapsed) {
     _elapsed = elapsed;
-    if (_playing && !_buffering && _dragFraction == null && mounted) {
+    if (_dragFraction == null && mounted) {
       setState(() {});
     }
   }
@@ -524,11 +498,19 @@ class _SeekBarState extends State<_SeekBar> with SingleTickerProviderStateMixin 
     _rate = value.speed <= 0 ? 1.0 : value.speed;
     _playing = value.isPlaying;
     _buffering = value.isBuffering;
+    _runTicker(_playing && !_buffering);
     // Re-anchor interpolation to the real position (unless the user is dragging).
     if (_dragFraction == null) {
       _base = value.position;
       _baseElapsed = _elapsed;
     }
+  }
+
+  /// Runs the ticker only while the video moves, as each tick draws a frame.
+  void _runTicker(bool moving) {
+    if (moving == _ticker.isActive) return;
+    moving ? _ticker.start() : _ticker.stop();
+    _elapsed = _baseElapsed = Duration.zero;
   }
 
   @override
@@ -564,73 +546,77 @@ class _SeekBarState extends State<_SeekBar> with SingleTickerProviderStateMixin 
     setState(() => _dragFraction = null);
   }
 
+  /// Moves from where the video is, wherever the finger landed.
+  void _onDrag(DragUpdateDetails details) {
+    final width = context.size?.width ?? 0;
+    if (width == 0 || _duration == Duration.zero) return;
+    setState(() => _dragFraction = (_playedFraction + details.delta.dx / width).clamp(0.0, 1.0));
+  }
+
   @override
-  Widget build(BuildContext context) {
-    const trackHeight = 10.0;
-    const thumbSize = 12.0;
-    final trackColor = Theme.of(context).disabledColor.withValues(alpha: 0.5);
-    final bufferColor = Theme.of(context).colorScheme.surface.withValues(alpha: 0.5);
-    final radius = BorderRadius.circular(trackHeight / 2);
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final played = _playedFraction;
-        final buffered = _fraction(_buffer);
-
-        void update(double dx) {
-          setState(() => _dragFraction = (dx / width).clamp(0.0, 1.0));
-        }
-
-        // Explicit width + left anchor so the fill grows from the left edge; an
-        // unpositioned child in this centered Stack would grow from the middle.
-        Widget bar(double w, Color color) => Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                width: w,
-                height: trackHeight,
-                decoration: BoxDecoration(color: color, borderRadius: radius),
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.translucent,
+    onHorizontalDragUpdate: _onDrag,
+    onHorizontalDragEnd: (_) => _commitSeek(),
+    onHorizontalDragCancel: () => setState(() => _dragFraction = null),
+    child: SizedBox(
+      height: 44,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(left: 0, right: 0, bottom: 0, child: IgnorePointer(child: _line())),
+          if (_duration > Duration.zero)
+            Positioned(
+              left: 10,
+              bottom: 10,
+              child: IgnorePointer(
+                child: _WhenShown(shown: _timeShown, child: _time()),
               ),
-            );
-
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (d) => update(d.localPosition.dx),
-          onTapUp: (_) => _commitSeek(),
-          onHorizontalDragUpdate: (d) => update(d.localPosition.dx),
-          onHorizontalDragEnd: (_) => _commitSeek(),
-          child: SizedBox(
-            width: width,
-            height: thumbSize + 12,
-            child: Stack(
-              alignment: Alignment.center,
-              // Clip.none lets the thumb overflow into the padding at the ends,
-              // so near 0 it isn't pinned and left lagging behind the played bar.
-              clipBehavior: Clip.none,
-              children: [
-                bar(width, trackColor),
-                bar(width * buffered, bufferColor),
-                bar(width * played, widget.accentColor),
-                Positioned(
-                  left: width * played - thumbSize / 2,
-                  top: 0,
-                  bottom: 0,
-                  child: Center(
-                    child: Container(
-                      width: thumbSize,
-                      height: thumbSize,
-                      decoration: BoxDecoration(color: widget.accentColor, shape: BoxShape.circle),
-                    ),
-                  ),
-                ),
-              ],
             ),
-          ),
-        );
-      },
+        ],
+      ),
+    ),
+  );
+
+  bool get _timeShown => widget.controlsShown || _dragFraction != null || _livePosition < _timeShownAtStart;
+
+  Widget _time() => switch (_dragFraction) {
+    final fraction? => VideoTime(_duration * fraction, outOf: _duration),
+    null => VideoTime(_duration - _livePosition),
+  };
+
+  Widget _line() {
+    Widget part(double fraction, Color color) => FractionallySizedBox(
+      alignment: Alignment.centerLeft,
+      widthFactor: fraction,
+      child: ColoredBox(color: color),
+    );
+
+    return SizedBox(
+      height: _dragFraction == null ? 3 : 6,
+      child: Stack(
+        fit: StackFit.expand,
+        alignment: Alignment.centerLeft,
+        children: [
+          part(1, Colors.white24),
+          part(_fraction(_buffer), Colors.white38),
+          part(_playedFraction, Theme.of(context).colorScheme.primary),
+        ],
+      ),
     );
   }
 }
+
+final _videoButtonStyle = IconButton.styleFrom(
+  foregroundColor: Colors.white,
+  iconSize: 18,
+  fixedSize: const Size(40, 40),
+  minimumSize: Size.zero,
+  padding: EdgeInsets.zero,
+  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+).copyWith(
+  backgroundBuilder: (_, _, child) => Stack(alignment: Alignment.center, children: [const _Disc(size: 30), ?child]),
+);
 
 class _MuteButton extends StatelessWidget {
   final BetterPlayerController controller;
@@ -644,10 +630,11 @@ class _MuteButton extends StatelessWidget {
       builder: (context, value) {
         final muted = value.volume <= 0;
         return IconButton(
-          iconSize: 24.0,
-          color: Colors.white,
-          icon: Icon(muted ? Icons.volume_off : Icons.volume_up,
-              semanticLabel: muted ? L10n.of(context).unmute : L10n.of(context).mute),
+          style: _videoButtonStyle,
+          icon: Icon(
+            muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+            semanticLabel: muted ? L10n.of(context).unmute : L10n.of(context).mute,
+          ),
           onPressed: () => controller.setVolume(muted ? 1.0 : 0.0),
         );
       },
@@ -665,10 +652,11 @@ class _FullscreenButton extends StatelessWidget {
     return _PlayerListenable(
       controller: controller,
       builder: (context, _) => IconButton(
-        iconSize: 24.0,
-        color: Colors.white,
-        icon: Icon(controller.isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
-            semanticLabel: controller.isFullScreen ? L10n.of(context).exit_full_screen : L10n.of(context).full_screen),
+        style: _videoButtonStyle,
+        icon: Icon(
+          controller.isFullScreen ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
+          semanticLabel: controller.isFullScreen ? L10n.of(context).exit_full_screen : L10n.of(context).full_screen,
+        ),
         onPressed: controller.toggleFullScreen,
       ),
     );
@@ -695,8 +683,8 @@ class _MoreButton extends StatefulWidget {
 class _MoreButtonState extends State<_MoreButton> {
   bool _subtitlesEnabled = false;
 
-  bool get _hasSubtitles => widget.controller.betterPlayerSubtitlesSourceList
-      .any((s) => s.type != BetterPlayerSubtitlesSourceType.none);
+  bool get _hasSubtitles =>
+      widget.controller.betterPlayerSubtitlesSourceList.any((s) => s.type != BetterPlayerSubtitlesSourceType.none);
 
   void _toggleSubtitles() {
     final list = widget.controller.betterPlayerSubtitlesSourceList;
@@ -715,9 +703,8 @@ class _MoreButtonState extends State<_MoreButton> {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      iconSize: 24.0,
-      color: Colors.white,
-      icon: Icon(Icons.more_vert, semanticLabel: L10n.of(context).more_options),
+      style: _videoButtonStyle,
+      icon: Icon(Icons.more_horiz_rounded, semanticLabel: L10n.of(context).more_options),
       onPressed: () => _openMenu(context),
     );
   }
@@ -726,52 +713,50 @@ class _MoreButtonState extends State<_MoreButton> {
     await showPlayerSheet<void>(
       context,
       widget.controller,
-      (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+      (sheetContext) => ListSheet(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.speed_rounded),
+            title: Text(L10n.of(sheetContext).playback_speed),
+            trailing: _SheetValue(_speedLabel(_valueOf(widget.controller).speed)),
+            onTap: () {
+              Navigator.of(sheetContext).pop();
+              _openSpeedSheet(context, widget.controller);
+            },
+          ),
+          if (widget.qualities.length > 1)
             ListTile(
-              leading: const Icon(Icons.speed),
-              title: Text(L10n.of(sheetContext).playback_speed),
+              leading: const Icon(Icons.high_quality_outlined),
+              title: Text(L10n.of(sheetContext).quality),
+              trailing: _SheetValue(_qualityOf(widget.controller, widget.qualities)?.label ?? ''),
               onTap: () {
                 Navigator.of(sheetContext).pop();
-                _openSpeedSheet(context, widget.controller);
+                _openQualitySheet(context, widget.controller, widget.qualities);
               },
             ),
-            if (widget.qualities.length > 1)
-              ListTile(
-                leading: const Icon(Icons.high_quality),
-                title: Text(L10n.of(sheetContext).quality),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  _openQualitySheet(context, widget.controller, widget.qualities);
-                },
-              ),
-            if (_hasSubtitles)
-              ListTile(
-                leading: Icon(_subtitlesEnabled ? Icons.closed_caption : Icons.closed_caption_off),
-                title: Text(L10n.of(sheetContext).subtitles),
-                trailing: _subtitlesEnabled ? const Icon(Icons.check) : null,
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  _toggleSubtitles();
-                },
-              ),
+          if (_hasSubtitles)
             ListTile(
-              leading: const Icon(Icons.download),
-              title: Text(L10n.of(sheetContext).download),
+              leading: Icon(_subtitlesEnabled ? Icons.closed_caption : Icons.closed_caption_off),
+              title: Text(L10n.of(sheetContext).subtitles),
+              trailing: _subtitlesEnabled ? const Icon(Icons.check) : null,
               onTap: () {
                 Navigator.of(sheetContext).pop();
-                downloadTweetVideo(
-                  context,
-                  widget.username,
-                  downloadUrlFor(
-                      widget.controller.betterPlayerDataSource?.url, widget.qualities, widget.downloadUrl),
-                );
+                _toggleSubtitles();
               },
             ),
-          ],
-        ),
+          ListTile(
+            leading: const Icon(Icons.download_rounded),
+            title: Text(L10n.of(sheetContext).download),
+            onTap: () {
+              Navigator.of(sheetContext).pop();
+              downloadTweetVideo(
+                context,
+                widget.username,
+                downloadUrlFor(widget.controller.betterPlayerDataSource?.url, widget.qualities, widget.downloadUrl),
+              );
+            },
+          ),
+        ],
       ),
     );
   }
@@ -780,27 +765,17 @@ class _MoreButtonState extends State<_MoreButton> {
 bool isLandscapeVideo(BetterPlayerController controller) =>
     (controller.videoPlayerController?.value.aspectRatio ?? 1.0) >= 1.0;
 
-Future<T?> showPlayerSheet<T>(
-  BuildContext context,
-  BetterPlayerController controller,
-  WidgetBuilder builder, {
-  bool isScrollControlled = false,
-}) {
+Future<T?> showPlayerSheet<T>(BuildContext context, BetterPlayerController controller, WidgetBuilder builder) {
   // Fullscreen turns a landscape video inside a portrait screen, so sheets must turn with it.
   if (!(controller.isFullScreen && isLandscapeVideo(controller))) {
-    return showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: isScrollControlled,
-      useRootNavigator: true,
-      builder: builder,
-    );
+    return showListSheet<T>(context, builder, useRootNavigator: true);
   }
   return showGeneralDialog<T>(
     context: context,
     useRootNavigator: true,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.32),
+    barrierColor: Theme.of(context).bottomSheetTheme.modalBarrierColor!,
     transitionDuration: const Duration(milliseconds: 200),
     pageBuilder: (sheetContext, _, _) => RotatedBox(
       quarterTurns: 1,
@@ -808,10 +783,10 @@ Future<T?> showPlayerSheet<T>(
         alignment: Alignment.bottomCenter,
         child: LayoutBuilder(
           builder: (_, constraints) => ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 640, maxHeight: constraints.maxHeight * 0.9),
+            constraints: BoxConstraints(maxWidth: 480, maxHeight: constraints.maxHeight * 0.9),
             child: Material(
-              color: Theme.of(sheetContext).colorScheme.surfaceContainerLow,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+              color: Theme.of(sheetContext).bottomSheetTheme.backgroundColor,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
               clipBehavior: Clip.antiAlias,
               child: ScrollConfiguration(
                 behavior: ScrollConfiguration.of(sheetContext).copyWith(overscroll: false),
@@ -819,7 +794,7 @@ Future<T?> showPlayerSheet<T>(
                   context: sheetContext,
                   removeTop: true,
                   removeBottom: true,
-                  child: builder(sheetContext),
+                  child: Padding(padding: const EdgeInsets.only(top: 16, bottom: 8), child: listSheetTiles(builder)),
                 ),
               ),
             ),
@@ -830,6 +805,22 @@ Future<T?> showPlayerSheet<T>(
   );
 }
 
+TweetVideoQuality? _qualityOf(BetterPlayerController controller, List<TweetVideoQuality> qualities) =>
+    qualities.firstWhereOrNull((quality) => quality.url == controller.betterPlayerDataSource?.url);
+
+String _speedLabel(double speed) => '${speed.toString().replaceAll(RegExp(r'\.0$'), '')}×';
+
+/// The current choice, at the end of a row of the menu.
+class _SheetValue extends StatelessWidget {
+  final String value;
+
+  const _SheetValue(this.value);
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(value, style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurfaceVariant));
+}
+
 const _kSpeeds = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 
 Future<void> _openSpeedSheet(BuildContext context, BetterPlayerController controller) async {
@@ -837,8 +828,11 @@ Future<void> _openSpeedSheet(BuildContext context, BetterPlayerController contro
   final chosen = await showPlayerSheet<double>(
     context,
     controller,
-    (_) => _SpeedSheet(speeds: _kSpeeds, selected: current),
-    isScrollControlled: true,
+    (context) => ListSheetChoices(
+      title: L10n.of(context).playback_speed,
+      choices: {for (final speed in _kSpeeds.reversed) speed: _speedLabel(speed)},
+      selected: _kSpeeds.firstWhereOrNull((speed) => (speed - current).abs() < 0.01),
+    ),
   );
   if (chosen != null) {
     await controller.setSpeed(chosen);
@@ -846,15 +840,18 @@ Future<void> _openSpeedSheet(BuildContext context, BetterPlayerController contro
 }
 
 Future<void> _openQualitySheet(
-    BuildContext context, BetterPlayerController controller, List<TweetVideoQuality> qualities) async {
+  BuildContext context,
+  BetterPlayerController controller,
+  List<TweetVideoQuality> qualities,
+) async {
   final chosen = await showPlayerSheet<TweetVideoQuality>(
     context,
     controller,
-    (_) => _QualitySheet(
-      qualities: qualities,
-      selectedUrl: controller.betterPlayerDataSource?.url,
+    (context) => ListSheetChoices(
+      title: L10n.of(context).quality,
+      choices: {for (final quality in qualities) quality: quality.label},
+      selected: _qualityOf(controller, qualities),
     ),
-    isScrollControlled: true,
   );
   if (chosen == null || chosen.url == controller.betterPlayerDataSource?.url) {
     return;
@@ -870,9 +867,7 @@ String videoFileName(String username, Uri videoUri) => '$username-${path.basenam
 
 Future<void> downloadTweetVideo(BuildContext context, String username, String? downloadUrl) async {
   if (downloadUrl == null) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(L10n.current.download_media_no_url),
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L10n.current.download_media_no_url)));
     return;
   }
 
@@ -885,64 +880,13 @@ Future<void> downloadTweetVideo(BuildContext context, String username, String? d
     fileName,
     prefs: PrefService.of(context),
     onStart: () {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(L10n.of(context).downloading_media),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L10n.of(context).downloading_media)));
     },
     onSuccess: () {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(L10n.of(context).successfully_saved_the_media),
-      ));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(L10n.of(context).successfully_saved_the_media)));
     },
   );
-}
-
-class _SpeedSheet extends StatelessWidget {
-  final List<double> speeds;
-  final double selected;
-
-  const _SpeedSheet({required this.speeds, required this.selected});
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: ListView(
-        shrinkWrap: true,
-        children: speeds.reversed.map((speed) {
-          final isSelected = (speed - selected).abs() < 0.01;
-          return ListTile(
-            leading: isSelected ? const Icon(Icons.check) : const SizedBox(width: 24),
-            title: Text('${speed}x'),
-            onTap: () => Navigator.of(context).pop(speed),
-          );
-        }).toList(),
-      ),
-    );
-  }
-}
-
-class _QualitySheet extends StatelessWidget {
-  final List<TweetVideoQuality> qualities;
-  final String? selectedUrl;
-
-  const _QualitySheet({required this.qualities, required this.selectedUrl});
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: ListView(
-        shrinkWrap: true,
-        children: qualities.map((quality) {
-          final isSelected = quality.url == selectedUrl;
-          return ListTile(
-            leading: isSelected ? const Icon(Icons.check) : const SizedBox(width: 24),
-            title: Text(quality.label),
-            onTap: () => Navigator.of(context).pop(quality),
-          );
-        }).toList(),
-      ),
-    );
-  }
 }
 
 /// A small "GIF" label, shown over a GIF that is displayed statically (not
@@ -952,73 +896,36 @@ class GifBadge extends StatelessWidget {
   const GifBadge({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.black54,
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: const Text(
-        'GIF',
-        style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold, height: 1.0),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(color: _glassColor, borderRadius: BorderRadius.circular(8)),
+    child: const Text(
+      'GIF',
+      style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w500),
+    ),
+  );
 }
 
-class FritterCenterPlayButton extends StatelessWidget {
-  const FritterCenterPlayButton({
-    super.key,
-    required this.backgroundColor,
-    this.iconColor,
-    required this.show,
-    required this.isPlaying,
-    required this.isFinished,
-    this.onPressed,
-    this.size = 64.0,
-  });
-
-  final Color backgroundColor;
-  final Color? iconColor;
-  final bool show;
-  final bool isPlaying;
-  final bool isFinished;
+/// The play button over the poster of a video. Without [onPressed], a tap goes to what is behind it.
+class PosterPlayButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final double size;
 
+  const PosterPlayButton({super.key, this.onPressed, this.size = _playSize});
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.transparent,
-      child: Center(
-        child: AnimatedOpacity(
-          opacity: show ? 1.0 : 0.0,
-          duration: const Duration(milliseconds: 300),
-          child: GestureDetector(
-            onTap: onPressed,
-            excludeFromSemantics: true,
-            child: Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                color: backgroundColor,
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                iconSize: size / 2,
-                icon: Semantics(
-                  // A disabled button, as in the media grid, opens the post instead and has nothing to say
-                  label: onPressed == null ? null : _playbackLabel(context, playing: isPlaying, finished: isFinished),
-                  child: isFinished
-                      ? Icon(Icons.replay, color: iconColor)
-                      : AnimatedPlayPause(playing: isPlaying, color: iconColor, size: size / 2),
-                ),
-                onPressed: onPressed,
-              ),
-            ),
-          ),
-        ),
+    final icon = _Disc(
+      size: size,
+      color: Colors.white,
+      child: PlayPauseGlyph(playing: false, size: size * _glyphScale),
+    );
+    if (onPressed == null) return Center(child: icon);
+    return Center(
+      child: Semantics(
+        button: true,
+        label: L10n.of(context).play,
+        child: GestureDetector(onTap: onPressed, child: icon),
       ),
     );
   }

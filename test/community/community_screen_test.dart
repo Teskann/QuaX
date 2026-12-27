@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +21,7 @@ import '../ui/share_mock.dart';
 import '../pump_route.dart';
 import 'pump_community.dart';
 
-final _shareButton = find.descendant(of: find.byType(CommunityHeader), matching: find.byIcon(Icons.share));
+final _shareButton = find.descendant(of: find.byType(CommunityHeader), matching: find.byIcon(Icons.ios_share));
 
 void main() {
   setUpAll(() => HttpOverrides.global = FakeImageHttpOverrides());
@@ -81,7 +82,7 @@ void main() {
         Twitter.parseCommunityTimeline(recordedPosts().body);
 
     await scrollDownUntil(
-        tester, find.byType(NestedScrollView), () => sentVariable(uris, 'CommunityTweetsTimeline', 'cursor').length > 1);
+        tester, find.byType(ExtendedNestedScrollView), () => sentVariable(uris, 'CommunityTweetsTimeline', 'cursor').length > 1);
 
     expect(sentVariable(uris, 'CommunityTweetsTimeline', 'cursor'), [null, firstPage.cursorBottom],
         reason: 'The first page is asked without a cursor, the next one with the bottom cursor of the first');
@@ -95,7 +96,7 @@ void main() {
           'CommunityTweetsTimeline': recordedPosts(),
         }, requestedUris: uris));
 
-    await tester.fling(find.byType(NestedScrollView), const Offset(0, 600), 1500);
+    await tester.fling(find.byType(ExtendedNestedScrollView), const Offset(0, 600), 1500);
     await pumpUntilLoaded(tester);
     await tester.pump(const Duration(seconds: 1));
 

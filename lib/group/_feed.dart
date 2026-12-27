@@ -116,12 +116,13 @@ class EmptyGroupFeed extends StatelessWidget {
           return const SizedBox.shrink();
         }
         if (accounts.isEmpty) {
-          return ListView(children: [
-            ErrorCard(
-                error: NoAccountAvailableException(),
-                stackTrace: null,
-                prefix: (l10n) => l10n.unable_to_load_the_tweets_for_the_feed),
-          ]);
+          return SingleChildScrollView(
+            child: ErrorCard(
+              error: NoAccountAvailableException(),
+              stackTrace: null,
+              prefix: (l10n) => l10n.unable_to_load_the_tweets_for_the_feed,
+            ),
+          );
         }
         final l10n = L10n.of(context);
         return Center(

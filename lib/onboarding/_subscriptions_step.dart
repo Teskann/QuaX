@@ -1,38 +1,26 @@
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
-import 'package:quax/onboarding/_import_progress.dart';
 import 'package:quax/onboarding/_page.dart';
 import 'package:quax/onboarding/onboarding_model.dart';
+import 'package:quax/subscriptions/_import_choices.dart';
+import 'package:quax/subscriptions/_import_progress.dart';
+import 'package:quax/subscriptions/subscription_import_model.dart';
 
 class SubscriptionsStep extends StatelessWidget {
   final OnboardingModel model;
   final SubscriptionImportModel importModel;
 
-  /// The username of the account QuaX uses, unknown for some accounts saved by older versions
-  final String? screenName;
+  final Account? account;
 
-  const SubscriptionsStep({super.key, required this.model, required this.importModel, this.screenName});
+  const SubscriptionsStep({super.key, required this.model, required this.importModel, this.account});
 
-  List<Widget> _choices(L10n l10n, String? screenName) => [
-        if (screenName != null)
-          OnboardingChoice(
-            icon: Icons.person,
-            title: l10n.onboarding_import_from(screenName),
-            onTap: () => importModel.prepare(screenName),
-          ),
-        OnboardingChoice(
-          icon: Icons.person_search,
-          title: l10n.onboarding_import_from_another_account,
-          onTap: () => model.goTo(OnboardingStep.otherAccount),
-        ),
-      ];
-
-  Widget _next(L10n l10n, Triple<SubscriptionImportProgress> triple) {
+  Widget _next(L10n l10n) {
     void next() => model.goTo(OnboardingStep.updates);
-    return triple.state is ImportFinished
+    return importModel.state is ImportFinished
         ? FilledButton(onPressed: next, child: Text(l10n.next))
-        : FilledButton.tonal(onPressed: importRunning(triple) ? null : next, child: Text(l10n.skip));
+        : FilledButton.tonal(onPressed: importModel.isRunning ? null : next, child: Text(l10n.skip));
   }
 
   @override
@@ -40,15 +28,23 @@ class SubscriptionsStep extends StatelessWidget {
     final l10n = L10n.of(context);
     return TripleBuilder<SubscriptionImportModel, SubscriptionImportProgress>(
       store: importModel,
-      builder: (context, triple) {
+      builder: (context, _) {
         return OnboardingPage(
           model: model,
-          busy: importRunning(triple),
-          icon: const Icon(Icons.group_add),
+          busy: importModel.isRunning,
           title: l10n.import_subscriptions,
-          text: l10n.onboarding_import_text,
-          content: importProgress(context, triple, importModel) ?? _choices(l10n, screenName),
-          actions: [_next(l10n, triple)],
+          text: Text(l10n.onboarding_import_text),
+          content: [
+            if (importModel.canStart)
+              ImportChoices(
+                accounts: [?account],
+                onImport: importModel.prepare,
+                onOtherAccount: () => model.goTo(OnboardingStep.otherAccount),
+              )
+            else
+              ImportProgress(importModel),
+          ],
+          actions: [_next(l10n)],
         );
       },
     );

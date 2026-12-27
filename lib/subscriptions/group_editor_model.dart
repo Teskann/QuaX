@@ -16,7 +16,6 @@ class GroupEditorState {
   final SubscriptionKind? kind;
   final bool showNameError;
   final bool isClosing;
-  final bool showsAllColors;
 
   const GroupEditorState({
     required this.original,
@@ -26,7 +25,6 @@ class GroupEditorState {
     this.kind,
     this.showNameError = false,
     this.isClosing = false,
-    this.showsAllColors = false,
   });
 
   bool get hasUnsavedChanges => !draft.hasSameContentAs(original);
@@ -37,7 +35,6 @@ class GroupEditorState {
     SubscriptionKind? Function()? kind,
     bool? showNameError,
     bool? isClosing,
-    bool? showsAllColors,
   }) => GroupEditorState(
     original: original,
     draft: draft ?? this.draft,
@@ -46,7 +43,6 @@ class GroupEditorState {
     kind: kind == null ? this.kind : kind(),
     showNameError: showNameError ?? this.showNameError,
     isClosing: isClosing ?? this.isClosing,
-    showsAllColors: showsAllColors ?? this.showsAllColors,
   );
 }
 
@@ -87,8 +83,6 @@ class GroupEditorModel extends Store<GroupEditorState?> {
   void pickIcon(String icon) => _edit((s) => s.copyWith(draft: s.draft.copyWith(icon: icon)));
 
   void pickColor(Color? color) => _edit((s) => s.copyWith(draft: s.draft.copyWith(color: () => color)));
-
-  void showAllColors() => _edit((s) => s.copyWith(showsAllColors: true));
 
   void search(String query) => _edit((s) => s.copyWith(query: query));
 

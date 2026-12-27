@@ -3,29 +3,26 @@ import 'dart:io';
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/profile/_follows.dart';
 import 'package:quax/profile/_media_grid.dart';
 import 'package:quax/profile/_tweets.dart';
-import 'package:quax/profile/media_kind.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/tweet/_video_controls.dart';
 import 'package:quax/tweet/tweet.dart';
+import 'package:quax/tweet/tweet_context_scope.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/user.dart';
 
 import '../fixtures.dart';
 import '../tweet/pump_tweets.dart';
 import '../ui/fake_images.dart';
+import 'pump_profile.dart';
 
-const quaxTestsId = '2095909295913103360';
 const quaxTests2Id = '2095914123905118211';
 const osemkaId = '3864149734';
 const subscribersOnly = 'Post reserved for subscribers of @Osemka8';
-
-int _counter = 0;
 
 /// The posts X only previews to non-subscribers, wherever they sit in a recorded body.
 Iterable<Map<String, dynamic>> subscriberPreviews(Object? node) sync* {
@@ -41,57 +38,22 @@ Iterable<Map<String, dynamic>> subscriberPreviews(Object? node) sync* {
   }
 }
 
-/// A profile view as the app parses it.
-List<TweetChain> profileTimeline(String operation, String name, {bool unstable = false}) =>
-    Twitter.createUnconversationedChains(
-      fixture(operation, name, unstable: unstable).body,
-      'tweet',
-      const [],
-      false,
-      true,
-      true,
-      () => _counter,
-      () => _counter++,
-    ).chains;
-
 UserWithExtra userOf(String screenName) =>
     Twitter.parseProfile(fixture('UserByScreenName', screenName).body, 'https://x.com/$screenName').user;
 
-/// Opens a profile on its posts tab. The header sizes itself from measured
-/// parts and overflows by a pixel with the test font: layout is not what these
-/// tests check, so overflow reports are dropped while the profile is drawn.
-Future<void> openProfile(WidgetTester tester, String fixtureName, String screenName, String timeline,
-    {Map<String, Fixture> more = const {}, bool unstable = false, Fixture? profile, List<String>? requested}) async {
-  final onError = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (!details.exceptionAsString().contains('overflowed')) onError?.call(details);
-  };
-  try {
-    await pumpScreen(
-      tester,
-      const ProfileScreen(),
-      arguments: ProfileScreenArguments.fromScreenName(screenName, null),
-      fixtures: {
-        'UserByScreenName': profile ?? fixture('UserByScreenName', fixtureName, unstable: unstable),
-        'UserOriginalsTimeline': fixture('UserOriginalsTimeline', timeline, unstable: unstable),
-        ...more,
-      },
-      requested: requested,
-    );
-  } finally {
-    FlutterError.onError = onError;
-  }
-}
-
 /// Shows a profile tab under the state the profile screen gives it.
-Future<void> openTab(WidgetTester tester, Widget Function(BasePrefService prefs) tab, Map<String, Fixture> fixtures) =>
+Future<void> openTab(WidgetTester tester, WidgetBuilder tab, Map<String, Fixture> fixtures) =>
     pumpScreen(
         tester,
         ChangeNotifierProvider(
             create: (_) => TweetContextState(true),
-            child: Builder(builder: (context) => tab(PrefService.of(context, listen: false)))),
+            child: Builder(builder: tab)),
         arguments: const Object(),
         fixtures: fixtures);
+
+/// The space the shown tab leaves under its last post.
+double spaceUnderTab(WidgetTester tester) =>
+    tester.widget<BoxScrollView>(find.byWidgetPredicate((w) => w is BoxScrollView)).padding!.resolve(TextDirection.ltr).bottom;
 
 Finder bannerOf(String userId) => find.byWidgetPredicate((widget) =>
     widget is ExtendedImage &&
@@ -150,6 +112,48 @@ void main() {
       expect(find.byType(ErrorCard), findsNothing, reason: 'Subscriber-only previews used to fail the whole timeline');
       expect(headerText(find.text('@Osemka8')), findsOneWidget, reason: 'The profile should be shown');
       expect(find.byType(TweetTile), findsWidgets, reason: 'The posts tab should list the posts of the profile');
+    });
+
+    /// @quax_tests as X would send it with [changes], which no capture holds.
+    Fixture quaxTestsWith(Map<String, dynamic> changes) {
+      final recorded = fixture('UserByScreenName', 'quax-tests');
+      final user = recorded.body['data']['user']['result'] as Map<String, dynamic>;
+      return Fixture(recorded.path, {
+        'body': {
+          'data': {
+            'user': {
+              'result': {...user, ...changes}
+            }
+          }
+        }
+      });
+    }
+
+    testWidgets('Should show a profile whose website is not among its links', (tester) async {
+      final other = {'url': 'https://t.co/other', 'display_url': 'other.dev', 'expanded_url': 'https://other.dev'};
+      await openProfile(tester, 'quax-tests', 'quax_tests', quaxTestsId,
+          profile: quaxTestsWith({
+            'website': {'url': 'https://t.co/website'},
+            'profile_bio': {
+              'description': '',
+              'entities': {
+                'url': {'urls': [other]}
+              }
+            },
+          }));
+
+      expect(tester.takeException(), isNull, reason: 'A missing link should not break the header');
+      expect(headerText(find.text('@quax_tests')), findsOneWidget, reason: 'The profile should be shown');
+      expect(headerText(find.text('other.dev')), findsNothing, reason: 'This link is not the website of the profile');
+    });
+
+    testWidgets('Should show a bio that comes without its links', (tester) async {
+      await openProfile(tester, 'quax-tests', 'quax_tests', quaxTestsId,
+          profile: quaxTestsWith({
+            'profile_bio': {'description': 'Only words'}
+          }));
+
+      expect(headerText(find.text('Only words')), findsOneWidget, reason: 'The bio can be read without its links');
     });
 
     testWidgets('Should say an unknown handle does not exist', (tester) async {
@@ -217,7 +221,9 @@ void main() {
       ('Following', 'following', 'This user does not follow anyone!'),
     ]) {
       testWidgets('Should say when the $type list is empty', (tester) async {
-        await openTab(tester, (_) => ProfileFollows(user: userOf('quax-tests'), type: type),
+        await openTab(
+            tester,
+            (context) => profileFollowsScreen(context, userOf('quax-tests'), following: type == 'following'),
             {operation: fixture(operation, quaxTestsId)});
 
         expect(find.text(message), findsOneWidget, reason: 'An empty list should say so rather than stay blank');
@@ -226,48 +232,32 @@ void main() {
     }
   });
 
-  group('Media tab of a profile', () {
-    Future<void> openMediaTab(WidgetTester tester) async {
-      await openProfile(tester, 'quax-tests', 'quax_tests', quaxTestsId, more: {
+  group('Videos and photos of a profile', () {
+    Future<List<String>> openMedia(WidgetTester tester, String tab) async {
+      final requested = <String>[];
+      await openProfile(tester, 'quax-tests', 'quax_tests', quaxTestsId, requested: requested, more: {
         'UserVideoTimeline': fixture('UserVideoTimeline', quaxTestsId),
         'UserPhotoTimeline': fixture('UserPhotoTimeline', quaxTestsId),
       });
-      await tester.tap(find.descendant(of: find.byType(TabBar), matching: find.text('Media')));
+      await tapTab(tester, tab);
       await pumpUntilLoaded(tester);
+      return requested;
     }
 
-    final kindMenu = find.byType(CheckedPopupMenuItem<MediaKind>);
+    testWidgets('Should show the videos in their own tab, without loading the photos', (tester) async {
+      final requested = await openMedia(tester, 'Videos');
 
-    testWidgets('Should show the videos of the account, without a menu, when the tab is opened', (tester) async {
-      await openMediaTab(tester);
-
-      expect(kindMenu, findsNothing, reason: 'Opening the tab for the first time is not choosing a kind');
-      expect(find.byType(FritterCenterPlayButton), findsNWidgets(4),
-          reason: 'The tab starts on the videos, which are the four videos of the account');
+      expect(find.byType(PosterPlayButton), findsNWidgets(4), reason: 'The account has four videos');
+      expect(requested.where((request) => request.contains('UserVideoTimeline')), isNotEmpty,
+          reason: 'The videos come from their own request');
+      expect(requested.where((request) => request.contains('UserPhotoTimeline')), isEmpty,
+          reason: 'Going past the Photos tab should not cost a request to X');
     });
 
-    testWidgets('Should offer videos and photos when the tab is tapped again', (tester) async {
-      await openMediaTab(tester);
+    testWidgets('Should show the photos in their own tab', (tester) async {
+      await openMedia(tester, 'Photos');
 
-      await tester.tap(find.descendant(of: find.byType(TabBar), matching: find.text('Media')));
-      await pumpUntilLoaded(tester);
-
-      expect(kindMenu, findsNWidgets(2), reason: 'The second tap on the tab should offer the two kinds');
-      expect(find.widgetWithText(CheckedPopupMenuItem<MediaKind>, 'Videos'), findsOneWidget,
-          reason: 'Videos should be one of the choices');
-      expect(find.widgetWithText(CheckedPopupMenuItem<MediaKind>, 'Photos'), findsOneWidget,
-          reason: 'Photos should be one of the choices');
-    });
-
-    testWidgets('Should replace the videos by the photos once Photos is chosen', (tester) async {
-      await openMediaTab(tester);
-      await tester.tap(find.descendant(of: find.byType(TabBar), matching: find.text('Media')));
-      await pumpUntilLoaded(tester);
-
-      await tester.tap(find.widgetWithText(CheckedPopupMenuItem<MediaKind>, 'Photos'));
-      await pumpUntilLoaded(tester);
-
-      expect(find.byType(FritterCenterPlayButton), findsNothing,
+      expect(find.byType(PosterPlayButton), findsNothing,
           reason: 'The photos should not carry the videos of the mixed post that X sends whole');
       expect(find.byType(ExtendedImage), findsWidgets, reason: 'The photos of the account should fill the grid');
     });
@@ -281,50 +271,44 @@ void main() {
       expectEveryTweetRendered(chains);
       expect(chains.where((chain) => chain.tweets.length > 1), isNotEmpty,
           reason: 'The replies tab is where threads come from');
-      expect(find.textContaining('Thread', findRichText: true), findsWidgets,
-          reason: 'A thread should be labelled as such');
       expect(profileTimeline('UserRepliesTimeline', '$quaxTestsId-page2'), isEmpty,
           reason: 'The last page holds no tweet and should not fail');
     });
 
-    testWidgets('Should show every video of the media tab in the grid', (tester) async {
-      await openTab(tester, (prefs) => ProfileMediaGrid(user: userOf('quax-tests'), pref: prefs, kind: MediaKindModel()),
-          {'UserVideoTimeline': fixture('UserVideoTimeline', quaxTestsId)});
-
-      expect(find.byType(FritterCenterPlayButton), findsNWidgets(4),
-          reason: 'X sends the four videos of the account, each should be a grid cell with a play button');
-    });
-
-    testWidgets('Should show the photos of the media tab when the Photos kind is selected', (tester) async {
-      final kind = MediaKindModel()..select(MediaKind.photos);
-      await openTab(tester, (prefs) => ProfileMediaGrid(user: userOf('quax-tests'), pref: prefs, kind: kind), {
-        'UserVideoTimeline': fixture('UserVideoTimeline', quaxTestsId),
-        'UserPhotoTimeline': fixture('UserPhotoTimeline', quaxTestsId),
-      });
-
-      expect(find.byType(FritterCenterPlayButton), findsNothing,
-          reason: 'X returns the mixed post whole, but the photos filter should keep only its photos');
-      expect(find.byType(ExtendedImage), findsWidgets,
-          reason: 'X sends the photos of the account under another request than the videos, they should fill the grid');
-    });
-
     testWidgets('Should say the media tab of an account without media is empty', (tester) async {
-      await openTab(tester, (prefs) => ProfileMediaGrid(user: userOf('quax-tests-2'), pref: prefs, kind: MediaKindModel()),
+      await openTab(tester, (_) => ProfileMediaGrid(user: userOf('quax-tests-2'), kind: MediaKind.videos),
           {'UserVideoTimeline': fixture('UserVideoTimeline', quaxTests2Id)});
 
-      expect(find.text("Couldn't find any posts by this user!"), findsOneWidget,
+      expect(find.text('No videos'), findsOneWidget,
           reason: 'An empty media tab should say so rather than stay blank');
     });
 
     testWidgets('Should say the replies tab of an account that only quoted is empty', (tester) async {
       await openTab(
           tester,
-          (prefs) => ProfileTweets(
-              user: userOf('quax-tests-2'), type: 'profile', includeReplies: true, pinnedTweets: const [], pref: prefs),
+          (_) => ProfileTweets(
+              user: userOf('quax-tests-2'), type: 'profile', includeReplies: true, pinnedTweets: const []),
           {'UserTweetsAndReplies': fixture('UserRepliesTimeline', quaxTests2Id)});
 
       expect(find.text("Couldn't find any posts by this user!"), findsOneWidget,
           reason: 'An empty replies tab should say so rather than stay blank');
+    });
+
+    testWidgets('Should keep the end of every tab above the navigation bar', (tester) async {
+      // In physical pixels, on the 2.625 screen of pumpScreen()
+      tester.view.padding = const FakeViewPadding(bottom: 126);
+
+      await openTab(tester, (_) => ProfileMediaGrid(user: userOf('quax-tests'), kind: MediaKind.videos),
+          {'UserVideoTimeline': fixture('UserVideoTimeline', quaxTestsId)});
+      expect(spaceUnderTab(tester), greaterThanOrEqualTo(48),
+          reason: 'The navigation bar should not cover the last media');
+
+      await openTab(
+          tester,
+          (_) => ProfileTweets(
+              user: userOf('quax-tests'), type: 'profile', includeReplies: false, pinnedTweets: const []),
+          {'UserOriginalsTimeline': fixture('UserOriginalsTimeline', quaxTestsId)});
+      expect(spaceUnderTab(tester), greaterThanOrEqualTo(48), reason: 'The navigation bar should not cover the last post');
     });
 
     testWidgets('Should show reposts with who reposted them', (tester) async {

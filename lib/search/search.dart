@@ -1,15 +1,14 @@
 import 'dart:async';
 
+import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/community/community.dart';
 import 'package:quax/community/community_tile.dart';
-import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/lists/x_list.dart';
 import 'package:quax/lists/x_list_tile.dart';
-import 'package:quax/profile/profile.dart';
 import 'package:quax/search/search_filter_chips.dart';
 import 'package:quax/search/search_filter_labels.dart';
 import 'package:quax/search/search_filters.dart';
@@ -18,15 +17,17 @@ import 'package:quax/search/search_filters_screen.dart';
 import 'package:quax/search/search_media_grid.dart';
 import 'package:quax/search/search_model.dart';
 import 'package:quax/search/search_query.dart';
-import 'package:quax/tweet/_video.dart';
 import 'package:quax/tweet/paginated_tweet_list.dart';
+import 'package:quax/tweet/tweet_context_scope.dart';
+import 'package:quax/ui/search_field.dart';
 import 'package:quax/ui/banner_tile.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/ui/paged_results.dart';
 import 'package:quax/ui/skeleton.dart';
+import 'package:quax/ui/skeleton_builder.dart';
 import 'package:quax/user.dart';
-import 'package:pref/pref.dart';
-import 'package:provider/provider.dart';
+import 'package:quax/ui/kept_alive.dart';
+import 'package:quax/ui/page_tab_bar.dart';
 
 /// The tabs of the search results, in the order they are shown.
 enum SearchTab {
@@ -96,9 +97,9 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
   late final SearchListsPagination _lists;
   late final SearchUsersModel _searchUsersModel;
   late final SearchFiltersModel _filters;
+  late final SentQuery _sentQuery;
 
   Timer? _debounce;
-  String? _lastDispatchedQuery;
 
   @override
   void initState() {
@@ -118,7 +119,7 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
     _searchUsersModel = SearchUsersModel();
 
     _queryController.text = opened.text;
-    _lastDispatchedQuery = initialQuery;
+    _sentQuery = SentQuery(initialQuery);
     _queryController.addListener(_onQueryChanged);
     _tabController.addListener(_loadPeopleIfShown);
 
@@ -139,6 +140,7 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
     _communities.dispose();
     _lists.dispose();
     _filters.destroy();
+    _sentQuery.destroy();
     super.dispose();
   }
 
@@ -149,7 +151,7 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
   }
 
   void _onQueryChanged() {
-    if (_effectiveQuery() == _lastDispatchedQuery) return;
+    if (_effectiveQuery() == _sentQuery.state) return;
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 750), _dispatchQuery);
   }
@@ -158,8 +160,8 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
     _debounce?.cancel();
     if (!mounted) return;
     final query = _effectiveQuery();
-    if (query == _lastDispatchedQuery) return;
-    _lastDispatchedQuery = query;
+    if (query == _sentQuery.state) return;
+    _sentQuery.update(query);
     _topTweets.updateQuery(query);
     _latestTweets.updateQuery(query);
     _mediaResults.updateQuery(query);
@@ -233,17 +235,16 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
     );
   }
 
-  Tab _tab(SearchTab tab) {
+  String _tabName(SearchTab tab) {
     final l10n = L10n.of(context);
-    final (icon, label) = switch (tab) {
-      SearchTab.top => (Icons.trending_up, l10n.search_tab_top),
-      SearchTab.latest => (Icons.access_time_outlined, l10n.search_tab_latest),
-      SearchTab.media => (Icons.image, l10n.media),
-      SearchTab.people => (Icons.person_search, l10n.search_tab_people),
-      SearchTab.lists => (Icons.list_alt, l10n.search_tab_lists),
-      SearchTab.communities => (Icons.groups, l10n.search_tab_communities),
+    return switch (tab) {
+      SearchTab.top => l10n.search_tab_top,
+      SearchTab.latest => l10n.search_tab_latest,
+      SearchTab.media => l10n.media,
+      SearchTab.people => l10n.search_tab_people,
+      SearchTab.lists => l10n.search_tab_lists,
+      SearchTab.communities => l10n.search_tab_communities,
     };
-    return Tab(icon: Icon(icon, semanticLabel: label));
   }
 
   Widget _tweets(SearchTweetsPagination pagination) => PaginatedTweetList(
@@ -276,51 +277,42 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
 
   @override
   Widget build(BuildContext context) {
-    var prefs = PrefService.of(context, listen: false);
 
     return Scaffold(
       // Needed as we're nesting Scaffolds, which causes Flutter to calculate keyboard height incorrectly
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        toolbarHeight: kToolbarHeight + 16,
-        titleSpacing: 8,
-        title: SearchBar(
+        titleSpacing: 12,
+        title: SearchField(
           controller: _queryController,
           focusNode: _focusNode,
-          textInputAction: TextInputAction.search,
-          hintText: L10n.of(context).search,
           onSubmitted: (_) => _moveTypedFilters(),
-          leading: IconButton(
-              icon: Icon(Icons.arrow_back, semanticLabel: L10n.of(context).back),
-              onPressed: () => Navigator.pop(context)),
-          trailing: [_whenFilterable(Row(mainAxisSize: MainAxisSize.min, children: [_filtersButton(), _followButton()]))],
+          onBack: () => Navigator.pop(context),
+          trailing: _whenFilterable(_filtersButton()),
         ),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: SearchTab.values.map(_tab).toList(),
-          labelColor: Theme.of(context).appBarTheme.foregroundColor,
-          indicatorColor: Theme.of(context).appBarTheme.foregroundColor,
-          dividerColor: Theme.of(context).colorScheme.surfaceBright.withAlpha(150),
-        ),
-      ),
-      body: MultiProvider(
-        providers: [
-          ChangeNotifierProvider<TweetContextState>(
-              create: (_) => TweetContextState(prefs.get(optionTweetsHideSensitive))),
-          ChangeNotifierProvider<VideoContextState>(
-              create: (_) => VideoContextState(prefs.get(optionMediaDefaultMute))),
+        actions: [
+          _whenFilterable(Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: _followButton())),
         ],
+        bottom: FullWidthTabBar(controller: _tabController, names: SearchTab.values.map(_tabName).toList()),
+      ),
+      body: TweetContextScope(
         // The chips scroll away with the results, so hiding them does not resize the list under the finger
-        child: NestedScrollView(
+        child: ExtendedNestedScrollView(
+          onlyOneScrollInBody: true,
           floatHeaderSlivers: true,
           headerSliverBuilder: (context, _) => [
             // The header asserts when its render child changes, as when the first chip appears
             SliverFloatingHeader(child: SizedBox(width: double.infinity, child: _whenFilterable(_filterChips()))),
           ],
-          body: TabBarView(
-            controller: _tabController,
-            children: SearchTab.values.map(_results).toList(),
+          body: ScopedBuilder<SentQuery, String>(
+            store: _sentQuery,
+            onState: (_, query) => TabBarView(
+              // Closes the tabs kept, or each of them would send the new search to X
+              key: ValueKey(query),
+              controller: _tabController,
+              children: [for (final tab in SearchTab.values) KeptAlive(child: _results(tab))],
+            ),
           ),
         ),
       ),
@@ -336,7 +328,7 @@ class _UserSearchResultList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ScopedBuilder<SearchUsersModel, List<UserWithExtra>>.transition(
+    return SkeletonBuilder<SearchUsersModel, List<UserWithExtra>>(
       store: store,
       onLoading: (_) => const SkeletonPage(UserTileSkeleton()),
       onError: (_, error) => FullPageErrorWidget(
@@ -350,7 +342,7 @@ class _UserSearchResultList extends StatelessWidget {
           return Center(child: Text(L10n.of(context).no_results));
         }
         return ListView.builder(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+          padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
           itemCount: items.length,
           itemBuilder: (context, index) {
             return UserTile(user: UserSubscription.fromUser(items[index]));

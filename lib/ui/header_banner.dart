@@ -41,9 +41,9 @@ class HeaderBanner extends StatelessWidget {
 
   void _openFullScreen(BuildContext context) => Navigator.push(
     context,
-    MaterialPageRoute(
+    MediaViewRoute(
       builder: (_) =>
-          TweetMediaView(initialIndex: 0, media: [createMediaFromUrl(url, null)], username: name, tweetMedia: false),
+          TweetMediaView(initialIndex: 0, media: [createMediaFromUrl(url)], username: name, tweetMedia: false),
     ),
   );
 

@@ -32,11 +32,9 @@ class CommunityHeader extends StatelessWidget {
                   style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
-              FollowButton(
-                subscription: CommunitySubscription.fromCommunity(community),
-                color: theme.colorScheme.primary,
-              ),
               ShareLinkButton(path: '/i/communities/${community.id}'),
+              const SizedBox(width: 6),
+              FollowButton(subscription: CommunitySubscription.fromCommunity(community)),
             ],
           ),
           TapArea(
@@ -72,7 +70,6 @@ class CommunityMembersSummary extends StatelessWidget {
           child: CountLabel(
             count: community.memberCount,
             label: L10n.of(context).members_after_count(community.memberCount),
-            tappable: tappable,
           ),
         ),
       ],

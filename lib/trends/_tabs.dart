@@ -1,29 +1,22 @@
 import 'package:dart_twitter_api/api/trends/data/trend_location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_triple/flutter_triple.dart';
+import 'package:quax/ui/app_theme.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/trends/trends_model.dart';
 import 'package:provider/provider.dart';
+import 'package:quax/ui/page_tab_bar.dart';
 
-class TrendsTabBar extends StatefulWidget implements PreferredSizeWidget {
+class TrendsTabBar extends StatefulWidget {
   const TrendsTabBar({super.key});
 
   @override
   State<TrendsTabBar> createState() => _TrendsTabBarState();
-
-  /// I needed to implement [PreferredSizeWidget], to add [TrendsTabBar] as an Scaffold AppBar.
-  /// unfortunately I'm not sure how to handle the [preferredSize] property correctly.
-  /// Documentation only says:
-  /// In many cases it's only necessary to define one preferred dimension.
-  /// For example the [Scaffold] only depends on its app bar's preferred
-  /// height. In that case implementations of this method can just return
-  /// `new Size.fromHeight(myAppBarHeight)`.
-  @override
-  Size get preferredSize => const Size.fromHeight(56.0);
 }
 
 class _TrendsTabBarState extends State<TrendsTabBar> with TickerProviderStateMixin {
   late TabController _tabController;
+  late final Disposer _stopObservingLocations;
 
   List<Widget> _tabs = [];
 
@@ -36,24 +29,22 @@ class _TrendsTabBarState extends State<TrendsTabBar> with TickerProviderStateMix
     _tabs = [];
     _tabController = getController();
 
-    model.observer(onState: (state) {
-      if (mounted) {
+    _stopObservingLocations = model.observer(
+      onState: (state) {
         _tabs = getTabs(state.locations, onDelete: (location) async => await model.remove(location));
+        _tabController.dispose();
         _tabController = getController();
         _tabController.index = state.indexOfActive;
         setState(() {});
-      }
-    });
+      },
+    );
   }
 
   List<Widget> getTabs(List<TrendLocation> locations, {required Function(TrendLocation) onDelete}) {
     _tabs.clear();
     return [
       ...locations.map((location) {
-        return _LocationTab(
-          location,
-          onDelete: (location) => onDelete(location),
-        );
+        return _LocationTab(location, onDelete: (location) => onDelete(location));
       }),
     ];
   }
@@ -67,15 +58,12 @@ class _TrendsTabBarState extends State<TrendsTabBar> with TickerProviderStateMix
     return ScopedBuilder<UserTrendLocationModel, UserTrendLocations>(
       store: context.read<UserTrendLocationModel>(),
       onState: (context, state) {
-        return TabBar(
+        return PageTabBar(
           controller: _tabController,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
           onTap: (index) async {
             await model.change(state.locations[index]);
           },
-          dividerColor: Theme.of(context).colorScheme.surfaceBright.withAlpha(150),
-          tabs: _tabs,
+          labels: _tabs,
         );
       },
     );
@@ -83,6 +71,7 @@ class _TrendsTabBarState extends State<TrendsTabBar> with TickerProviderStateMix
 
   @override
   void dispose() {
+    _stopObservingLocations();
     _tabController.dispose();
     super.dispose();
   }
@@ -102,9 +91,9 @@ class _LocationTab extends StatelessWidget {
           onDelete(location);
         }
       },
-      child: Tab(
-        text: location.name,
-      ),
+      behavior: HitTestBehavior.opaque,
+      // As high as the tab, so that a long press anywhere on it works
+      child: Center(widthFactor: 1, child: Text(location.name!)),
     );
   }
 
@@ -112,12 +101,11 @@ class _LocationTab extends StatelessWidget {
     bool delete = false;
 
     if (location.woeid != 1) {
-      delete = await showMenu<bool>(
+      delete =
+          await showMenu<bool>(
             context: context,
             position: _calcPosition(context),
-            items: [
-              PopupMenuItem(value: true, child: Text(L10n.of(context).delete)),
-            ],
+            items: [PopupMenuItem(height: menuItemHeight, value: true, child: Text(L10n.of(context).delete))],
           ) ??
           false;
     }

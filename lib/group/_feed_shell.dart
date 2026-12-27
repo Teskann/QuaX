@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
+import 'package:quax/ui/home_app_bar.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/group/_settings.dart';
@@ -9,6 +10,8 @@ import 'package:quax/group/feed_scroll_controller.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/group/shown_feed_model.dart';
 import 'package:quax/subscriptions/users_model.dart';
+import 'package:quax/ui/pills.dart';
+import 'package:quax/ui/system_bar_fade.dart';
 
 class GroupFeedShell extends StatefulWidget {
   final FeedScrollController scrollController;
@@ -92,22 +95,26 @@ class _GroupFeedShellState extends State<GroupFeedShell> with AutomaticKeepAlive
             Provider<ShownFeedHolder>.value(value: _shownFeed),
             InheritedProvider<FeedScrollController>.value(value: widget.scrollController),
           ],
-          child: NestedScrollView(
-            controller: widget.scrollController,
-            floatHeaderSlivers: true,
-            headerSliverBuilder: (context, innerBoxIsScrolled) {
-              return [
-                SliverAppBar(
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  pinned: false,
-                  snap: true,
-                  floating: true,
-                  title: widget.titleBuilder(context),
-                  actions: widget.actionsBuilder(context),
-                ),
-              ];
-            },
-            body: widget.bodyBuilder(context),
+          child: StatusBarCover(
+            child: NestedScrollView(
+              controller: widget.scrollController,
+              floatHeaderSlivers: true,
+              headerSliverBuilder: (context, innerBoxIsScrolled) {
+                final hasBackButton = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
+                return [
+                  SliverAppBar(
+                    backgroundColor: Theme.of(context).colorScheme.surface,
+                    pinned: false,
+                    snap: true,
+                    floating: true,
+                    titleSpacing: hasBackButton ? 4 : 12,
+                    title: widget.titleBuilder(context),
+                    actions: widget.actionsBuilder(context),
+                  ),
+                ];
+              },
+              body: widget.bodyBuilder(context),
+            ),
           ),
         );
       },
@@ -115,37 +122,34 @@ class _GroupFeedShellState extends State<GroupFeedShell> with AutomaticKeepAlive
   }
 }
 
-/// Builds the standard action-bar icons shared by group feeds:
-/// optional "more" (group settings), optional "scroll-to-top", refresh, and
-/// the global settings button.
+/// The buttons at the end of the bar of a feed.
 List<Widget> defaultGroupActions(
   BuildContext context, {
   required GroupModel model,
   FeedScrollController? scrollToTopController,
   bool showMore = true,
-  bool showRefresh = true,
-  VoidCallback? onRefresh,
-  List<Widget> extra = const [],
 }) {
   return [
     if (showMore)
-      IconButton(
-          icon: Icon(Icons.more_vert, semanticLabel: L10n.of(context).more_options),
-          onPressed: () => showFeedSettings(context, model)),
+      DiscButton(
+        icon: Icons.more_horiz,
+        label: L10n.of(context).more_options,
+        onPressed: () => showFeedSettings(context, model),
+      ),
     if (scrollToTopController != null)
-      IconButton(
-          icon: Icon(Icons.arrow_upward, semanticLabel: L10n.of(context).scroll_to_top),
-          onPressed: () async {
-            final disableAnimations = PrefService.of(context).get(optionDisableAnimations) == true;
-            await scrollToTopController.scrollToTop(animate: !disableAnimations);
-          }),
-    if (showRefresh)
-      IconButton(
-          icon: Icon(Icons.refresh, semanticLabel: L10n.of(context).refresh),
-          onPressed: onRefresh ?? () async => await context.read<FeedRefreshController>().refresh()),
-    IconButton(
-        icon: Icon(Icons.settings, semanticLabel: L10n.of(context).settings),
-        onPressed: () => Navigator.pushNamed(context, routeSettings)),
-    ...extra,
+      DiscButton(
+        icon: Icons.arrow_upward,
+        label: L10n.of(context).scroll_to_top,
+        onPressed: () {
+          final disableAnimations = PrefService.of(context, listen: false).get(optionDisableAnimations) == true;
+          scrollToTopController.scrollToTop(animate: !disableAnimations);
+        },
+      ),
+    DiscButton(
+      icon: Icons.refresh,
+      label: L10n.of(context).refresh,
+      onPressed: () => context.read<FeedRefreshController>().refresh(),
+    ),
+    const SettingsButton(),
   ];
 }

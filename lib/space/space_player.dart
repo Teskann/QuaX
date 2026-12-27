@@ -9,6 +9,7 @@ import 'package:quax/space/space_model.dart';
 import 'package:quax/space/space_playback.dart';
 import 'package:quax/space/space_status.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/play_symbol.dart';
 
 class SpacePlayer extends StatelessWidget {
   final Space space;
@@ -216,12 +217,7 @@ class _PlayButton extends StatelessWidget {
         foregroundColor: colors.primary,
       ),
       onPressed: loading ? null : () => value.isPlaying ? controller.pause() : controller.play(),
-      icon: AnimatedSwitcher(
-        duration: _playPauseMorph,
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: ScaleTransition(scale: Tween(begin: 0.6, end: 1.0).animate(animation), child: child),
-        ),
+      icon: PlaySymbolSwitcher(
         child: loading
             ? const SizedBox.square(
                 key: ValueKey('loading'),

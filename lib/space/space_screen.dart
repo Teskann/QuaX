@@ -12,6 +12,7 @@ import 'package:quax/space/space_player.dart';
 import 'package:quax/space/space_status.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/ui/skeleton.dart';
+import 'package:quax/ui/skeleton_builder.dart';
 import 'package:quax/user.dart';
 import 'package:quax/utils/urls.dart';
 import 'package:share_plus/share_plus.dart';
@@ -39,7 +40,7 @@ class SpaceScreen extends StatelessWidget {
       child: Builder(
         builder: (context) {
           final model = context.read<SpaceModel>();
-          return ScopedBuilder<SpaceModel, Space>.transition(
+          return SkeletonBuilder<SpaceModel, Space>(
             store: model,
             onLoading: (_) => Scaffold(
               appBar: _SpaceAppBar(id: args.id),
@@ -87,7 +88,7 @@ class _SpaceAppBar extends StatelessWidget implements PreferredSizeWidget {
           onPressed: () => openInDefaultBrowser('https://x.com/i/spaces/$id'),
         ),
         IconButton(
-          icon: Icon(Icons.share, semanticLabel: l10n.share),
+          icon: Icon(Icons.ios_share, semanticLabel: l10n.share),
           onPressed: () => SharePlus.instance.share(ShareParams(text: link)),
         ),
       ],
@@ -177,24 +178,19 @@ class _StateChip extends StatelessWidget {
     final l10n = L10n.of(context);
     final colors = Theme.of(context).colorScheme;
     return switch (space.state) {
-      SpaceState.live => _chip(Icons.graphic_eq, l10n.space_live, colors.errorContainer, colors.onErrorContainer),
-      SpaceState.scheduled => _chip(
-        Icons.schedule,
-        l10n.space_not_started,
-        colors.secondaryContainer,
-        colors.onSecondaryContainer,
-      ),
+      SpaceState.live => _chip(colors, Icons.graphic_eq, l10n.space_live, iconColor: colors.error),
+      SpaceState.scheduled => _chip(colors, Icons.schedule, l10n.space_not_started),
       // An ended space says so on its status line, under the title
       SpaceState.ended => const SizedBox.shrink(),
     };
   }
 
-  Widget _chip(IconData icon, String label, Color background, Color foreground) => Padding(
+  Widget _chip(ColorScheme colors, IconData icon, String label, {Color? iconColor}) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: Chip(
-      avatar: Icon(icon, size: 18, color: foreground),
-      label: Text(label, style: TextStyle(color: foreground)),
-      backgroundColor: background,
+      avatar: Icon(icon, size: 18, color: iconColor ?? colors.onSurface),
+      label: Text(label, style: TextStyle(color: colors.onSurface)),
+      backgroundColor: colors.surfaceContainerHigh,
       side: BorderSide.none,
     ),
   );
@@ -208,16 +204,12 @@ class _ParticipantSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 22, bottom: 12),
-          child: Text(
-            title.toUpperCase(),
-            style: theme.textTheme.labelMedium!.copyWith(color: theme.colorScheme.onSurfaceVariant, letterSpacing: 1),
-          ),
+          child: Text(title, style: Theme.of(context).textTheme.titleSmall),
         ),
         Wrap(spacing: 6, runSpacing: 14, children: users.map((user) => _Participant(user: user)).toList()),
       ],

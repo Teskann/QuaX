@@ -11,11 +11,7 @@ import 'package:quax/generated/l10n.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/subscriptions/group_appearance.dart';
 import 'package:quax/subscriptions/group_editor_model.dart';
-
-/// The default color, then the color of each Material hue.
-final List<Color?> _palette = [null, ...Colors.primaries];
-
-final List<Color?> _quickColors = [null, Colors.red, Colors.purple, Colors.blue, Colors.green, Colors.orange];
+import 'package:quax/ui/color_dot.dart';
 
 final _quickIcons = [
   defaultGroupIcon,
@@ -109,12 +105,7 @@ class _AppearanceSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _Label(l10n.color),
-          _ColorChoices(
-            selected: state.draft.color,
-            showsAll: state.showsAllColors,
-            onPicked: model.pickColor,
-            onMore: model.showAllColors,
-          ),
+          _ColorChoices(selected: state.draft.color, onPicked: model.pickColor),
           const SizedBox(height: 16),
           _Label(l10n.icon),
           _IconChoices(
@@ -128,8 +119,7 @@ class _AppearanceSheet extends StatelessWidget {
   }
 }
 
-const _colorColumns = 7;
-const _colorDotSize = 44.0;
+const _colorColumns = 6;
 const _iconColumns = 6;
 const _iconTileSize = 48.0;
 const _iconTileRadius = 14.0;
@@ -160,71 +150,26 @@ class _Label extends StatelessWidget {
 
 class _ColorChoices extends StatelessWidget {
   final Color? selected;
-  final bool showsAll;
   final ValueChanged<Color?> onPicked;
-  final VoidCallback onMore;
 
-  const _ColorChoices({required this.selected, required this.showsAll, required this.onPicked, required this.onMore});
-
-  bool _isSelected(Color? color) => color?.toARGB32() == selected?.toARGB32();
+  const _ColorChoices({required this.selected, required this.onPicked});
 
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    final choices = showsAll
-        ? [if (!_palette.any(_isSelected)) selected, ..._palette]
-        : _withSelectedFirst(_quickColors, selected, _isSelected);
+    final selected = this.selected;
+    final shown = selected == null ? null : nearestGroupColor(selected);
     return _choiceGrid(_colorColumns, [
-      ...choices.map(
-        (color) => _ColorDot(
-          color: color,
-          label: _colorLabel(l10n, color),
-          selected: _isSelected(color),
+      for (final (index, color) in [null, ...groupColors].indexed)
+        ColorDot(
+          color: groupTone(context, color).background,
+          checkColor: groupTone(context, color).foreground,
+          size: 44,
+          label: color == null ? l10n.default_color : l10n.color_number(index),
+          selected: color == shown,
           onTap: () => onPicked(color),
         ),
-      ),
-      if (!showsAll)
-        _MoreChoicesButton(
-          tooltip: l10n.more_colors,
-          icon: Icons.add,
-          shape: const CircleBorder(),
-          size: _colorDotSize,
-          onPressed: onMore,
-        ),
     ]);
-  }
-}
-
-class _ColorDot extends StatelessWidget {
-  final Color? color;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _ColorDot({required this.color, required this.label, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final tone = groupTone(context, color);
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      child: InkResponse(
-        onTap: onTap,
-        radius: 24,
-        child: Container(
-          width: _colorDotSize,
-          height: _colorDotSize,
-          decoration: BoxDecoration(
-            color: tone.background,
-            shape: BoxShape.circle,
-            border: Border.all(color: selected ? tone.foreground : Colors.transparent, width: 2),
-          ),
-          child: selected ? Icon(Icons.check, size: 20, color: tone.foreground) : null,
-        ),
-      ),
-    );
   }
 }
 
@@ -238,7 +183,9 @@ class _IconChoices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final icons = _withSelectedFirst(_quickIcons, selected, (icon) => icon == selected);
+    final icons = _quickIcons.contains(selected)
+        ? _quickIcons
+        : [selected, ..._quickIcons.take(_quickIcons.length - 1)];
     return _choiceGrid(_iconColumns, [
       ...icons.indexed.map((entry) {
         final (index, icon) = entry;
@@ -277,7 +224,7 @@ class _PickAnotherIcon extends StatelessWidget {
         iconPackModes: [IconPack.material],
         preSelected: _decodePickerIcon(selected),
         title: Text(l10n.icon, style: theme.textTheme.headlineSmall),
-        closeChild: Text(l10n.close, style: TextStyle(color: theme.colorScheme.primary)),
+        closeChild: Text(l10n.close, style: TextStyle(color: theme.colorScheme.onSurface)),
         searchHintText: l10n.search,
         noResultsText: l10n.no_results_for,
         iconPickerShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
@@ -300,64 +247,27 @@ class _PickAnotherIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     // The icon picker uses Flutter's own material library, so it needs its own theme
     return fm.Theme(
       data: _pickerTheme(Theme.of(context)),
       child: Builder(
-        builder: (themed) => _MoreChoicesButton(
+        builder: (themed) => IconButton(
           tooltip: L10n.of(context).pick_an_icon,
-          icon: Icons.more_horiz,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_iconTileRadius)),
-          size: _iconTileSize,
+          style: IconButton.styleFrom(
+            foregroundColor: colors.primary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(_iconTileRadius),
+              side: BorderSide(color: colors.outlineVariant),
+            ),
+            fixedSize: const Size.square(_iconTileSize),
+          ),
+          icon: const Icon(Icons.more_horiz),
           onPressed: () => _pick(themed),
         ),
       ),
     );
   }
-}
-
-/// The outlined button that ends a grid of choices, to see more of them.
-class _MoreChoicesButton extends StatelessWidget {
-  final String tooltip;
-  final IconData icon;
-  final OutlinedBorder shape;
-  final double size;
-  final VoidCallback onPressed;
-
-  const _MoreChoicesButton({
-    required this.tooltip,
-    required this.icon,
-    required this.shape,
-    required this.size,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return IconButton(
-      tooltip: tooltip,
-      style: IconButton.styleFrom(
-        foregroundColor: colors.primary,
-        shape: shape.copyWith(side: BorderSide(color: colors.outlineVariant)),
-        fixedSize: Size.square(size),
-      ),
-      icon: Icon(icon),
-      onPressed: onPressed,
-    );
-  }
-}
-
-/// A choice that is not among [choices] takes the first place, and the grid keeps its size.
-List<T> _withSelectedFirst<T>(List<T> choices, T selected, bool Function(T) isSelected) =>
-    choices.any(isSelected) ? choices : [selected, ...choices.take(choices.length - 1)];
-
-String _colorLabel(L10n l10n, Color? color) {
-  if (color == null) {
-    return l10n.default_color;
-  }
-  final index = _palette.indexWhere((choice) => choice?.toARGB32() == color.toARGB32());
-  return index < 0 ? l10n.color : l10n.color_number(index);
 }
 
 IconPickerIcon? _decodePickerIcon(String serialized) {

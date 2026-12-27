@@ -21,14 +21,7 @@ class VideoGridItem extends MediaGridItem {
           cache: true,
           fit: BoxFit.cover,
         ),
-        const FritterCenterPlayButton(
-            backgroundColor: Colors.black54,
-            iconColor: Colors.white,
-            show: true,
-            isPlaying: false,
-            isFinished: false,
-            size: 40
-        ),
+        const PosterPlayButton(size: 40),
       ],
     );
   }
