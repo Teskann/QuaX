@@ -56,6 +56,7 @@ import 'package:quax/ui/confirm.dart';
 import 'package:quax/ui/app_theme.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/ui/page_transitions.dart';
+import 'package:quax/ui/unsupported_link_dialog.dart';
 import 'package:logging/logging.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
@@ -654,32 +655,7 @@ class _DefaultPageState extends State<DefaultPage> {
         openSpace(context, id);
         return;
       case UnknownResult():
-        showDialog(
-          context: context,
-          builder: (BuildContext context) {
-            return AlertDialog(
-              icon: Icon(Icons.error),
-              title: Text(L10n.of(context).unable_to_open_link),
-              content: Text(L10n.of(context).unable_to_open_link_details),
-              actions: [
-                TextButton(
-                  child: Text(L10n.of(context).report),
-                  onPressed:  () => openUri(context, issuesUrl),
-                ),
-                FilledButton(
-                  child: Text(L10n.of(context).open_in_browser),
-                  onPressed: () {
-                    openInDefaultBrowser(link.toString());
-                    if(context.mounted) {
-                      Navigator.of(context).pop();
-                    }
-                  },
-                ),
-              ],
-            );
-          },
-        );
-
+        showDialog(context: context, builder: (_) => UnsupportedLinkDialog(link: link));
         return;
     }
   }

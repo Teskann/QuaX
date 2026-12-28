@@ -158,4 +158,12 @@ void main() {
     expect(body, isNot(contains('alice')),
         reason: 'The query holds the search or the accounts of a feed, which a public issue must not show');
   });
+
+  test('Should drop the whole query of a link, even with commas in it', () {
+    final body = bugReportUri('Unable to open link', 'Unsupported link: https://x.com/i/page?q=alice,bob&f=live', null,
+            version: '4.13.4')
+        .queryParameters['body'];
+    expect(body, contains('Unsupported link: https://x.com/i/page\n'),
+        reason: 'The query may hold what the user searched, which a public issue must not show');
+  });
 }

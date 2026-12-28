@@ -1,5 +1,4 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/constants.dart';
@@ -7,6 +6,7 @@ import 'package:quax/release_notes/release_notes.dart';
 import 'package:quax/release_notes/release_notes_card.dart';
 import 'package:quax/ui/link_style.dart';
 
+import '../ui/link_mock.dart';
 import '../ui/pump_app.dart';
 
 const _latest = ReleaseNote(version: '4.20.1', notes: [
@@ -16,16 +16,6 @@ const _latest = ReleaseNote(version: '4.20.1', notes: [
 ]);
 
 final _manyNotes = ReleaseNote(version: '4.20.0', notes: List.generate(12, (i) => 'Change $i'));
-
-List<String> _spyOpenedLinks() {
-  final urls = <String>[];
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/url_launcher'), (call) async {
-    urls.add((call.arguments as Map)['url'] as String);
-    return true;
-  });
-  return urls;
-}
 
 Future<void> _pumpCard(WidgetTester tester, List<ReleaseNote> releases,
         {bool fullText = false, VoidCallback? onHide}) =>
@@ -42,7 +32,7 @@ List<TextSpan> _spans(WidgetTester tester) => tester
 
 void main() {
   testWidgets('Should open on GitHub the issues and the accounts the notes refer to', (tester) async {
-    final opened = _spyOpenedLinks();
+    final opened = recordOpenedLinks();
     await _pumpCard(tester, [_latest]);
 
     final links = _spans(tester).where((span) => span.recognizer != null).toList();
