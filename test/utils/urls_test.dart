@@ -88,6 +88,19 @@ void main() {
                 'should not be marked direct');
       });
 
+      test('Should read an article link as the post that holds the article', () async {
+        final post = parsedAs<PostUriInfo>(await parse('https://x.com/addyosmani/article/2135271682311168394'),
+            'X shows an article at /article/ followed by the id of its post');
+
+        expect(post.id, '2135271682311168394', reason: 'The post, and so its article, is loaded from this id');
+        expect(post.screenName, 'addyosmani', reason: 'The author should be read from the link');
+      });
+
+      test('Should not read an /i/article link as a post', () async {
+        expect(await parse('https://x.com/i/article/2135221015236284416'), isA<UnknownResult>(),
+            reason: 'This id is the one of the article, not of its post, so no post would be found');
+      });
+
       test('Should read a topic link, which has no user name', () async {
         final post = parsedAs<PostUriInfo>(await parse('https://x.com/i/topics/tweet/1729'),
             'This link points at one tweet, so it should be read as a post. Reading it as '

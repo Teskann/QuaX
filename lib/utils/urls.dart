@@ -121,7 +121,9 @@ int? extractPhotoNumber(List<String> parts, int index) {
 PostUriInfo? _parseAsPostLink(List<String> parts) {
   if (parts.length < 3) return null;
 
-  if (parts[1] == "status") {
+  // /user/article/ is followed by the id of a post, but /i/article/ by the id of the article itself
+  final isArticleOfPost = parts[1] == "article" && parts[0] != "i";
+  if (parts[1] == "status" || isArticleOfPost) {
     return PostUriInfo(parts[0], parts[2], photoNumber: extractPhotoNumber(parts, 3));
   }
 

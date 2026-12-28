@@ -11,7 +11,7 @@ const _maxErrorLength = 1000;
 const _maxXErrorsLength = 1500;
 
 // The query of a request to X holds what the user searched, or the accounts of a feed, which a public issue must not show
-final _urlQuery = RegExp(r'(https?://[^\s?#]+)\?[^\s,]*');
+final _urlQuery = RegExp(r'(https?://[^\s?#]+)\?\S*?(?=,?(?:\s|$))');
 
 String _withoutUrlQueries(String text) => text.replaceAllMapped(_urlQuery, (match) => match.group(1)!);
 
