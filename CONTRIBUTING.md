@@ -35,6 +35,24 @@ unlikely to be accepted.
 4. Open a pull request against `master` with a clear description of what you
    changed and why.
 
+### Commit messages
+
+The first line of each commit on `master` is a release note: the release script
+copies it into the changelog, the GitHub release and the release notes shown in
+the app, and credits you with `(by @username)`. The F-Droid changelog is limited
+to 500 characters: it takes the first ones that fit, then links to the full
+changelog. The rest of the message is not copied, so leave an empty line before
+it.
+
+- Write the first line for the users: say what changed for them, not how the
+  code changed.
+- Use the past tense.
+- Keep it short, and end it with the issue it fixes, if there is one.
+- Give the pull request the same title.
+
+For example, write `Fixed videos that stopped when the screen rotated (fixed #123)`
+rather than `Refactor the video controller`.
+
 ## License
 
 By contributing, you agree that your contributions will be licensed under

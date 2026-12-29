@@ -5,6 +5,12 @@ reviews:
     - "!fastlane/**"
     - "!pubspec.lock"
   path_instructions:
+    - path: "**/*"
+      instructions: |
+        Check that the pull request leaves no dead code behind. Look beyond the diff for what
+        only the removed or changed code used: functions, classes, files, translations, assets,
+        dependencies, workflows, actions, scripts, secrets and settings. Name each leftover and
+        where it is.
     - path: "**/*.dart"
       instructions: |
         Review maintainability as carefully as correctness. The code should be easy to
@@ -13,11 +19,18 @@ reviews:
         - a function can be understood by reading it, without comments to explain it;
         - each function, class and file has a single, clear responsibility;
         - logic is not duplicated, and existing code is reused when it fits;
-        - the solution is as simple as the problem allows, without needless abstraction,
-          nesting or dead code;
+        - the solution is as simple as the problem allows, without needless abstraction
+          or nesting;
         - the change fits the architecture and conventions of the surrounding code.
         Explain why a problem makes the code harder to maintain, and suggest a concrete
         improvement. Skip matters of pure taste.
+  pre_merge_checks:
+    title:
+      requirements: |
+        The title is the first line of the commit, which is copied into the release notes.
+        It must be written for the users of the app, in the past tense, and say what changed for
+        them rather than how the code changed. It must be short, match what the pull request does,
+        and end with the issue it fixes, if there is one, e.g. "(fixed #123)".
   auto_review:
     ignore_usernames:
       - "dependabot[bot]"
