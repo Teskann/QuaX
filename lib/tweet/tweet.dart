@@ -101,18 +101,6 @@ class TweetTileState extends State<TweetTile> {
   late int _mediaIndex = widget.initialMediaIndex;
 
   @override
-  void didUpdateWidget(TweetTile oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // A list can give this tile another tweet when it reuses it
-    if (oldWidget.tweet.idStr != widget.tweet.idStr) {
-      _translationStatus = TranslationStatus.original;
-      _translatedParts = [];
-      _mediaIndex = widget.initialMediaIndex;
-      _originalParts = _displayParts = _tweetParts();
-    }
-  }
-
-  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
 

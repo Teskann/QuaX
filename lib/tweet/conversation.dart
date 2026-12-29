@@ -36,6 +36,9 @@ class TweetConversation extends StatelessWidget {
 
     for (var i = 0; i < tweets.length; i++) {
       tiles.add(TweetTile(
+          // A list that changes would otherwise give a post the video of the one it replaces.
+          // Unavailable posts have no id, and no state to mix up.
+          key: tweets[i].isTombstone == true ? null : ValueKey(tweets[i].idStr),
           tweet: tweets[i],
           currentUsername: username,
           isPinned: isPinned && i == 0,
