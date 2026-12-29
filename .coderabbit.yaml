@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+reviews:
+  path_filters:
+    - "!test/fixtures/**"
+    - "!fastlane/**"
+    - "!pubspec.lock"
+  path_instructions:
+    - path: "**/*.dart"
+      instructions: |
+        Review maintainability as carefully as correctness. The code should be easy to
+        understand and to change for someone who discovers it:
+        - names say what things are or do, without having to read the implementation;
+        - a function can be understood by reading it, without comments to explain it;
+        - each function, class and file has a single, clear responsibility;
+        - logic is not duplicated, and existing code is reused when it fits;
+        - the solution is as simple as the problem allows, without needless abstraction,
+          nesting or dead code;
+        - the change fits the architecture and conventions of the surrounding code.
+        Explain why a problem makes the code harder to maintain, and suggest a concrete
+        improvement. Skip matters of pure taste.
+  auto_review:
+    ignore_usernames:
+      - "dependabot[bot]"
