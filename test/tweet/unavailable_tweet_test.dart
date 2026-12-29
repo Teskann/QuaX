@@ -40,4 +40,23 @@ void main() {
     expect(tester.takeException(), isNull, reason: 'A post without text used to fail on its missing text');
     expect(find.byType(UnavailableTweetCard), findsOneWidget, reason: 'The post should read as unavailable');
   });
+
+  testWidgets('Should show every unavailable post of a conversation, even after a refresh', (tester) async {
+    Future<void> show(List<String> reasons) => pumpChains(tester, [
+          TweetChain(
+              id: '2105589900078641579',
+              tweets: [for (final reason in reasons) TweetWithCard.tombstone({'text': {'text': reason}})],
+              isPinned: false),
+        ]);
+
+    await show(['Deleted post', 'Suspended account']);
+    expect(tester.takeException(), isNull, reason: 'Unavailable posts have no id, so they must not share a key');
+
+    await show(['Suspended account', 'Protected post']);
+    expect(tester.takeException(), isNull, reason: 'A refresh must not break the conversation');
+    expect(
+        tester.widgetList<UnavailableTweetCard>(find.byType(UnavailableTweetCard)).map((card) => card.reason),
+        ['Suspended account', 'Protected post'],
+        reason: 'Each post should show its own reason after a refresh');
+  });
 }
