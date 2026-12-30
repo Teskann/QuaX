@@ -37,6 +37,16 @@ void main() {
     expectEveryTweetRendered(chains);
   });
 
+  test('Should keep the order X gives to the tweets of the Top tab', () {
+    final body = fixture('SearchTimeline', 'x-com-i-spaces', unstable: true).body;
+    final sent = sentPostIds(body['data']['search_by_raw_query']['search_timeline']['timeline']);
+
+    final shown = Twitter.parseSearchTimeline(body, product: 'Top').chains.expand((chain) => chain.tweets);
+
+    expect(shown.map((tweet) => tweet.idStr), sent,
+        reason: 'X ranks the Top tweets, so sorting them by date would lose the ranking');
+  });
+
   testWidgets('Should show the tweets X sent along with an error, and the error above them', (tester) async {
     final recorded = fixture('SearchTimeline', 'from-flutterdev-filter-links', unstable: true);
     await pumpScreen(tester, const ResultsScreen(),

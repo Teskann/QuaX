@@ -7,8 +7,8 @@ import 'package:quax/community/community.dart';
 import 'package:quax/community/community_model.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
-import 'package:quax/tweet/paginated_tweet_list.dart';
 import 'package:quax/tweet/timeline_pagination.dart';
+import 'package:quax/tweet/timeline_tweet_list.dart';
 import 'package:quax/tweet/tweet_context_scope.dart';
 import 'package:quax/ui/banner_page_skeleton.dart';
 import 'package:quax/ui/header_banner.dart';
@@ -26,6 +26,9 @@ class CommunityScreenArguments {
 void openCommunity(BuildContext context, String id, {bool showAbout = false}) =>
     Navigator.pushNamed(context, routeCommunity, arguments: CommunityScreenArguments(id, showAbout: showAbout));
 
+// One tab per ranking, then About
+final _tabCount = CommunityRanking.values.length + 1;
+
 class CommunityScreen extends StatelessWidget {
   const CommunityScreen({super.key});
 
@@ -35,7 +38,7 @@ class CommunityScreen extends StatelessWidget {
 
     return LoadedPage<Community>(
       create: () => CommunityModel(args.id),
-      skeleton: const BannerPageSkeleton(detailLines: 1, tabs: 2),
+      skeleton: BannerPageSkeleton(detailLines: 1, tabs: _tabCount),
       errorPrefix: (l10n) => l10n.unable_to_load_the_community,
       builder: (_, community) => _CommunityBody(community: community, showAbout: args.showAbout),
     );
@@ -53,11 +56,18 @@ class _CommunityBody extends StatefulWidget {
 }
 
 class _CommunityBodyState extends State<_CommunityBody> {
-  late final _top = TimelinePagination((cursor) => Twitter.getCommunityTweets(widget.community.id, cursor: cursor));
+  late final Map<CommunityRanking, TimelinePagination> _paginations = {
+    for (final ranking in CommunityRanking.values)
+      ranking: TimelinePagination(
+        (cursor) => Twitter.getCommunityTweets(widget.community.id, cursor: cursor, ranking: ranking),
+      ),
+  };
 
   @override
   void dispose() {
-    _top.dispose();
+    for (final pagination in _paginations.values) {
+      pagination.dispose();
+    }
     super.dispose();
   }
 
@@ -66,8 +76,8 @@ class _CommunityBodyState extends State<_CommunityBody> {
     final community = widget.community;
 
     return DefaultTabController(
-      length: 2,
-      initialIndex: widget.showAbout ? 1 : 0,
+      length: _tabCount,
+      initialIndex: widget.showAbout ? _tabCount - 1 : 0,
       child: ExtendedNestedScrollView(
         onlyOneScrollInBody: true,
         headerSliverBuilder: (context, innerBoxIsScrolled) => [
@@ -78,17 +88,7 @@ class _CommunityBodyState extends State<_CommunityBody> {
         body: TweetContextScope(
           child: TabBarView(
             children: [
-              KeptAlive(
-                child: PaginatedTweetList(
-                  feed: _top.feed,
-                  loadPage: _top.loadPage,
-                  username: null,
-                  firstPageErrorPrefix: (l10n) => l10n.unable_to_load_the_tweets,
-                  newPageErrorPrefix: (l10n) => l10n.unable_to_load_the_next_page_of_tweets,
-                  emptyMessage: L10n.of(context).no_results,
-                  onRefresh: () async {},
-                ),
-              ),
+              for (final pagination in _paginations.values) KeptAlive(child: TimelineTweetList(pagination: pagination)),
               CommunityAbout(community: community),
             ],
           ),
@@ -97,8 +97,18 @@ class _CommunityBodyState extends State<_CommunityBody> {
     );
   }
 
-  FullWidthTabBar _tabBar(BuildContext context) =>
-      FullWidthTabBar(names: [L10n.of(context).search_tab_top, L10n.of(context).community_about]);
+  FullWidthTabBar _tabBar(BuildContext context) {
+    final l10n = L10n.of(context);
+    return FullWidthTabBar(
+      names: [for (final ranking in CommunityRanking.values) _rankingName(l10n, ranking), l10n.community_about],
+    );
+  }
+
+  String _rankingName(L10n l10n, CommunityRanking ranking) => switch (ranking) {
+    CommunityRanking.top => l10n.search_tab_top,
+    CommunityRanking.latest => l10n.search_tab_latest,
+    CommunityRanking.likes => l10n.search_filters_likes,
+  };
 }
 
 class _TabBarHeader extends SliverPersistentHeaderDelegate {

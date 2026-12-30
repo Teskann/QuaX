@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
-import 'package:quax/generated/l10n.dart';
 import 'package:quax/lists/_header.dart';
 import 'package:quax/lists/x_list_model.dart';
-import 'package:quax/tweet/paginated_tweet_list.dart';
 import 'package:quax/tweet/timeline_pagination.dart';
+import 'package:quax/tweet/timeline_tweet_list.dart';
 import 'package:quax/tweet/tweet_context_scope.dart';
 import 'package:quax/ui/banner_page_skeleton.dart';
 import 'package:quax/ui/header_banner.dart';
@@ -72,17 +71,7 @@ class _XListBodyState extends State<_XListBody> {
         BannerAppBar(name: list.name, bannerUrl: list.bannerUrl, innerBoxIsScrolled: innerBoxIsScrolled),
         SliverToBoxAdapter(child: XListHeader(loaded: widget.loaded)),
       ],
-      body: TweetContextScope(
-        child: PaginatedTweetList(
-          feed: _tweets.feed,
-          loadPage: _tweets.loadPage,
-          username: null,
-          firstPageErrorPrefix: (l10n) => l10n.unable_to_load_the_tweets,
-          newPageErrorPrefix: (l10n) => l10n.unable_to_load_the_next_page_of_tweets,
-          emptyMessage: L10n.of(context).no_results,
-          onRefresh: () async {},
-        ),
-      ),
+      body: TweetContextScope(child: TimelineTweetList(pagination: _tweets)),
     );
   }
 }
