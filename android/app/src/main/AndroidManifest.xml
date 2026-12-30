@@ -39,6 +39,11 @@
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@android:style/Theme.Black.NoTitleBar" />
 
+            <!-- app_links opens the links. Flutter would also push x.com/search as the /search route -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false" />
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

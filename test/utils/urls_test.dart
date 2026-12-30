@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pref/pref.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/profile/profile.dart' show profileTabs;
+import 'package:quax/search/search.dart' show SearchTab;
 import 'package:quax/utils/urls.dart';
 
 void main() {
@@ -194,6 +195,56 @@ void main() {
       test('Should not read a space link without an id', () async {
         expect(await parse('https://x.com/i/spaces'), isA<UnknownResult>(),
             reason: 'The list of spaces is not a space, so it should go to the browser');
+      });
+    });
+
+    group('search links', () {
+      test('Should read the query of a search link', () async {
+        final search = parsedAs<SearchUriInfo>(
+            await parse('https://x.com/search?q=from%3AFlutterDev%20%23dart+news&src=typed_query'),
+            '/search is the search page of X, not the profile of an account named "search"');
+
+        expect(search.query, 'from:FlutterDev #dart news', reason: 'The search screen should get the decoded query');
+      });
+
+      test('Should open the tab of the link', () async {
+        const tabs = {
+          '': SearchTab.top,
+          '&f=top': SearchTab.top,
+          '&f=live': SearchTab.latest,
+          '&f=media': SearchTab.media,
+          '&f=user': SearchTab.people,
+          '&f=list': SearchTab.lists,
+          '&f=unknown': SearchTab.top,
+        };
+        for (final MapEntry(key: parameter, value: tab) in tabs.entries) {
+          final url = 'https://x.com/search?q=quax$parameter';
+          final search = parsedAs<SearchUriInfo>(await parse(url), '$url is a search');
+
+          expect(search.tab, tab, reason: '$url should open the same tab as on X');
+        }
+      });
+
+      test('Should read a search link without a query', () async {
+        final search = parsedAs<SearchUriInfo>(
+            await parse('https://x.com/search'), 'X shows an empty search at /search');
+
+        expect(search.query, isNull, reason: 'The search bar should be empty');
+      });
+
+      test('Should open the search of a badly encoded link', () async {
+        for (final query in ['caf%E9', 'caf%F', 'caf%']) {
+          final search = parsedAs<SearchUriInfo>(
+              await parse('https://x.com/search?q=$query&f=live'), '$query should not make the link do nothing');
+
+          expect(search.query, startsWith('caf'), reason: 'The readable part of $query should be searched');
+          expect(search.tab, SearchTab.latest, reason: 'The other parameters are still readable');
+        }
+      });
+
+      test('Should not read a longer path as a search', () async {
+        expect(await parse('https://x.com/search/status/1729'), isA<PostUriInfo>(),
+            reason: 'Only /search itself is the search page');
       });
     });
 
