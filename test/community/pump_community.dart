@@ -16,6 +16,8 @@ final community = Community.fromGraphql(recordedCommunity.body)!;
 // Parsing changes the body it reads, so each use reads the file again
 Fixture recordedPosts() => fixture('CommunityTweetsTimeline', 'vars-a9e356', unstable: true);
 
+Fixture recordedLatestPosts() => fixture('CommunityTweetsTimeline', 'vars-a65415', unstable: true);
+
 /// Opens the recorded community as the app does.
 Future<List<Route<dynamic>>> openCommunity(WidgetTester tester,
         {bool showAbout = false, AbstractTwitterClient? client, Map<String, dynamic> prefs = const {}}) =>

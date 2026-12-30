@@ -626,7 +626,7 @@ class Twitter {
         'communityId': id,
         'count': 20,
         'cursor': ?cursor,
-        'displayLocation': 'Community',
+        'displayLocation': ranking.displayLocation,
         'rankingMode': ranking.rankingMode,
         'withCommunity': true,
       }),
@@ -1064,14 +1064,15 @@ class Twitter {
       return result?['rest_id'] ?? result?['tweet']?['rest_id'];
     }
 
-    var tweetEntries = addEntries
+    var tweetIds = addEntries
         .where((e) => e['entryId'].contains(tweetIndicator) && entryRestId(e) != null)
         .sorted((a, b) => b['sortIndex'].compareTo(a['sortIndex']))
         .map(entryRestId)
         .cast<String?>()
-        .toList();
+        .toSet();
 
-    Map<String, List<TweetWithCard>> conversations = tweets.values.where((e) => tweetEntries.contains(e.idStr)).groupBy(
+    // Keep the order of X, which may rank by relevance or likes rather than by date
+    Map<String, List<TweetWithCard>> conversations = tweetIds.map((id) => tweets[id]).nonNulls.groupBy(
       (e) {
         // TODO: I don't think a flag is the right way to handle this
         if (mapToThreads) {
@@ -1085,8 +1086,7 @@ class Twitter {
 
     List<TweetChain> chains = [];
 
-    // Order all the conversations by newest first (assuming the ID is an incrementing key), and create a chain from them
-    for (var conversation in conversations.entries.sorted((a, b) => b.key.compareTo(a.key))) {
+    for (var conversation in conversations.entries) {
       var chainTweets = conversation.value.sorted((a, b) => a.idStr!.compareTo(b.idStr!)).toList();
 
       chains.add(TweetChain(id: conversation.key, tweets: chainTweets, isPinned: false));
@@ -1749,12 +1749,15 @@ class UnknownTimelineItemType with SyntheticException implements Exception {
   }
 }
 
-/// A tab of posts on a community page.
+/// How X ranks the posts of a community.
 enum CommunityRanking {
   top('Relevance'),
-  latest('Recency');
+  latest('Recency'),
+  // X does not rank by likes for the community page, only for its home page
+  likes('Likes', displayLocation: 'Home');
 
-  const CommunityRanking(this.rankingMode);
+  const CommunityRanking(this.rankingMode, {this.displayLocation = 'Community'});
 
   final String rankingMode;
+  final String displayLocation;
 }

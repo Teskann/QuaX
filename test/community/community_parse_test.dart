@@ -78,6 +78,16 @@ void main() {
       expect(status.cursorBottom, isNotNull, reason: 'The next page loads from the bottom cursor');
     });
 
+    test('Should keep the order X gives to the posts', () {
+      final body = _posts().body;
+      final sent = sentPostIds(body['data']['communityResults']['result']['ranked_community_timeline']['timeline']);
+
+      final shown = Twitter.parseCommunityTimeline(body).chains.expand((chain) => chain.tweets);
+
+      expect(shown.map((tweet) => tweet.idStr), sent,
+          reason: 'X ranks the posts by relevance or likes, so sorting them by date would lose the ranking');
+    });
+
     test('Should give no posts when X sends no timeline', () {
       for (final result in [
         <String, dynamic>{},

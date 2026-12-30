@@ -71,6 +71,45 @@ void main() {
         reason: 'Every post here belongs to this community, so the badge saying so would only repeat itself');
   });
 
+  testWidgets('Should ask X for the ranking of each tab of posts', (tester) async {
+    final uris = <Uri>[];
+    await openCommunity(tester,
+        client: FixtureTwitterClient({
+          'CommunityQuery': recordedCommunity,
+          'CommunityTweetsTimeline': recordedPosts(),
+        }, requestedUris: uris));
+    for (final tab in ['Latest', 'Likes', 'Top']) {
+      await tester.tap(find.text(tab));
+      await pumpTransition(tester);
+      await pumpUntilLoaded(tester);
+    }
+
+    expect(sentVariable(uris, 'CommunityTweetsTimeline', 'rankingMode'), ['Relevance', 'Recency', 'Likes'],
+        reason: 'Each tab asks for its own ranking once opened, and keeps its posts when opened again');
+    expect(sentVariable(uris, 'CommunityTweetsTimeline', 'displayLocation'), ['Community', 'Community', 'Home'],
+        reason: 'X only ranks by likes for its home page');
+  });
+
+  testWidgets('Should list the newest posts in the Latest tab', (tester) async {
+    await openCommunity(tester);
+    await tester.tap(find.text('Latest'));
+    await pumpTransition(tester);
+    await pumpUntilLoaded(tester);
+    final latest = Twitter.parseCommunityTimeline(recordedLatestPosts().body);
+
+    expect(tester.widget<TweetTile>(find.byType(TweetTile).first).tweet.idStr, latest.chains.first.tweets.first.idStr,
+        reason: 'The Latest tab should show the posts X ranks by date');
+  });
+
+  testWidgets('Should load no posts when opened on the About tab', (tester) async {
+    final requested = <String>[];
+    await openCommunity(tester,
+        showAbout: true,
+        client: FixtureTwitterClient({'CommunityQuery': recordedCommunity}, requested: requested));
+
+    expect(requested, ['CommunityQuery'], reason: 'The posts of a tab nobody opened would waste the quota of the account');
+  });
+
   testWidgets('Should send the bottom cursor to load the next page of posts', (tester) async {
     final uris = <Uri>[];
     await openCommunity(tester,

@@ -91,3 +91,11 @@ List<Fixture> chainPages(Iterable<Fixture> pages, String? Function(Fixture page)
   } while (cursor != null);
   return chain;
 }
+
+/// The ids of the posts of a recorded [timeline], in the order X sent them.
+List<String> sentPostIds(Map<String, dynamic> timeline) => (timeline['instructions'] as List)
+    .expand((instruction) => instruction['entries'] as List? ?? const [])
+    .map((entry) => entry['entryId'] as String)
+    .where((id) => id.startsWith('tweet-'))
+    .map((id) => id.substring('tweet-'.length))
+    .toList();

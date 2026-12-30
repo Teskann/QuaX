@@ -20,7 +20,8 @@ searches `from:quax_tests`, `quax` and `quax_tests`, the filtered searches
 of `tool/record/links.json` (Latest tab only), and the subscriptions feed. For
 the feed, subscribe to @FlutterDev, then to @dart_lang: the query lists them in
 subscription order. They also hold the Flutter community
-(`x.com/i/communities/1472249315724771329`: its header, Top posts and members)
+(`x.com/i/communities/1472249315724771329`: its header, Top and
+Latest posts, and members; not its Likes tab)
 and the community search `flutter`. Long lists end after three pages, as the
 capture records no more.
 
