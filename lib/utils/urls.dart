@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:pref/pref.dart';
 import 'package:quax/client/chrome.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/profile/profile.dart' show profileTabs;
+import 'package:quax/search/search.dart' show SearchTab;
 import 'package:url_launcher/url_launcher_string.dart';
 
 import 'package:flutter/services.dart';
@@ -208,6 +211,30 @@ class SpaceUriInfo extends UriParseResult {
 SpaceUriInfo? _parseAsSpaceLink(List<String> parts) =>
     parts.length < 3 || parts[0] != "i" || parts[1] != "spaces" ? null : SpaceUriInfo(parts[2]);
 
+class SearchUriInfo extends UriParseResult {
+  final String? query;
+  final SearchTab tab;
+
+  SearchUriInfo(this.query, this.tab);
+}
+
+// https://x.com/search?q=flutter&f=live
+SearchUriInfo? _parseAsSearchLink(Uri link) {
+  final parts = link.pathSegments;
+  if (parts.length != 1 || parts[0] != "search") return null;
+
+  // Uri.queryParameters throws on a badly encoded link
+  final parameters = Uri.splitQueryString(link.query, encoding: const Utf8Codec(allowMalformed: true));
+  final tab = switch (parameters["f"]) {
+    "live" => SearchTab.latest,
+    "media" => SearchTab.media,
+    "user" => SearchTab.people,
+    "list" => SearchTab.lists,
+    _ => SearchTab.top,
+  };
+  return SearchUriInfo(parameters["q"], tab);
+}
+
 class UnknownResult extends UriParseResult {}
 
 Future<UriParseResult> parseUri(Uri link) async {
@@ -226,13 +253,12 @@ Future<UriParseResult> parseUri(Uri link) async {
   link = link.replace(path: link.path.replaceAll(RegExp(r'/$'), ''));
   final parts = link.pathSegments;
 
-  final profileInfo = _parseAsProfileLink(parts);
-  if (profileInfo != null) {
-    return profileInfo;
-  }
-  final postInfo = _parseAsPostLink(parts);
-  if (postInfo != null) {
-    return postInfo;
-  }
-  return _parseAsCommunityLink(parts) ?? _parseAsListLink(parts) ?? _parseAsSpaceLink(parts) ?? UnknownResult();
+  // The search must come before the profiles, as /search also looks like a profile link
+  return _parseAsSearchLink(link) ??
+      _parseAsProfileLink(parts) ??
+      _parseAsPostLink(parts) ??
+      _parseAsCommunityLink(parts) ??
+      _parseAsListLink(parts) ??
+      _parseAsSpaceLink(parts) ??
+      UnknownResult();
 }

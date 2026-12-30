@@ -654,6 +654,9 @@ class _DefaultPageState extends State<DefaultPage> {
       case SpaceUriInfo(id: final id):
         openSpace(context, id);
         return;
+      case SearchUriInfo(query: final query, tab: final tab):
+        Navigator.pushNamed(context, routeSearch, arguments: SearchArguments(tab, query: query));
+        return;
       case UnknownResult():
         showDialog(context: context, builder: (_) => UnsupportedLinkDialog(link: link));
         return;
