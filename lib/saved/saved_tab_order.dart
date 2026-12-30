@@ -1,9 +1,10 @@
 import 'dart:convert';
 
+import 'package:pref/pref.dart';
+import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 
-/// Tokens for the two built-in tabs. Folder tabs use their folder id as the token.
-/// A token is also the filter value used by the Saved screen.
+/// Tokens for the built-in tabs. Folder tabs use their folder id as the token.
 const savedTabAll = 'all';
 const savedTabUnfiled = 'unfiled';
 const savedTabFavorites = 'favorites';
@@ -35,6 +36,22 @@ List<String> orderedSavedTabs(List<SavedTweetFolder> folders, String? storedOrde
   }
 
   return order;
+}
+
+/// The tabs the Saved screen shows, in order. It opens on the first one.
+List<String> visibleSavedTabs(List<SavedTweetFolder> folders, BasePrefService prefs) {
+  bool isShown(String option) => prefs.get<bool>(option) ?? true;
+
+  return orderedSavedTabs(folders, prefs.get<String>(optionSavedTabOrder))
+      .where((tab) => switch (tab) {
+            savedTabAll => isShown(optionSavedShowAllTab),
+            // Without folders, it shows the same posts as "All"
+            savedTabUnfiled =>
+              isShown(optionSavedShowUnfiledTab) && (folders.isNotEmpty || !isShown(optionSavedShowAllTab)),
+            savedTabFavorites => isShown(optionSavedShowFavoritesTab),
+            _ => true,
+          })
+      .toList();
 }
 
 /// The [folders] in the order of their tabs on the Saved screen.

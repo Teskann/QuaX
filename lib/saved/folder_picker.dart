@@ -131,8 +131,8 @@ Future<SavedTweetFolder?> showCreateFolderDialog(BuildContext context, SavedTwee
 }
 
 /// Confirms deletion of [folder]; on confirm, deletes it (its posts return to
-/// "unfiled") and reloads the saved list. Returns true if it was deleted.
-Future<bool> showDeleteFolderDialog(
+/// "unfiled") and reloads the saved list.
+Future<void> showDeleteFolderDialog(
     BuildContext context, SavedTweetFolderModel folderModel, SavedTweetFolder folder) async {
   var savedModel = context.read<SavedTweetModel>();
 
@@ -146,12 +146,11 @@ Future<bool> showDeleteFolderDialog(
   );
 
   if (!confirmed) {
-    return false;
+    return;
   }
 
   await folderModel.deleteFolder(folder.id);
   await savedModel.listSavedTweets();
-  return true;
 }
 
 class _EditFolderDialog extends StatefulWidget {

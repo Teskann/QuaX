@@ -22,6 +22,10 @@ class SkeletonBuilder<S extends BaseStore<T>, T> extends StatelessWidget {
     store: store,
     onLoading: (context) => FadeFromSkeleton(loading: true, child: onLoading(context)),
     onError: (context, error) => FadeFromSkeleton(loading: false, child: onError(context, error)),
-    onState: (context, state) => FadeFromSkeleton(loading: false, child: onState(context, state)),
+    onState: (context, state) {
+      // ScopedBuilder forgets the error of a load that failed before it was mounted
+      final error = store.triple.error;
+      return FadeFromSkeleton(loading: false, child: error == null ? onState(context, state) : onError(context, error));
+    },
   );
 }
