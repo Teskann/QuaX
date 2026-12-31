@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io' show SocketException;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +10,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/catcher/exceptions.dart';
+import 'package:quax/client/x_client_transaction_id/client_transaction_id_exception.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/group/group_model.dart';
@@ -52,6 +56,24 @@ void main() {
         reason: 'An unexpected error is a bug, so reporting it is the primary action');
     expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget, reason: 'Retrying should stay available');
   });
+
+  testWidgets('Should offer to report a transaction id that could not be built', (tester) async {
+    final refusal = HttpException(Response('', 404));
+    await pumpCard(tester, ClientTransactionIdException("Couldn't find the sign module", cause: refusal));
+
+    expect(find.widgetWithText(FilledButton, 'Report'), findsOneWidget,
+        reason: 'The report is what starts the fix when X changes how it signs requests');
+  });
+
+  for (final cause in [const SocketException('No network'), TimeoutException('Too slow')]) {
+    testWidgets('Should show a ${cause.runtimeType} as such when it prevented the transaction id', (tester) async {
+      await pumpCard(tester, ClientTransactionIdException('No transaction id', cause: cause));
+
+      expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget,
+          reason: 'Without a connection, retrying once it is back is what helps the user');
+      expect(find.text('Report'), findsNothing, reason: 'A lost connection is not a bug of QuaX');
+    });
+  }
 
   testWidgets('Should offer to add an account rather than to report a rate limit', (tester) async {
     await pumpCard(tester, RateLimitedException());

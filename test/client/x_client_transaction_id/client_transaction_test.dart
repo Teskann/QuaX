@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+import 'dart:io' hide HttpException;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -34,6 +34,17 @@ Future<ClientTransaction> _recordedTransaction() async {
   return ClientTransaction.fromSources(homePageHtml: sources.homePageHtml, signFileText: sources.signFileText);
 }
 
+const _home = 'https://x.com/home';
+const _entry = 'https://abs.twimg.com/x-web/entry-client-abc.js';
+const _assets = 'https://abs.twimg.com/x-web/assets';
+const _entryTag = '<script type="module" src="$_entry"></script>';
+
+String _importOf(String signModule) => 'import("$signModule").then(e=>e.default())';
+
+/// Serves [files], and a 404 for anything else.
+TextFetcher _serve(Map<String, String> files) => (uri) async =>
+    files['$uri'] ?? (throw HttpException(http.Response('<html>Not here</html>', 404, request: http.Request('GET', uri))));
+
 void main() {
   test('Should raise a ClientTransactionIdException when x.com serves nothing the generator can be built from', () {
     expect(
@@ -55,13 +66,95 @@ void main() {
     );
   });
 
-  test('Should raise an HttpException, not a ClientTransactionIdException, when x.com answers an error page', () async {
-    final unavailable = MockClient((request) async => http.Response('<html>Something went wrong</html>', 503));
+  for (final (name, answer, cause) in [
+    ('answers an error page', (http.Request _) async => http.Response('<html>Oops</html>', 503), isA<HttpException>()),
+    ('cannot be reached', (http.Request _) async => throw const SocketException('No network'), isA<SocketException>()),
+  ]) {
+    test('Should raise a ClientTransactionIdException that keeps its cause when x.com $name', () async {
+      await expectLater(
+        http.runWithClient(ClientTransaction.fetchSources, () => MockClient(answer)),
+        throwsA(isA<ClientTransactionIdException>().having((error) => error.cause, 'cause', cause)),
+        reason: 'Any failure on the way to the transaction id must be reported as such',
+      );
+    });
+  }
 
+  test('Should follow the import map of the page', () async {
+    final sources = await ClientTransaction.fetchSources(
+      fetch: _serve({
+        _home: '<script type="importmap">{"imports":{"$_assets/old.js":"$_assets/new.js",'
+            '"$_assets/oldSign.js":"$_assets/sign.js"}}</script>$_entryTag',
+        _entry: 'import{a}from"./assets/old.js";',
+        '$_assets/new.js': _importOf('./oldSign.js'),
+        '$_assets/sign.js': 'the sign module',
+      }),
+    );
+    expect(sources.signFileText, 'the sign module',
+        reason: 'X no longer serves the files its modules name, only those the import map gives (#516)');
+  });
+
+  test('Should follow the import map for a bare module name', () async {
+    final sources = await ClientTransaction.fetchSources(
+      fetch: _serve({
+        _home: '<script type="importmap">{"imports":{"dep.js":"$_assets/new.js"}}</script>$_entryTag',
+        _entry: 'import{a}from"dep.js";',
+        '$_assets/new.js': _importOf('./sign.js'),
+        '$_assets/sign.js': 'the sign module',
+      }),
+    );
+    expect(sources.signFileText, 'the sign module',
+        reason: 'A bare name is looked up as it is, whatever the file that imports it');
+  });
+
+  test('Should keep a lost connection as the cause when another module failed before', () async {
+    final serve = _serve({
+      _home: _entryTag,
+      _entry: 'import{a}from"./assets/missing.js";import{b}from"./assets/b.js";',
+    });
     await expectLater(
-      http.runWithClient(ClientTransaction.fetchSources, () => unavailable),
-      throwsA(isA<HttpException>().having((error) => error.statusCode, 'statusCode', 503)),
-      reason: 'A 503 says nothing about how X signs requests: it must not be reported as a transaction id bug',
+      ClientTransaction.fetchSources(
+          fetch: (uri) => '$uri' == '$_assets/b.js' ? throw const SocketException('No network') : serve(uri)),
+      throwsA(isA<ClientTransactionIdException>()
+          .having((error) => error.cause, 'cause', isA<SocketException>())
+          .having((error) => error.message, 'message', contains('$_assets/missing.js: HTTP 404'))),
+      reason: 'The card must tell the user about the connection, and the report about every module',
+    );
+  });
+
+  test('Should ignore a malformed import map', () async {
+    final sources = await ClientTransaction.fetchSources(
+      fetch: _serve({
+        _home: '<script type="importmap">{oops</script>$_entryTag',
+        _entry: 'import{a}from"./assets/a.js";',
+        '$_assets/a.js': _importOf('./sign.js'),
+        '$_assets/sign.js': 'the sign module',
+      }),
+    );
+    expect(sources.signFileText, 'the sign module', reason: 'Browsers ignore a malformed import map too');
+  });
+
+  test('Should find the sign module behind missing modules, deeper imports and import cycles', () async {
+    final sources = await ClientTransaction.fetchSources(
+      fetch: _serve({
+        _home: _entryTag,
+        _entry: 'import{a}from"./assets/missing.js";import{b}from"./assets/b.js";',
+        '$_assets/b.js': 'import{c}from"./c.js";import{b}from"./b.js";',
+        '$_assets/c.js': _importOf('./sign.js'),
+        '$_assets/sign.js': 'the sign module',
+      }),
+    );
+    expect(sources.signFileText, 'the sign module',
+        reason: 'One module out of reach, or one more step to the sign module, must not break every request');
+  });
+
+  test('Should name the modules that failed when none leads to the sign module', () async {
+    await expectLater(
+      ClientTransaction.fetchSources(
+          fetch: _serve({_home: _entryTag, _entry: 'import{a}from"./assets/missing.js";'})),
+      throwsA(isA<ClientTransactionIdException>()
+          .having((error) => error.message, 'message', contains('$_assets/missing.js: HTTP 404'))
+          .having((error) => error.cause, 'cause', isA<HttpException>())),
+      reason: 'The report must tell which file X no longer serves',
     );
   });
 

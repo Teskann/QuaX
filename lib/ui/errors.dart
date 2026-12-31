@@ -10,6 +10,7 @@ import 'package:quax/ui/locale_fallback.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/catcher/exceptions.dart';
+import 'package:quax/client/x_client_transaction_id/client_transaction_id_exception.dart';
 
 import 'package:quax/client/accounts.dart';
 import 'package:quax/client/client.dart';
@@ -212,7 +213,11 @@ class ErrorCard extends StatelessWidget {
       this.about});
 
   _CardContent _content(L10n l10n) {
-    final error = this.error;
+    final error = switch (this.error) {
+      // The connection is what the user can fix
+      ClientTransactionIdException(cause: final cause && (SocketException() || TimeoutException())) => cause,
+      final error => error,
+    };
     return switch (error) {
       SocketException(:final message) => (
           icon: Icons.wifi_off,
