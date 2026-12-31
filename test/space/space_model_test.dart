@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dart_twitter_api/twitter_api.dart' show AbstractTwitterClient;
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart';
@@ -12,6 +13,7 @@ import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/space/space_model.dart';
 
+import '../helpers/fake_folder_picker.dart';
 import 'recorded_spaces.dart';
 
 /// X never answers, so a store stays loading.
@@ -54,6 +56,7 @@ final _refusingServer = MockClient((_) async => Response('', 403));
 
 const _pathProvider = MethodChannel('plugins.flutter.io/path_provider');
 const _fileDialog = MethodChannel('flutter_file_dialog');
+const _downloadFolder = MethodChannel('download_folder');
 
 Future<Directory> _temporaryFolder() async {
   final folder = await Directory.systemTemp.createTemp('space_model_test');
@@ -72,8 +75,22 @@ void _mockDevice(Directory temporaryFolder, {String? savedPath}) {
   });
 }
 
-PrefServiceCache _prefsSavingTo(Directory downloads) =>
-    PrefServiceCache(defaults: {optionDownloadType: optionDownloadTypeDirectory, optionDownloadPath: downloads.path});
+/// Gives the content of the files saved.
+List<List<int>> _mockDownloadFolder({bool canWrite = true}) {
+  final saved = <List<int>>[];
+  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(_downloadFolder, (call) async {
+    if (call.method == 'canWrite') return canWrite;
+    saved.add(File(call.arguments['sourcePath'] as String).readAsBytesSync());
+    return null;
+  });
+  addTearDown(() => messenger.setMockMethodCallHandler(_downloadFolder, null));
+  return saved;
+}
+
+final _prefsSavingToFolder = PrefServiceCache(
+  defaults: {optionDownloadType: optionDownloadTypeDirectory, optionDownloadPath: 'content://downloads'},
+);
 
 PrefServiceCache _prefsAskingWhere() => PrefServiceCache(defaults: {optionDownloadType: optionDownloadTypeAsk});
 
@@ -109,13 +126,12 @@ void main() {
 
     test('Should save the recording, then be idle again', () async {
       _mockDevice(temporaryFolder);
-      final downloads = await _temporaryFolder();
+      final savedFiles = _mockDownloadFolder();
 
-      final saved = await runWithClient(() => model.downloadAndSave(_prefsSavingTo(downloads)), () => _recordingServer);
+      final saved = await runWithClient(() => model.downloadAndSave(_prefsSavingToFolder), () => _recordingServer);
 
       expect(saved, isTrue, reason: 'The recording goes to the download folder');
-      final files = downloads.listSync().whereType<File>();
-      expect(files.single.readAsBytesSync(), [1], reason: 'The saved file holds the audio of the recording');
+      expect(savedFiles.single, [1], reason: 'The saved file holds the audio of the recording');
       expect(temporaryFolder.listSync(), isEmpty, reason: 'The temporary file is deleted once saved');
       expect(model.state.isRunning, isFalse, reason: 'The button should come back');
     });
@@ -141,12 +157,27 @@ void main() {
       expect(temporaryFolder.listSync(), isEmpty, reason: 'A failed download leaves no file behind');
     });
 
+    test('Should not download a recording before there is a folder to save it to', () async {
+      _mockDownloadFolder(canWrite: false);
+      FilePickerPlatform.instance = FakeFolderPicker(null);
+      var requests = 0;
+
+      final saved = await runWithClient(
+        () => model.downloadAndSave(_prefsSavingToFolder),
+        () => MockClient((_) async => Response('${requests++}', 200)),
+      );
+
+      expect(saved, isFalse, reason: 'The user cancelled the folder picker');
+      expect(requests, 0, reason: 'A long recording would be downloaded, then lost');
+      expect(model.state.isRunning, isFalse, reason: 'The button should come back');
+    });
+
     test('Should not start a second download of the same space', () async {
       _mockDevice(temporaryFolder);
-      final downloads = await _temporaryFolder();
+      _mockDownloadFolder();
 
-      final first = runWithClient(() => model.downloadAndSave(_prefsSavingTo(downloads)), () => _recordingServer);
-      final second = await model.downloadAndSave(_prefsSavingTo(downloads));
+      final first = runWithClient(() => model.downloadAndSave(_prefsSavingToFolder), () => _recordingServer);
+      final second = await model.downloadAndSave(_prefsSavingToFolder);
       await first;
 
       expect(second, isFalse, reason: 'Two downloads would share one file');

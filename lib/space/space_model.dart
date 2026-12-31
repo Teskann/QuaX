@@ -95,6 +95,7 @@ class SpaceDownloadModel extends Store<DownloadProgress> {
     update(const DownloadProgress(0));
     Directory? tempFolder;
     try {
+      if (!await prepareDownloadFolder(prefs)) return false;
       // One folder per download. So two downloads never share a file.
       tempFolder = await (await getTemporaryDirectory()).createTemp('space');
       final recordingFile = File(p.join(tempFolder.path, recordingFileName(space)));

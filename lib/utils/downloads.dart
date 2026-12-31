@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_file_dialog/flutter_file_dialog.dart';
@@ -7,8 +5,8 @@ import 'package:flutter_file_dialog/flutter_file_dialog.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/utils/download_folder.dart';
 import 'package:http/http.dart' as http;
-import 'package:path/path.dart' as p;
 import 'package:pref/pref.dart';
 
 Future<void> downloadUriToPickedFile(BuildContext context, Uri uri, String fileName,
@@ -16,6 +14,7 @@ Future<void> downloadUriToPickedFile(BuildContext context, Uri uri, String fileN
   var sanitizedFilename = fileName.split("?")[0];
 
   try {
+    if (!await prepareDownloadFolder(prefs) || !context.mounted) return;
     onStart();
     var responseTask = downloadFile(context, uri);
 
@@ -34,6 +33,13 @@ Future<void> downloadUriToPickedFile(BuildContext context, Uri uri, String fileN
   }
 }
 
+/// Lets the user pick the folder of the settings again if QuaX cannot write to it. False if the user cancelled.
+/// To call before a download, so that a cancel loses nothing.
+Future<bool> prepareDownloadFolder(BasePrefService prefs) async {
+  final folder = _downloadDirectory(prefs);
+  return folder == null || await canWriteToFolder(folder) || await pickDownloadFolder(prefs) != null;
+}
+
 /// Saves [bytes], or the file at [sourcePath], where the user keeps downloads. False if the user cancelled.
 Future<bool> saveToDownloads(BasePrefService prefs, String fileName, {Uint8List? bytes, String? sourcePath}) async {
   final downloadPath = _downloadDirectory(prefs);
@@ -44,7 +50,7 @@ Future<bool> saveToDownloads(BasePrefService prefs, String fileName, {Uint8List?
     return savedPath != null;
   }
 
-  await _saveToDirectory(downloadPath, fileName, bytes: bytes, sourcePath: sourcePath);
+  await saveToFolder(downloadPath, safeFileName(fileName), bytes: bytes, sourcePath: sourcePath);
   return true;
 }
 
@@ -59,21 +65,6 @@ String? _downloadDirectory(BasePrefService prefs) {
 String safeFileName(String fileName) =>
     fileName.replaceAll(RegExp(r'[^\w.-]'), '_').replaceFirst(RegExp(r'^\.'), '_');
 
-Future<void> _saveToDirectory(String directory, String fileName, {Uint8List? bytes, String? sourcePath}) async {
-  final savedFile = p.join(directory, safeFileName(fileName));
-  if (bytes != null) {
-    await File(savedFile).writeAsBytes(bytes);
-  } else {
-    await File(sourcePath!).copy(savedFile);
-  }
-
-  // Notify Android's media scanner so the file appears in the gallery
-  const platform = MethodChannel('browser_resolver');
-  try {
-    await platform.invokeMethod('scanMediaFile', {'path': savedFile});
-  } catch (_) {}
-}
-
 class MediaDownload {
   final Uri uri;
   final String fileName;
@@ -86,9 +77,10 @@ typedef SaveDownload = Future<void> Function(String fileName, http.Response resp
 /// Where a batch of downloads goes: the folder chosen in the settings, else a folder picked once for the whole
 /// batch. Null if the user cancelled.
 Future<SaveDownload?> pickBatchDestination(BasePrefService prefs) async {
-  final downloadPath = _downloadDirectory(prefs);
-  if (downloadPath != null) {
-    return (fileName, response) => _saveToDirectory(downloadPath, fileName, bytes: response.bodyBytes);
+  if (_downloadDirectory(prefs) != null) {
+    if (!await prepareDownloadFolder(prefs)) return null;
+    final folder = _downloadDirectory(prefs)!;
+    return (fileName, response) => saveToFolder(folder, safeFileName(fileName), bytes: response.bodyBytes);
   }
 
   final directory = await FlutterFileDialog.pickDirectory();

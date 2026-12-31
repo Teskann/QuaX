@@ -1,10 +1,10 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:pref/pref.dart';
 import 'package:quax/ui/choice_pref.dart';
 import 'package:quax/ui/labeled_pref.dart';
+import 'package:quax/utils/download_folder.dart';
 
 class SettingsMediaFragment extends StatelessWidget {
   const SettingsMediaFragment({super.key});
@@ -124,17 +124,9 @@ class DownloadTypeSetting extends StatelessWidget {
         ),
         if (prefs.get(optionDownloadType) == optionDownloadTypeDirectory)
           PrefButton(
-            onTap: () async {
-              // Downloads are written with dart:io, which cannot use the content:// URI of pickDirectory().
-              // ignore: deprecated_member_use
-              String? directoryPath = await FilePicker.getDirectoryPath();
-
-              if (directoryPath != null) {
-                prefs.set(optionDownloadPath, directoryPath);
-              }
-            },
+            onTap: () => pickDownloadFolder(prefs),
             title: Text(L10n.current.download_path),
-            subtitle: Text(downloadPath.isEmpty ? L10n.current.not_set : downloadPath),
+            subtitle: Text(downloadPath.isEmpty ? L10n.current.not_set : downloadFolderLabel(downloadPath)),
             child: Text(L10n.current.choose),
           ),
       ],
