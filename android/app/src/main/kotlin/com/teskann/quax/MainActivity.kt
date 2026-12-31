@@ -4,7 +4,6 @@ import android.app.ActivityManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaCodecList
-import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
@@ -38,19 +37,11 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         flutterEngine.plugins.add(WebViewUserAgentMetadata())
+        DownloadFolder.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
-                if (call.method == "scanMediaFile") {
-                    val path = call.argument<String>("path")
-                    if (path != null) {
-                        MediaScannerConnection.scanFile(context, arrayOf(path), null) { _, _ ->
-                            result.success(null)
-                        }
-                    } else {
-                        result.error("INVALID_ARGUMENT", "Path is null", null)
-                    }
-                } else if (call.method == "getDefaultBrowser") {
+                if (call.method == "getDefaultBrowser") {
                     val intent = Intent(Intent.ACTION_VIEW).apply {
                         data = android.net.Uri.parse("https://")
                     }
