@@ -1,20 +1,15 @@
-## QuaX v5.0.0
+## QuaX v5.0.1
 
-What's new in QuaX v5.0.0:
-  - Translating a post works again (fixed #468) <sup>[[view modified code]](https://github.com/teskann/quax/commit/e5268b20bfc02a98049a051f5930ae24c713a474)</sup>
-  - The onboarding asks whether to check for updates (fixed #472) <sup>[[view modified code]](https://github.com/teskann/quax/commit/7b26e71a3c8315e2767ca9ceb5c8fdce6f6a2823)</sup>
-  - Updated API calls to match X website version <sup>[[view modified code]](https://github.com/teskann/quax/commit/bda1a458f969a414f9902f3a438f5cd703f68c76)</sup>
-  - A post that shares a community shows its card (fixed #471) <sup>[[view modified code]](https://github.com/teskann/quax/commit/7799b1a42e8469e7de8a8715368ba05ba60d5b53)</sup>
-  - Upgraded Flutter to 3.50.4 and refreshed the dependencies <sup>[[view modified code]](https://github.com/teskann/quax/commit/37e32333d4c7f16b1bcf0eeba2eb9d62b7912f5f)</sup>
-  - Importing subscriptions reads the profile once, not before every page (fixed #491) <sup>[[view modified code]](https://github.com/teskann/quax/commit/9f4676b84300428c4f3ea0d341f13a6077643553)</sup>
-  - Errors now say when X suspended your account, and let you appeal easily <sup>[[view modified code]](https://github.com/teskann/quax/commit/8108be1a1285d4e47c63d25c9125a62fc6cbe1b5)</sup>
-  - Redesigned the accounts page. It now shows your profile pictures and which accounts are suspended (fixed #494) <sup>[[view modified code]](https://github.com/teskann/quax/commit/cea1c25f355331be8a1a185a41dd92f83a90e6bc)</sup>
-  - Pages now show the shape of their content while they load (fixed #497) <sup>[[view modified code]](https://github.com/teskann/quax/commit/f83e9013070c4e4f6267190843a01b170fba2d3e)</sup>
-  - 🎉 FEEDS ARE BACK! Feeds have been redesigned to avoid rate limits and account suspensions, while still providing a smooth experience. <sup>[[view modified code]](https://github.com/teskann/quax/commit/d8cb7f960fd67f2de4cdeb77e4685e98adbc0d6c)</sup>
-  - Fixed several UI issues <sup>[[view modified code]](https://github.com/teskann/quax/commit/989b55c69bd3f45b9e1b12aa489914fa59a71d1f)</sup>
-  - Backups no longer lose data, and the home page loads as soon as you log in <sup>[[view modified code]](https://github.com/teskann/quax/commit/2a43a2f3991bd71e2509d24be1433c03afe4d5d1)</sup>
-  - QuaX has a new look <sup>[[view modified code]](https://github.com/teskann/quax/commit/2516179e4786ec265a999957aeaecd0f74c22984)</sup>
-  - Articles are easier to read and show the posts they embed <sup>[[view modified code]](https://github.com/teskann/quax/commit/2a633fb7d8206ee38c0585eb2fb9b00a7df9b30b)</sup>
+What's new in QuaX v5.0.1:
+  - Links to articles open in QuaX, and reporting an unsupported link prefills the issue (fixed #506) <sup>[[view modified code]](https://github.com/teskann/quax/commit/a92b1b1c01c4a7a62597c242c759967d194c69fe)</sup>
+  - CodeRabbit reviews the pull requests, and the unused Claude review fix workflow is gone <sup>[[view modified code]](https://github.com/teskann/quax/commit/d775d973c8336521dcc0cacc6d7f0f4827f116b8)</sup>
+  - Improved the automatic review of the changes made to QuaX <sup>[[view modified code]](https://github.com/teskann/quax/commit/63a45a74ad67e2d224a6617369bfe77636bc5af5)</sup>
+  - Posts no longer display the wrong video after a refresh (fixed #510) <sup>[[view modified code]](https://github.com/teskann/quax/commit/6bb2e82b51e2853946a609ed6f074c258b0c86ca)</sup>
+  - Links to X searches open in the search screen (fixed #477) <sup>[[view modified code]](https://github.com/teskann/quax/commit/66c1acc483dd6d55eb78440faf1f7dbd04b725be)</sup>
+  - Made the Saved tab open on the first tab set in Manage folders (fixed #387) <sup>[[view modified code]](https://github.com/teskann/quax/commit/6ca14ca4c4b8f4a429793d1c089acef74e62869e)</sup>
+  - Community posts can be sorted by date or by likes (fixed #374) <sup>[[view modified code]](https://github.com/teskann/quax/commit/a3fc3ce6176f18065b78998c0ea9480671d30a11)</sup>
+  - Added a Lists tab to profiles (fixed #414) <sup>[[view modified code]](https://github.com/teskann/quax/commit/af37bd174a1cbd75623ed1007408ebb2cefde54a)</sup>
+  - Fixed feeds, profiles and trends failing to load with an error 404 (fixed #516) <sup>[[view modified code]](https://github.com/teskann/quax/commit/ae0ba2919416fc0ea58e0a02f60f7105c8dc3014)</sup>
 
 
 ---
