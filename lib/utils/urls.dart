@@ -56,6 +56,7 @@ enum ProfileTabs {
   media,
   photos,
   saved,
+  lists,
 }
 
 class ProfileUriInfo extends UriParseResult {
@@ -85,12 +86,12 @@ ProfileUriInfo? _parseAsProfileLink(List<String> parts) {
   const Map<String, ProfileTabs?> supportedProfileSubpaths = {
     "with_replies": ProfileTabs.postsAndReplies, // https://x.com/DogsTrust/with_replies
     "media": ProfileTabs.media, // https://x.com/DogsTrust/media
+    "lists": ProfileTabs.lists, // https://x.com/DogsTrust/lists
     // All following sublinks are not supported by QuaX, but remain valid for an account link
     "highlights": null, // https://x.com/DogsTrust/highlights
     "affiliates": null, // https://x.com/DogsTrust/affiliates
     "about": null, // https://x.com/DogsTrust/about
     "topics": null, // https://x.com/DogsTrust/topics
-    "lists": null, // https://x.com/DogsTrust/lists
   };
 
   if (supportedProfileSubpaths.containsKey(parts[1])) {

@@ -54,6 +54,9 @@ class PagedResults<T> extends StatelessWidget {
   /// By default, tells there are no results.
   final String? emptyMessage;
 
+  /// What shows when there are no items, instead of [emptyMessage].
+  final Widget? emptyWidget;
+
   const PagedResults({
     super.key,
     required this.controller,
@@ -65,7 +68,8 @@ class PagedResults<T> extends StatelessWidget {
     this.newPageErrorPrefix,
     this.errorScreenName,
     this.emptyMessage,
-  });
+    this.emptyWidget,
+  }) : assert(emptyMessage == null || emptyWidget == null);
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +91,7 @@ class PagedResults<T> extends StatelessWidget {
             newPageErrorPrefix: newPageErrorPrefix ?? errorPrefix,
             errorScreenName: errorScreenName,
             onRetry: fetchNextPage,
-            empty: Center(child: Text(emptyMessage ?? L10n.of(context).no_results)),
+            empty: emptyWidget ?? Center(child: Text(emptyMessage ?? L10n.of(context).no_results)),
           ),
         ),
       ),

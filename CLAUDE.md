@@ -54,7 +54,7 @@ Each feature folder contains its screen(s) and its model:
 | `home/` | Home screen with tab navigation |
 | `profile/` | User profile view |
 | `community/` | X communities: their page, its header, About tab and search tile |
-| `lists/` | X lists: their page, its header and search tile |
+| `lists/` | X lists: their page, its header and the tile of the search and profiles |
 | `space/` | X Spaces: the card of a shared Space, its page and its player |
 | `tweet/` | Tweet card rendering, threads, video playback |
 | `search/` | Search for tweets and users |

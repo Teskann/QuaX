@@ -1,0 +1,295 @@
+{
+ "scenario": "Lists of an account that made a public one",
+ "sourceUrl": "https://x.com/quax_tests/lists",
+ "unstable": true,
+ "operation": "CombinedLists",
+ "host": "x.com",
+ "queryId": "7NgTA9VtTRq6Vi2Ev5lqEg",
+ "features": {
+  "rweb_video_screen_enabled": false,
+  "rweb_cashtags_enabled": true,
+  "responsive_web_jetfuel_supplementary_frame_enabled": false,
+  "profile_label_improvements_pcf_label_in_post_enabled": true,
+  "responsive_web_profile_redirect_enabled": true,
+  "rweb_tipjar_consumption_enabled": false,
+  "verified_phone_label_enabled": false,
+  "creator_subscriptions_tweet_preview_api_enabled": true,
+  "responsive_web_graphql_timeline_navigation_enabled": true,
+  "premium_content_api_read_enabled": false,
+  "communities_web_enable_tweet_community_results_fetch": true,
+  "c9s_tweet_anatomy_moderator_badge_enabled": true,
+  "responsive_web_grok_analyze_button_fetch_trends_enabled": false,
+  "responsive_web_grok_analyze_post_followups_enabled": true,
+  "rweb_cashtags_composer_attachment_enabled": true,
+  "responsive_web_jetfuel_frame": true,
+  "rweb_sports_post_context_enabled": false,
+  "x_elections_post_context_enabled": true,
+  "responsive_web_grok_share_attachment_enabled": true,
+  "responsive_web_grok_annotations_enabled": true,
+  "articles_preview_enabled": true,
+  "responsive_web_edit_tweet_api_enabled": true,
+  "rweb_conversational_replies_downvote_enabled": false,
+  "graphql_is_translatable_rweb_tweet_is_translatable_enabled": true,
+  "view_counts_everywhere_api_enabled": true,
+  "longform_notetweets_consumption_enabled": true,
+  "responsive_web_twitter_article_tweet_consumption_enabled": true,
+  "content_disclosure_indicator_enabled": true,
+  "content_disclosure_ai_generated_indicator_enabled": true,
+  "responsive_web_grok_show_grok_translated_post": true,
+  "responsive_web_grok_analysis_button_from_backend": true,
+  "post_ctas_fetch_enabled": true,
+  "freedom_of_speech_not_reach_fetch_enabled": true,
+  "standardized_nudges_misinfo": true,
+  "tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled": true,
+  "longform_notetweets_rich_text_read_enabled": true,
+  "longform_notetweets_inline_media_enabled": false,
+  "responsive_web_nested_quote_preview_enabled": true,
+  "responsive_web_grok_image_annotation_enabled": true,
+  "responsive_web_grok_imagine_annotation_enabled": true,
+  "responsive_web_made_on_x_label_enabled": false,
+  "responsive_web_grok_community_note_auto_translation_is_enabled": true,
+  "responsive_web_enhance_cards_enabled": false
+ },
+ "fieldToggles": null,
+ "variables": {
+  "userId": "2095909295913103360",
+  "count": 100
+ },
+ "status": 200,
+ "headers": {
+  "x-rate-limit-limit": "500",
+  "content-type": "application/json",
+  "x-rate-limit-reset": "1798676706",
+  "x-rate-limit-remaining": "497"
+ },
+ "body": {
+  "data": {
+   "user": {
+    "result": {
+     "__typename": "User",
+     "timeline": {
+      "timeline": {
+       "instructions": [
+        {
+         "type": "TimelineClearCache"
+        },
+        {
+         "direction": "Top",
+         "type": "TimelineTerminateTimeline"
+        },
+        {
+         "direction": "Bottom",
+         "type": "TimelineTerminateTimeline"
+        },
+        {
+         "entries": [
+          {
+           "content": {
+            "__typename": "TimelineTimelineItem",
+            "clientEventInfo": {
+             "component": "AllSubscribedListsSgs",
+             "element": "list"
+            },
+            "entryType": "TimelineTimelineItem",
+            "itemContent": {
+             "__typename": "TimelineTwitterList",
+             "itemType": "TimelineTwitterList",
+             "list": {
+              "created_at": 1798675625000,
+              "default_banner_media": {
+               "media_info": {
+                "original_img_height": 375,
+                "original_img_url": "https://pbs.twimg.com/media/GkIOx3HW4AAHAs6.png",
+                "original_img_width": 1125,
+                "salient_rect": {
+                 "height": 1,
+                 "left": 562,
+                 "top": 187,
+                 "width": 1
+                }
+               }
+              },
+              "default_banner_media_results": {
+               "result": {
+                "__typename": "ApiMedia",
+                "id": "QXBpTWVkaWE6DAABCgABGkIOx3HW4AAKAAIQF4A+eBQgAAAA",
+                "media_id": "1892091043220217856",
+                "media_info": {
+                 "__typename": "ApiImage",
+                 "color_info": {
+                  "palette": [
+                   {
+                    "percentage": 97.64,
+                    "rgb": {
+                     "blue": 242,
+                     "green": 161,
+                     "red": 29
+                    }
+                   },
+                   {
+                    "percentage": 2.36,
+                    "rgb": {
+                     "blue": 254,
+                     "green": 205,
+                     "red": 128
+                    }
+                   }
+                  ]
+                 },
+                 "original_img_height": 375,
+                 "original_img_url": "https://pbs.twimg.com/media/GkIOx3HW4AAHAs6.png",
+                 "original_img_width": 1125
+                },
+                "media_key": "3_1892091043220217856"
+               }
+              },
+              "description": "This is a test list",
+              "facepile_urls": [],
+              "following": false,
+              "id": "TGlzdDoyMTM4NDI2NjgyNzIxODQxNTg0",
+              "id_str": "2138426682721841584",
+              "is_member": false,
+              "member_count": 2,
+              "members_context": "2 members",
+              "mode": "Public",
+              "muting": false,
+              "name": "Test list",
+              "pinning": false,
+              "subscriber_count": 0,
+              "user_results": {
+               "result": {
+                "__typename": "User",
+                "action_counts": {
+                 "favorites_count": 0
+                },
+                "affiliates_highlighted_label": {},
+                "avatar": {
+                 "image_url": "https://pbs.twimg.com/profile_images/2095923817080295424/YjqaAMdO_normal.jpg"
+                },
+                "banner": {
+                 "image_url": "https://pbs.twimg.com/profile_banners/2095909295913103360/1788542164"
+                },
+                "core": {
+                 "created_at": "Fri Sep 04 16:19:42 +0000 2026",
+                 "name": "QuaX Tests",
+                 "screen_name": "quax_tests"
+                },
+                "follow_request_sent": false,
+                "has_graduated_access": false,
+                "id": "VXNlcjoyMDk1OTA5Mjk1OTEzMTAzMzYw",
+                "is_blue_verified": false,
+                "location": {
+                 "location": "India"
+                },
+                "media_permissions": {
+                 "can_media_tag": true
+                },
+                "notifications_settings": {
+                 "notifications_enabled": false
+                },
+                "parody_commentary_fan_label": "None",
+                "pinned_items": {},
+                "possibly_sensitive": false,
+                "privacy": {
+                 "protected": false
+                },
+                "profile_bio": {
+                 "description": "🧪 Throwaway account · QuaX parsing fixtures 🇫🇷\n  Nothing real, every post is a test case.\n  https://t.co/XbzZfYVJIK · https://t.co/Akx2T6uckh\n  Ping @jack",
+                 "entities": {
+                  "description": {
+                   "urls": [
+                    {
+                     "display_url": "github.com/Teskann/QuaX",
+                     "expanded_url": "http://github.com/Teskann/QuaX",
+                     "indices": [
+                      92,
+                      115
+                     ],
+                     "url": "https://t.co/XbzZfYVJIK"
+                    },
+                    {
+                     "display_url": "flutter.dev",
+                     "expanded_url": "https://flutter.dev",
+                     "indices": [
+                      118,
+                      141
+                     ],
+                     "url": "https://t.co/Akx2T6uckh"
+                    }
+                   ]
+                  }
+                 }
+                },
+                "profile_description_language": "en",
+                "profile_image_shape": "Circle",
+                "profile_metadata": {
+                 "profile_interstitial_type": ""
+                },
+                "profile_translation": {
+                 "translator_type": "none"
+                },
+                "relationship_counts": {
+                 "followers": 0,
+                 "following": 0
+                },
+                "relationship_perspectives": {
+                 "blocked_by": false,
+                 "blocking": false,
+                 "followed_by": false,
+                 "following": false,
+                 "live_following": false,
+                 "muting": false
+                },
+                "rest_id": "2095909295913103360",
+                "super_follow_eligible": false,
+                "super_followed_by": false,
+                "super_following": false,
+                "tweet_counts": {
+                 "media_tweets": 17,
+                 "tweets": 46
+                },
+                "verification": {
+                 "verified": false
+                },
+                "website": {
+                 "url": ""
+                }
+               }
+              }
+             }
+            }
+           },
+           "entryId": "list-2138426682721841584",
+           "sortIndex": "2138428593758273536"
+          },
+          {
+           "content": {
+            "__typename": "TimelineTimelineCursor",
+            "cursorType": "Bottom",
+            "entryType": "TimelineTimelineCursor",
+            "value": "0|2138428593758273533"
+           },
+           "entryId": "cursor-bottom-2138428593758273535",
+           "sortIndex": "2138428593758273535"
+          },
+          {
+           "content": {
+            "__typename": "TimelineTimelineCursor",
+            "cursorType": "Top",
+            "entryType": "TimelineTimelineCursor",
+            "value": "-1|2138428593758273537"
+           },
+           "entryId": "cursor-top-2138428593758273537",
+           "sortIndex": "2138428593758273537"
+          }
+         ],
+         "type": "TimelineAddEntries"
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

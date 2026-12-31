@@ -242,7 +242,7 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
       SearchTab.latest => l10n.search_tab_latest,
       SearchTab.media => l10n.media,
       SearchTab.people => l10n.search_tab_people,
-      SearchTab.lists => l10n.search_tab_lists,
+      SearchTab.lists => l10n.lists,
       SearchTab.communities => l10n.search_tab_communities,
     };
   }

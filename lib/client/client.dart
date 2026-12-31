@@ -756,6 +756,28 @@ class Twitter {
     );
   }
 
+  /// The public lists a user made or follows.
+  static Future<CursorPage<String, XList>> getUserLists(String userId, {String? cursor}) async {
+    final response = await _twitterApi.client.get(
+      Uri.https('x.com', '/i/api/graphql/7NgTA9VtTRq6Vi2Ev5lqEg/CombinedLists', {
+        'variables': jsonEncode({'userId': userId, 'count': 100, 'cursor': ?cursor}),
+        'features': jsonEncode(_timelineFeatures),
+      }),
+    );
+    return parseUserLists(jsonDecode(response.body) as Map<String, dynamic>);
+  }
+
+  static CursorPage<String, XList> parseUserLists(Map<String, dynamic> body) {
+    final timeline = body['data']?['user']?['result']?['timeline']?['timeline'];
+    final error = XApiError.fromBody(body);
+    if (timeline == null && error != null) throw error;
+
+    final instructions = _objects(timeline?['instructions']).toList();
+    final lists = _shownLists(_addedEntries(instructions).map((entry) => entry['content']?['itemContent']?['list']));
+    // X may hand a cursor even with an empty page
+    return (items: lists, nextCursor: lists.isEmpty ? null : _nextCursor(instructions));
+  }
+
   static Future<CursorPage<String, XList>> searchLists(String query, {String? cursor}) async {
     final response = await _twitterApi.client.get(_searchUri(query, 'Lists', 20, cursor));
     return parseListsSearch(jsonDecode(response.body) as Map<String, dynamic>);
@@ -766,13 +788,13 @@ class Twitter {
     final instructions =
         _objects(body['data']?['search_by_raw_query']?['search_timeline']?['timeline']?['instructions']).toList();
     return (
-      items: _moduleItems(instructions)
-          .map((item) => XList.fromResult(item['item']?['itemContent']?['list']))
-          .nonNulls
-          .toList(growable: false),
+      items: _shownLists(_moduleItems(instructions).map((item) => item['item']?['itemContent']?['list'])),
       nextCursor: _nextCursor(instructions),
     );
   }
+
+  static List<XList> _shownLists(Iterable<dynamic> results) =>
+      results.map(XList.fromResult).nonNulls.toList(growable: false);
 
   /// The items in the modules of a page, and the items the page adds to the modules of an earlier page.
   static List<Map<String, dynamic>> _moduleItems(List<Map<String, dynamic>> instructions) => [

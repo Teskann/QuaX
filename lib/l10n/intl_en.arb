@@ -537,6 +537,10 @@
       }
     }
   },
+  "lists": "Lists",
+  "@lists": {
+    "description": "Noun. Tab showing X lists, in the search results and on a profile"
+  },
   "load_media_manually": "Load media manually",
   "@load_media_manually": {},
   "load_media_manually_description": "Photos and videos won't load until you tap them, to save mobile data.",
@@ -656,6 +660,19 @@
   },
   "no_liked_posts_yet": "You haven't liked any posts yet!",
   "@no_liked_posts_yet": {},
+  "no_lists_message": "When they do, they’ll show up here.",
+  "@no_lists_message": {
+    "description": "Under no_lists_title: the lists will show up here once the account creates some"
+  },
+  "no_lists_title": "@{screenName} hasn’t created any Lists",
+  "@no_lists_title": {
+    "description": "Lists tab of a profile without any X list. Same words as on X",
+    "placeholders": {
+      "screenName": {
+        "type": "String"
+      }
+    }
+  },
   "no_members_yet": "No members yet",
   "@no_members_yet": {},
   "no_photos": "No photos",
@@ -1012,10 +1029,6 @@
   "@search_tab_communities": {},
   "search_tab_latest": "Latest",
   "@search_tab_latest": {},
-  "search_tab_lists": "Lists",
-  "@search_tab_lists": {
-    "description": "Tab of the search results that lists the X lists found"
-  },
   "search_tab_people": "People",
   "@search_tab_people": {},
   "search_tab_top": "Top",
@@ -1226,6 +1239,10 @@
   },
   "unable_to_load_the_list_of_follows": "Unable to load the list of follows",
   "@unable_to_load_the_list_of_follows": {},
+  "unable_to_load_the_lists": "Unable to load the lists",
+  "@unable_to_load_the_lists": {
+    "description": "Error shown when the X lists of a profile cannot be loaded"
+  },
   "unable_to_load_the_members": "Unable to load the members",
   "@unable_to_load_the_members": {},
   "unable_to_load_the_next_page_of_follows": "Unable to load the next page of follows",

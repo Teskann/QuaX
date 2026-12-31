@@ -48,15 +48,20 @@ void main() {
             '/media names an account, so it should be read as a profile link');
         expect(tabOf(media), ProfileTabs.media,
             reason: 'X uses /media for the media tab, so that tab should open');
+
+        final lists = parsedAs<ProfileUriInfo>(await parse('https://x.com/DogsTrust/lists'),
+            '/lists names an account, so it should be read as a profile link');
+        expect(tabOf(lists), ProfileTabs.lists,
+            reason: 'X uses /lists for the lists of an account, so that tab should open');
       });
 
       test('Should accept a sub path QuaX cannot show but open no tab', () async {
-        final profile = parsedAs<ProfileUriInfo>(await parse('https://x.com/DogsTrust/lists'),
-            '/lists is still a valid account link, so the profile should open instead of the '
+        final profile = parsedAs<ProfileUriInfo>(await parse('https://x.com/DogsTrust/highlights'),
+            '/highlights is still a valid account link, so the profile should open instead of the '
                 'link being handed to the browser');
 
         expect(tabOf(profile), isNull,
-            reason: 'There is no Lists tab in QuaX, so no tab should be preselected');
+            reason: 'There is no Highlights tab in QuaX, so no tab should be preselected');
       });
 
       test('Should ignore a slash at the end of the link', () async {
