@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show SocketException;
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -13,9 +15,12 @@ import 'package:quax/client/chrome.dart';
 import 'client_transaction_id_exception.dart';
 import 'constants.dart';
 import 'cubic_curve.dart';
+import 'import_map.dart';
 import 'interpolate.dart';
 import 'rotation.dart';
 import 'utils.dart';
+
+final _homePage = Uri.https('x.com', '/home');
 
 final _homePageHeaders = {
   'accept-language': 'en-US,en;q=0.9',
@@ -58,9 +63,13 @@ class ClientTransaction {
   /// Downloads the x.com page and the sign module the generator is built from.
   /// [fetch] lets the tests replay recorded files instead of using the network.
   static Future<({String homePageHtml, String signFileText})> fetchSources({TextFetcher fetch = _fetchText}) async {
-    final homePageHtml = await fetch(Uri.https('x.com', '/home'));
-    final signFileText = await fetch(await _findSignFileUrl(homePageHtml, fetch));
-    return (homePageHtml: homePageHtml, signFileText: signFileText);
+    try {
+      final homePageHtml = await fetch(_homePage);
+      final signFileText = await fetch(await _findSignFileUrl(homePageHtml, fetch));
+      return (homePageHtml: homePageHtml, signFileText: signFileText);
+    } catch (error, stackTrace) {
+      _fail("Couldn't download what signs the requests", error, stackTrace);
+    }
   }
 
   /// Builds the generator from an already fetched x.com page and sign module.
@@ -87,13 +96,8 @@ class ClientTransaction {
         randomKeyword: randomKeyword,
         randomNumber: randomNumber,
       );
-    } on ClientTransactionIdException {
-      rethrow;
     } catch (error, stackTrace) {
-      Error.throwWithStackTrace(
-        ClientTransactionIdException("Couldn't read the page and the sign module: $error"),
-        stackTrace,
-      );
+      _fail("Couldn't read the page and the sign module", error, stackTrace);
     }
   }
 
@@ -145,8 +149,6 @@ class ClientTransaction {
 
   static List<int> _getKeyBytes(String key) => base64.decode(key).toList();
 
-  /// An error page (e.g. a 503) is not a change in how X signs requests, so it
-  /// must not end up as a [ClientTransactionIdException].
   static Future<String> _fetchText(Uri uri) async {
     final response = await http.get(uri, headers: _homePageHeaders);
     if (response.statusCode < 200 || response.statusCode >= 300) throw HttpException(response);
@@ -154,27 +156,46 @@ class ClientTransaction {
   }
 
   static Future<Uri> _findSignFileUrl(String homePageHtml, TextFetcher fetch) async {
-    final entryUrl = _resolveImport(Uri.https('x.com', '/'), homePageHtml, entryScriptRegex, 'entry script');
-    final entryText = await fetch(entryUrl);
-    final imports = staticImportRegex.allMatches(entryText).map((match) => entryUrl.resolve(match.group(1)!));
-    return _findSignFileImportedBy(imports, fetch);
+    final importMap = ImportMap.ofPage(_homePage, homePageHtml);
+    final entry = entryScriptRegex.firstMatch(homePageHtml)?.group(1);
+    if (entry == null) throw const ClientTransactionIdException("Couldn't find the entry script");
+    return _findSignFileFrom(importMap.resolve(_homePage, entry), importMap, fetch);
   }
 
-  /// X names its modules by a hash only, so the module importing the sign
-  /// module is the first one, among those of the entry script, that does.
-  static Future<Uri> _findSignFileImportedBy(Iterable<Uri> modules, TextFetcher fetch) async {
-    for (final module in modules) {
-      final match = signFileRegex.firstMatch(await fetch(module));
-      if (match != null) return module.resolve(match.group(1)!);
+  /// X names its modules by a hash only, so this reads the modules [entry] loads, the closest first,
+  /// until one imports the sign module. A module that fails to load may not be on the way to it.
+  static Future<Uri> _findSignFileFrom(Uri entry, ImportMap importMap, TextFetcher fetch) async {
+    final modules = {entry};
+    final failures = <Uri, Object>{};
+    for (var i = 0; i < modules.length; i++) {
+      final module = modules.elementAt(i);
+      final String text;
+      try {
+        text = await fetch(module);
+      } catch (error) {
+        failures[module] = error;
+        continue;
+      }
+      final signFile = signFileRegex.firstMatch(text)?.group(1);
+      if (signFile != null) return importMap.resolve(module, signFile);
+      modules.addAll(staticImportRegex.allMatches(text).map((match) => importMap.resolve(module, match.group(1)!)));
     }
-    throw const ClientTransactionIdException("Couldn't find the sign module");
+    throw ClientTransactionIdException(
+      ["Couldn't find the sign module", for (final MapEntry(:key, :value) in failures.entries) '$key: ${_brief(value)}']
+          .join('\n'),
+      cause: failures.values.where(_isConnectionFailure).firstOrNull ?? failures.values.firstOrNull,
+    );
   }
 
-  static Uri _resolveImport(Uri base, String text, RegExp regex, String what) {
-    final match = regex.firstMatch(text);
-    if (match == null) throw ClientTransactionIdException("Couldn't find the $what");
-    return base.resolve(match.group(1)!);
-  }
+  /// Leaves out the web page that comes with an error of X.
+  static String _brief(Object error) => error is HttpException ? 'HTTP ${error.statusCode}' : '$error';
+
+  static bool _isConnectionFailure(Object error) => error is SocketException || error is TimeoutException;
+
+  static Never _fail(String what, Object error, StackTrace stackTrace) => Error.throwWithStackTrace(
+    error is ClientTransactionIdException ? error : ClientTransactionIdException('$what: $error', cause: error),
+    stackTrace,
+  );
 
   static List<List<int>> _get2dArray(
       List<int> keyBytes, html_dom.Document doc) {

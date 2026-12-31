@@ -38,6 +38,8 @@ final _recordedScripts = RegExp(r'^https://abs\.twimg\.com/.*\.js$');
 
 final _entryScript = RegExp(r'/entry-client[\w-]*\.js$');
 
+final _importMap = RegExp(r'<script type="importmap"[^>]*>(.*?)</script>', dotAll: true);
+
 final _staticImport = RegExp(r'''from\s*["'](\.[./\w-]*\.js)["']''');
 
 /// The sign module reads its key bytes as hexadecimal numbers, e.g. `(t[39],16)`.
@@ -98,19 +100,44 @@ Future<_Sources> _recordInChrome() async {
 bool _isSignModule(String url, String text) => url != _homePage && _signModuleCode.hasMatch(text);
 
 /// The files the app may read to reach the sign module: the page, the entry
-/// script, every module the entry script imports, and the sign module with the
-/// modules it imports, which Chrome needs to run it.
+/// script and the sign module, with every module they load, directly or not.
 Map<String, String> _onTheWayToSignModule(Map<String, String> files) {
-  final entries = files.keys.where(_entryScript.hasMatch).toList();
-  final signModules = files.keys.where((url) => _isSignModule(url, files[url]!)).toList();
+  final redirects = _redirectsOf(files[_homePage] ?? '');
+  Iterable<String> importsOf(String module) => _staticImport
+      .allMatches(files[module]!)
+      .map((match) => Uri.parse(module).resolve(match.group(1)!).toString())
+      .map((url) => redirects[url] ?? url)
+      .where(files.containsKey);
+  Set<String> closureOf(Set<String> modules) {
+    final all = {...modules, ...modules.expand(importsOf)};
+    return all.length == modules.length ? all : closureOf(all);
+  }
+
+  final entries = files.keys.where(_entryScript.hasMatch);
+  final signModules = files.keys.where((url) => _isSignModule(url, files[url]!));
   return {
-    for (final url in {_homePage, ...entries, ..._importsOf(entries, files), ...signModules, ..._importsOf(signModules, files)})
-      if (files[url] != null) url: files[url]!,
+    _homePage: ?files[_homePage],
+    for (final url in closureOf({...entries, ...signModules})) url: files[url]!,
   };
 }
 
-Iterable<String> _importsOf(Iterable<String> modules, Map<String, String> files) => modules.expand((module) =>
-    _staticImport.allMatches(files[module]!).map((match) => Uri.parse(module).resolve(match.group(1)!).toString()));
+/// The files Chrome loads in place of those the modules name, as the import map of the page tells it.
+/// Chrome ignores a malformed map.
+Map<String, String> _redirectsOf(String html) {
+  final importMap = _importMap.firstMatch(html)?.group(1);
+  if (importMap == null) return const {};
+  try {
+    return switch (jsonDecode(importMap)) {
+      {'imports': final Map<String, dynamic> imports} => {
+        for (final MapEntry(:key, :value) in imports.entries)
+          if (value is String) key: value,
+      },
+      _ => const {},
+    };
+  } on FormatException {
+    return const {};
+  }
+}
 
 /// The sign module is imported lazily, a moment after the page itself.
 Future<void> _waitFor(bool Function() condition) async {
@@ -160,13 +187,17 @@ Future<void> _recordSignedIds(String homePageHtml, Map<String, String> scripts, 
 
 /// Serves the recorded scripts side by side, as the sign module imports others.
 Future<List<String>> _signInChrome(String html, Map<String, String> scripts, String signModule, int nowMs) async {
+  String pathOf(String url) => '/${Uri.parse(url).pathSegments.last}';
+  final importMap = jsonEncode({
+    'imports': _redirectsOf(html).map((from, to) => MapEntry(pathOf(from), pathOf(to))),
+  });
   final browser = await puppeteer.launch(executablePath: installedChrome());
   try {
     final page = await browser.newPage();
     await page.setRequestInterception(true);
     page.onRequest.listen((request) {
       final script = scripts[Uri.parse(request.url).pathSegments.lastOrNull];
-      request.respond(contentType: script == null ? 'text/html' : 'text/javascript', body: script ?? '');
+      request.respond(contentType: script == null ? 'text/html' : 'text/javascript', body: script ?? '<script type="importmap">$importMap</script>');
     });
     await page.goto('$_origin/');
     final ids = await page.evaluate<List<dynamic>>(_signInPage, args: [
