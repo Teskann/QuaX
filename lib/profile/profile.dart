@@ -8,10 +8,12 @@ import 'package:quax/ui/pills.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/profile/_lists.dart';
 import 'package:quax/profile/_media_grid.dart';
 import 'package:quax/profile/_saved.dart';
 import 'package:quax/profile/_tweets.dart';
 import 'package:quax/profile/profile_skeleton.dart';
+import 'package:quax/ui/kept_alive.dart';
 import 'package:quax/ui/page_tab_bar.dart';
 import 'package:quax/profile/profile_model.dart';
 import 'package:quax/search/search.dart';
@@ -43,6 +45,7 @@ final List<NavigationTab> profileTabs = [
   NavigationTab(ProfileTabs.photos, (c) => L10n.of(c).photos),
   NavigationTab(ProfileTabs.media, (c) => L10n.of(c).videos),
   NavigationTab(ProfileTabs.saved, (c) => L10n.of(c).saved),
+  NavigationTab(ProfileTabs.lists, (c) => L10n.of(c).lists),
 ];
 
 class ProfileScreenArguments {
@@ -227,6 +230,8 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
     ProfileTabs.photos => _media(MediaKind.photos),
     ProfileTabs.media => _media(MediaKind.videos),
     ProfileTabs.saved => _unlessSensitive(ProfileSaved(user: widget.profile.user)),
+    // Lists hold no post, so there is nothing to hide
+    ProfileTabs.lists => KeptAlive(child: ProfileLists(user: widget.profile.user)),
   };
 
   Widget _posts({required bool includeReplies}) => _postsOrProtected(ProfileTweets(

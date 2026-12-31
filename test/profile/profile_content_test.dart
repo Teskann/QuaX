@@ -20,7 +20,6 @@ import '../tweet/pump_tweets.dart';
 import '../ui/fake_images.dart';
 import 'pump_profile.dart';
 
-const quaxTests2Id = '2095914123905118211';
 const osemkaId = '3864149734';
 const subscribersOnly = 'Post reserved for subscribers of @Osemka8';
 

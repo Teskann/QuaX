@@ -23,7 +23,7 @@ class XList {
   /// Reads a ListByRestId body. Null when X sent no list.
   static XList? fromGraphql(Map<String, dynamic> body) => fromResult(body['data']?['list']);
 
-  /// Reads the list of a ListByRestId body or of a search result. Null when it has no id.
+  /// Reads a list of a ListByRestId body, of a search or of a profile. Null when it has no id.
   static XList? fromResult(dynamic result) {
     if (result is! Map<String, dynamic>) return null;
     final id = result['id_str'] as String?;
