@@ -12,17 +12,20 @@ import 'package:quax/database/entities.dart';
 import 'package:quax/database/repository.dart';
 import 'package:quax/group/feed_cache.dart';
 import 'package:quax/group/group_model.dart';
+import 'package:quax/group/refresh/shown_feed_id.dart';
 import 'package:quax/import_data_model.dart';
 import 'package:quax/saved/liked_tweet_model.dart';
 import 'package:quax/saved/saved_tweet_folder_model.dart';
 import 'package:quax/saved/saved_tweet_model.dart';
 import 'package:quax/settings/_data.dart';
+import 'package:quax/settings/backup_part.dart';
+import 'package:quax/settings/import_screen.dart';
 import 'package:quax/settings/encrypted_accounts.dart';
 import 'package:quax/subscriptions/users_model.dart';
 
 import '../client/fresh_accounts.dart';
 import '../group/open_feed.dart';
-import '../subscriptions/fixtures.dart' show pumpUntilFound, pumpUntilGone;
+import '../subscriptions/fixtures.dart' show account, pumpUntilFound, pumpUntilGone;
 import '../ui/pump_app.dart';
 
 File backupFile(
@@ -30,6 +33,7 @@ File backupFile(
         List<Subscription>? subscriptions,
         List<SubscriptionGroup>? groups,
         List<SavedTweet>? tweets,
+        List<SavedTweetFolder>? folders,
         List<Account>? plainAccounts,
         Map<String, dynamic>? encryptedAccounts}) =>
     File('${Directory.systemTemp.createTempSync('quax-backup').path}/backup.json')
@@ -41,13 +45,26 @@ File backupFile(
             subscriptionGroups: groups,
             subscriptionGroupMembers: null,
             tweets: tweets,
-            savedTweetFolders: null,
+            savedTweetFolders: folders,
             likedTweets: null,
             plainAccounts: plainAccounts,
             encryptedAccounts: encryptedAccounts,
           ).toJson(),
         ),
       );
+
+Future<void> importFromFile(BuildContext context, File file, [ImportModes modes = const {}]) =>
+    restoreBackup(context, SettingsData.fromJson(jsonDecode(file.readAsStringSync())), modes);
+
+Future<List<Object?>> _column(String table, String column) async =>
+    [for (final row in await (await Repository.writable()).query(table, orderBy: column)) row[column]];
+
+/// Makes the user pick [file] in the file picker.
+void _mockPickedFile(WidgetTester tester, File file) {
+  const dialog = MethodChannel('flutter_file_dialog');
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(dialog, (_) async => file.path);
+  addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(dialog, null));
+}
 
 /// Pumps [body] under the models a restore reloads, and gives them to [onModels] as they are created.
 Future<void> pumpRestorer(WidgetTester tester, Widget body,
@@ -290,9 +307,7 @@ void main() {
   testWidgets('Should say when the picked file cannot be imported', (tester) async {
     final notABackup = File('${Directory.systemTemp.createTempSync('quax-backup').path}/photo.json')
       ..writeAsStringSync('not a backup');
-    const dialog = MethodChannel('flutter_file_dialog');
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(dialog, (_) async => notABackup.path);
-    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(dialog, null));
+    _mockPickedFile(tester, notABackup);
     await pumpRestorer(tester, const SettingsDataFragment());
 
     await tester.tap(find.text('Import'));
@@ -300,5 +315,113 @@ void main() {
 
     expect(find.text('Unable to import'), findsOneWidget,
         reason: 'Without a message, the user would think that the backup was restored');
+  });
+
+  group('Importing on a phone that already has data', () {
+    SubscriptionGroup group(String id) => SubscriptionGroup(
+        id: id, name: id, icon: defaultGroupIcon, color: null, numberOfMembers: 0, createdAt: DateTime(2026));
+    final search = SearchSubscription(id: followingFeedId, createdAt: DateTime(2026));
+    final onPhone = backupFile(
+      subscriptions: [account('cats'), search],
+      groups: [group('pets')],
+      tweets: [SavedTweet(id: 'post', user: 'cats', content: '{}', folderId: 'reading', savedAt: DateTime(2026))],
+      folders: [SavedTweetFolder(id: 'reading', name: 'Reading', position: 0, createdAt: DateTime(2026))],
+    );
+
+    Future<BuildContext> pumpPhone(WidgetTester tester, [Widget body = const SizedBox()]) async {
+      await pumpRestorer(tester, body);
+      final context = tester.element(find.byWidget(body));
+      await tester.runAsync(() => importFromFile(context, onPhone));
+      if (context.mounted) ScaffoldMessenger.of(context).clearSnackBars();
+      await tester.pumpAndSettle();
+      return context;
+    }
+
+    testWidgets('Should skip, merge or replace each part as the user chose', (tester) async {
+      final context = await pumpPhone(tester);
+      final backup = backupFile(
+          settings: {optionLocale: 'de'}, subscriptions: [account('dogs')], groups: [group('zoo')], folders: []);
+
+      await tester.runAsync(() async {
+        await importFromFile(context, backup, {
+          BackupPart.settings: ImportMode.skip,
+          BackupPart.subscriptions: ImportMode.merge,
+          BackupPart.groups: ImportMode.replace,
+        });
+
+        expect(await _column(tableSubscription, 'id'), unorderedEquals([account('cats').id, account('dogs').id]),
+            reason: 'The merged subscription should join the one on the phone');
+        expect(await _column(tableSubscriptionGroup, 'id'), [followingFeedId, 'zoo'],
+            reason: 'The groups should be those of the backup, and the main feed should stay');
+      });
+      if (!context.mounted) return;
+      expect(PrefService.of(context, listen: false).get<String>(optionLocale), isNot('de'),
+          reason: 'The skipped settings should stay as they were');
+    });
+
+    testWidgets('Should replace the subscriptions, except the kinds an old backup does not know', (tester) async {
+      final context = await pumpPhone(tester);
+      final oldBackup = SettingsData.fromJson({'subscriptions': <Object>[]});
+
+      await tester.runAsync(() async {
+        await restoreBackup(context, oldBackup, {BackupPart.subscriptions: ImportMode.replace});
+        expect(await _column(tableSubscription, 'id'), isEmpty, reason: 'The backup holds no account');
+        expect(await _column(tableSearchSubscription, 'id'), [search.id],
+            reason: 'The backup says nothing of the searches, so they should not be lost');
+
+        if (!context.mounted) return;
+        await importFromFile(context, backupFile(subscriptions: []), {BackupPart.subscriptions: ImportMode.replace});
+        expect(await _column(tableSearchSubscription, 'id'), isEmpty,
+            reason: 'The backup holds no search, even one with the id of the main feed');
+      });
+    });
+
+    testWidgets('Should take the saved posts out of a folder that is gone', (tester) async {
+      final context = await pumpPhone(tester);
+
+      await tester.runAsync(() async {
+        await importFromFile(context, backupFile(folders: []), {BackupPart.savedFolders: ImportMode.replace});
+
+        expect(await _column(tableSavedTweet, 'folder_id'), [null],
+            reason: 'The post should show with those that have no folder');
+      });
+    });
+
+    testWidgets('Should keep the folder of a post merged before the folders', (tester) async {
+      final context = await pumpPhone(tester);
+      final post = SavedTweet(id: 'post', user: 'cats', content: '{}', folderId: 'work', savedAt: DateTime(2026));
+
+      await tester.runAsync(() async {
+        await importFromFile(context, backupFile(tweets: [post]));
+
+        expect(await _column(tableSavedTweet, 'folder_id'), ['work'],
+            reason: 'The folders can come later, from another backup');
+      });
+    });
+
+    testWidgets('Should import what the page says, and nothing when the user goes back', (tester) async {
+      _mockPickedFile(tester, backupFile(subscriptions: [account('dogs')]));
+      await pumpPhone(tester, const SettingsDataFragment());
+      Future<List<Object?>> subscriptions() async =>
+          (await tester.runAsync(() => _column(tableSubscription, 'id')))!;
+
+      await tester.tap(find.text('Import'));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(await subscriptions(), [account('cats').id], reason: 'Going back should leave the phone as it was');
+
+      await tester.tap(find.text('Import'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull,
+          reason: 'There is nothing to import when everything is skipped');
+      await tester.tap(find.text('Replace'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Import'));
+      await pumpUntilFound(tester, find.text('Data imported successfully'));
+      expect(await subscriptions(), [account('dogs').id], reason: 'The subscriptions should be those of the backup');
+    });
   });
 }
