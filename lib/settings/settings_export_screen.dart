@@ -11,6 +11,7 @@ import 'package:quax/saved/saved_tweet_folder_model.dart';
 import 'package:quax/saved/saved_tweet_model.dart';
 import 'package:quax/settings/_backup_password_dialogs.dart';
 import 'package:quax/settings/_data.dart';
+import 'package:quax/settings/backup_part.dart';
 import 'package:quax/subscriptions/users_model.dart';
 import 'package:intl/intl.dart';
 import 'package:pref/pref.dart';
@@ -25,21 +26,18 @@ class SettingsExportScreen extends StatefulWidget {
   State<SettingsExportScreen> createState() => _SettingsExportScreenState();
 }
 
-/// The parts of a backup the user can pick.
-enum _Part { settings, subscriptions, groups, groupMembers, savedPosts, savedFolders, likedPosts, accounts }
-
 class _SettingsExportScreenState extends State<SettingsExportScreen> {
-  Set<_Part> _picked = const {};
+  Set<BackupPart> _picked = const {};
 
   /// The members of the groups mean nothing without the groups and the subscriptions they link.
-  bool get _canPickMembers => _picked.containsAll(const {_Part.subscriptions, _Part.groups});
+  bool get _canPickMembers => _picked.containsAll(const {BackupPart.subscriptions, BackupPart.groups});
 
-  void _toggle(_Part part) => setState(() {
+  void _toggle(BackupPart part) => setState(() {
     _picked = _picked.contains(part) ? _picked.difference({part}) : {..._picked, part};
-    if (!_canPickMembers) _picked = _picked.difference({_Part.groupMembers});
+    if (!_canPickMembers) _picked = _picked.difference({BackupPart.groupMembers});
   });
 
-  T? _ifPicked<T>(_Part part, T value) => _picked.contains(part) ? value : null;
+  T? _ifPicked<T>(BackupPart part, T value) => _picked.contains(part) ? value : null;
 
   Future<void> _export() async {
     final groups = context.read<GroupsModel>();
@@ -49,7 +47,7 @@ class _SettingsExportScreenState extends State<SettingsExportScreen> {
     final savedPosts = context.read<SavedTweetModel>();
     final prefs = PrefService.of(context, listen: false);
 
-    final accounts = _picked.contains(_Part.accounts) ? await encryptAccountsToExport(context) : (encrypted: null);
+    final accounts = _picked.contains(BackupPart.accounts) ? await encryptAccountsToExport(context) : (encrypted: null);
     if (accounts == null) return;
 
     await groups.reloadGroups();
@@ -71,13 +69,13 @@ class _SettingsExportScreenState extends State<SettingsExportScreen> {
 
     await _save(
       SettingsData(
-        settings: _ifPicked(_Part.settings, prefs.toMap()),
-        subscriptions: _ifPicked(_Part.subscriptions, subscriptions.state),
-        subscriptionGroups: _ifPicked(_Part.groups, groups.state),
-        subscriptionGroupMembers: _picked.contains(_Part.groupMembers) ? await groups.listGroupMembers() : null,
-        tweets: _ifPicked(_Part.savedPosts, savedPosts.state),
-        savedTweetFolders: _ifPicked(_Part.savedFolders, folders.state),
-        likedTweets: _ifPicked(_Part.likedPosts, likedPosts.state),
+        settings: _ifPicked(BackupPart.settings, prefs.toMap()),
+        subscriptions: _ifPicked(BackupPart.subscriptions, subscriptions.state),
+        subscriptionGroups: _ifPicked(BackupPart.groups, groups.state),
+        subscriptionGroupMembers: _picked.contains(BackupPart.groupMembers) ? await groups.listGroupMembers() : null,
+        tweets: _ifPicked(BackupPart.savedPosts, savedPosts.state),
+        savedTweetFolders: _ifPicked(BackupPart.savedFolders, folders.state),
+        likedTweets: _ifPicked(BackupPart.likedPosts, likedPosts.state),
         plainAccounts: null,
         encryptedAccounts: accounts.encrypted,
       ),
@@ -95,23 +93,12 @@ class _SettingsExportScreenState extends State<SettingsExportScreen> {
     );
   }
 
-  String _title(L10n l10n, _Part part) => switch (part) {
-    _Part.settings => l10n.settings,
-    _Part.subscriptions => l10n.subscriptions,
-    _Part.groups => l10n.groups,
-    _Part.groupMembers => l10n.export_subscription_group_members,
-    _Part.savedPosts => l10n.export_tweets,
-    _Part.savedFolders => l10n.export_saved_folders,
-    _Part.likedPosts => l10n.export_liked_posts,
-    _Part.accounts => l10n.export_accounts,
-  };
-
-  Widget _row(L10n l10n, _Part part) => CheckboxListTile(
+  Widget _row(L10n l10n, BackupPart part) => CheckboxListTile(
     contentPadding: checkboxRowPadding,
-    title: Text(_title(l10n, part), style: rowTitleStyle),
-    subtitle: part == _Part.accounts ? Text(l10n.export_accounts_details) : null,
+    title: Text(part.title(l10n), style: rowTitleStyle),
+    subtitle: part == BackupPart.accounts ? Text(l10n.export_accounts_details) : null,
     value: _picked.contains(part),
-    onChanged: part == _Part.groupMembers && !_canPickMembers ? null : (_) => _toggle(part),
+    onChanged: part == BackupPart.groupMembers && !_canPickMembers ? null : (_) => _toggle(part),
   );
 
   @override
@@ -122,7 +109,7 @@ class _SettingsExportScreenState extends State<SettingsExportScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Expanded(child: ListView(children: [for (final part in _Part.values) _row(l10n, part)])),
+            Expanded(child: ListView(children: [for (final part in BackupPart.values) _row(l10n, part)])),
             Padding(
               padding: const EdgeInsets.all(16),
               child: StackedButtons(

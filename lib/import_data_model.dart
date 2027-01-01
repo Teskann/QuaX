@@ -1,16 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/database/repository.dart';
+import 'package:quax/group/refresh/shown_feed_id.dart';
+import 'package:quax/subscriptions/subscription_kind.dart';
 import 'package:logging/logging.dart';
 import 'package:sqflite/sqflite.dart';
 
 class ImportDataModel extends ChangeNotifier {
   static final log = Logger('HomeModel');
 
-  Future importData(Map<String, List<ToMappable>> data) async {
+  /// Adds [data] to the tables it is keyed by, after emptying the [replacedTables].
+  Future importData(Map<String, List<ToMappable>> data, {Set<String> replacedTables = const {}}) async {
     var database = await Repository.writable();
 
     var batch = database.batch();
+
+    for (final table in replacedTables) {
+      // The main feed is never in a backup
+      final isGroups = table == tableSubscriptionGroup;
+      batch.delete(table, where: isGroups ? 'id != ?' : null, whereArgs: isGroups ? [followingFeedId] : null);
+    }
 
     for (var pair in data.entries) {
       for (var datum in pair.value) {
@@ -26,7 +35,20 @@ class ImportDataModel extends ChangeNotifier {
       log.info('Imported data into ${pair.key}');
     }
 
+    if (replacedTables.isNotEmpty) _deleteBrokenLinks(batch);
+
     await batch.commit();
+  }
+
+  /// Takes the subscriptions that are gone out of the groups, and the saved posts out of the folders that are gone.
+  void _deleteBrokenLinks(Batch batch) {
+    batch.delete(tableSubscriptionGroupMember, where: 'group_id NOT IN (SELECT id FROM $tableSubscriptionGroup)');
+    for (final kind in SubscriptionKind.values) {
+      batch.delete(tableSubscriptionGroupMember,
+          where: 'kind = ? AND profile_id NOT IN (SELECT id FROM ${kind.table})', whereArgs: [kind.name]);
+    }
+    batch.update(tableSavedTweet, {'folder_id': null},
+        where: 'folder_id NOT IN (SELECT id FROM $tableSavedTweetFolder)');
   }
 
   // A group already there keeps what a backup does not hold, such as the position in its feed

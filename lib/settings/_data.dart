@@ -15,6 +15,8 @@ import 'package:quax/saved/saved_tweet_folder_model.dart';
 import 'package:quax/saved/saved_tweet_model.dart';
 import 'package:quax/settings/_backup_password_dialogs.dart';
 import 'package:quax/settings/_settings_block.dart';
+import 'package:quax/settings/backup_part.dart';
+import 'package:quax/settings/import_screen.dart';
 import 'package:quax/settings/media_quality_migration.dart';
 import 'package:quax/subscriptions/subscription_filters.dart';
 import 'package:quax/subscriptions/subscription_kind.dart';
@@ -23,7 +25,7 @@ import 'package:logging/logging.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 
-final _log = Logger('importFromFile');
+final _log = Logger('importBackup');
 
 // jsonDecode gives back List<dynamic>, which PrefService silently refuses to store
 Map<String, dynamic>? _settingsFromJson(Map<String, dynamic>? settings) =>
@@ -32,6 +34,8 @@ Map<String, dynamic>? _settingsFromJson(Map<String, dynamic>? settings) =>
 class SettingsData {
   final Map<String, dynamic>? settings;
   final List<Subscription>? subscriptions;
+  // A backup older than a kind has no list for it
+  final List<SubscriptionKind> subscriptionKinds;
   final List<SubscriptionGroup>? subscriptionGroups;
   final List<SubscriptionGroupMember>? subscriptionGroupMembers;
   final List<SavedTweet>? tweets;
@@ -44,6 +48,7 @@ class SettingsData {
   SettingsData(
       {required this.settings,
       required this.subscriptions,
+      this.subscriptionKinds = SubscriptionKind.values,
       required this.subscriptionGroups,
       required this.subscriptionGroupMembers,
       required this.tweets,
@@ -56,6 +61,7 @@ class SettingsData {
     return SettingsData(
         settings: _settingsFromJson(json['settings']),
         subscriptions: _subscriptionsFromJson(json),
+        subscriptionKinds: _kindsIn(json),
         subscriptionGroups: json['subscriptionGroups'] != null
             ? List.from(json['subscriptionGroups']).map((e) => SubscriptionGroup.fromMap(e)).toList()
             : null,
@@ -89,26 +95,40 @@ class SettingsData {
     };
   }
 
+  /// The members of the groups come with the groups.
+  List<BackupPart> get parts => [
+        if (settings != null) BackupPart.settings,
+        if (subscriptions != null) BackupPart.subscriptions,
+        if (subscriptionGroups != null) BackupPart.groups,
+        if (tweets != null) BackupPart.savedPosts,
+        if (savedTweetFolders != null) BackupPart.savedFolders,
+        if (likedTweets != null) BackupPart.likedPosts,
+        if (plainAccounts != null || encryptedAccounts != null) BackupPart.accounts,
+      ];
+
   List<Subscription>? _subscriptions(SubscriptionKind kind) {
     final all = subscriptions;
     return all == null ? null : subscriptionsOfKind(all, kind);
   }
 }
 
+List<SubscriptionKind> _kindsIn(Map<String, dynamic> json) =>
+    SubscriptionKind.values.where((kind) => json[kind.backupKey] != null).toList();
+
 /// Reads the subscriptions of a backup, where each kind has its own list. Null when there is none.
 List<Subscription>? _subscriptionsFromJson(Map<String, dynamic> json) {
-  final kinds = SubscriptionKind.values.where((kind) => json[kind.backupKey] != null).toList();
+  final kinds = _kindsIn(json);
   if (kinds.isEmpty) {
     return null;
   }
   return kinds.expand((kind) => List.from(json[kind.backupKey]).map((e) => kind.fromRow(e))).toList();
 }
 
+/// Imports the parts of [data] as [modes] says, and merges those it leaves out.
+///
 /// The page that called it can rebuild or close before it ends, so it reads all it needs from [context] first.
 @visibleForTesting
-Future<void> importFromFile(BuildContext context, File file) async {
-  var content = jsonDecode(file.readAsStringSync());
-
+Future<void> restoreBackup(BuildContext context, SettingsData data, ImportModes modes) async {
   var importModel = context.read<ImportDataModel>();
   var groupModel = context.read<GroupsModel>();
   var subscriptionsModel = context.read<SubscriptionsModel>();
@@ -119,12 +139,12 @@ Future<void> importFromFile(BuildContext context, File file) async {
   var l10n = L10n.of(context);
   var prefs = PrefService.of(context);
 
-  var data = SettingsData.fromJson(content);
-
-  await _restoreAccounts(context, data);
+  if (modes[BackupPart.accounts] != ImportMode.skip) {
+    await _restoreAccounts(context, data);
+  }
 
   var settings = data.settings;
-  if (settings != null) {
+  if (settings != null && modes[BackupPart.settings] != ImportMode.skip) {
     // Restored, it would let the home page replace the onboarding before the rest of the backup is written
     await prefs.fromMap({
       // An older backup does not say that it was made before the media quality was split
@@ -134,41 +154,27 @@ Future<void> importFromFile(BuildContext context, File file) async {
     await migrateMediaQualityPrefs(prefs);
   }
 
-  var dataToImport = <String, List<ToMappable>>{};
-
-  var subscriptions = data.subscriptions;
-  if (subscriptions != null) {
-    for (final kind in SubscriptionKind.values) {
-      dataToImport[kind.table] = subscriptionsOfKind(subscriptions, kind);
-    }
+  final dataToImport = <String, List<ToMappable>>{};
+  final replacedTables = <String>{};
+  void import(BackupPart part, String table, List<ToMappable>? rows) {
+    if (rows == null || modes[part] == ImportMode.skip) return;
+    dataToImport[table] = rows;
+    if (modes[part] == ImportMode.replace) replacedTables.add(table);
   }
 
-  var subscriptionGroups = data.subscriptionGroups;
-  if (subscriptionGroups != null) {
-    dataToImport[tableSubscriptionGroup] = subscriptionGroups;
+  final subscriptions = data.subscriptions ?? [];
+  final members = data.subscriptionGroupMembers;
+  for (final kind in data.subscriptionKinds) {
+    import(BackupPart.subscriptions, kind.table, subscriptionsOfKind(subscriptions, kind));
   }
+  import(BackupPart.groups, tableSubscriptionGroup, data.subscriptionGroups);
+  import(BackupPart.groups, tableSubscriptionGroupMember,
+      members == null ? null : membersWithKinds(members, subscriptions));
+  import(BackupPart.savedPosts, tableSavedTweet, data.tweets);
+  import(BackupPart.savedFolders, tableSavedTweetFolder, data.savedTweetFolders);
+  import(BackupPart.likedPosts, tableLikedTweet, data.likedTweets);
 
-  var subscriptionGroupMembers = data.subscriptionGroupMembers;
-  if (subscriptionGroupMembers != null) {
-    dataToImport[tableSubscriptionGroupMember] = membersWithKinds(subscriptionGroupMembers, data.subscriptions ?? []);
-  }
-
-  var tweets = data.tweets;
-  if (tweets != null) {
-    dataToImport[tableSavedTweet] = tweets;
-  }
-
-  var savedTweetFolders = data.savedTweetFolders;
-  if (savedTweetFolders != null) {
-    dataToImport[tableSavedTweetFolder] = savedTweetFolders;
-  }
-
-  var likedTweets = data.likedTweets;
-  if (likedTweets != null) {
-    dataToImport[tableLikedTweet] = likedTweets;
-  }
-
-  await importModel.importData(dataToImport);
+  await importModel.importData(dataToImport, replacedTables: replacedTables);
   await groupModel.reloadGroups();
   await subscriptionsModel.reloadSubscriptions();
   await savedTweetFolderModel.listFolders();
@@ -200,7 +206,16 @@ Future<bool> importBackup(BuildContext context) async {
   if (path == null || !context.mounted) {
     return false;
   }
-  await importFromFile(context, File(path));
+  final data = SettingsData.fromJson(jsonDecode(File(path).readAsStringSync()));
+  if (data.parts.isEmpty) {
+    throw const FormatException('Nothing to import in this file');
+  }
+  final modes = await Navigator.push<ImportModes>(
+      context, MaterialPageRoute(builder: (_) => ImportScreen(parts: data.parts)));
+  if (modes == null || !context.mounted) {
+    return false;
+  }
+  await restoreBackup(context, data, modes);
   return true;
 }
 

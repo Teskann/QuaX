@@ -135,6 +135,8 @@ Accounts hold the authentication cookies, so they are not in SQLite: `accounts.d
 
 Exported backups hold the accounts under `encryptedAccounts` (`settings/encrypted_accounts.dart`): Argon2id derives a key from a password the user picks, and AES-256-GCM encrypts them. The file states its Argon2id settings, so they can change without breaking older backups, and the import caps them, as anyone can hand over a backup. Backups made before hold them in clear under `accounts`.
 
+An import first opens `ImportScreen`, where the user picks an `ImportMode` for each part of the backup: skip, merge or replace. Nothing is written before.
+
 ### Look
 
 `ui/app_theme.dart` builds the light, dark and true black themes: neutral grays, plus one accent the user picks (`ui/theme_color_picker.dart`). Widgets take their colors from `Theme.of(context).colorScheme` and never check which theme is on.
