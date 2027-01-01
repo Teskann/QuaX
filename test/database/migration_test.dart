@@ -229,4 +229,31 @@ void main() {
           reason: 'A chunk without a row has never been loaded, and goes first');
     });
   });
+
+  group('Version 36', () {
+    test('Should keep the saved posts and the folder each was in', () async {
+      final database = await databaseAt(35);
+      final filed = {'id': 'filed', 'content': '{"a":1}', 'user_id': 'dogs', 'saved_at': '2026-12-20 10:00:00'};
+      final unfiled = {'id': 'unfiled', 'content': '{}', 'user_id': null, 'saved_at': '2026-12-19 08:00:00'};
+      await database.insert(tableSavedTweet, {...filed, 'folder_id': 'reading'});
+      await database.insert(tableSavedTweet, {...unfiled, 'folder_id': null});
+
+      await migrate(database, 35, 36);
+
+      expect(await database.query(tableSavedTweet, orderBy: 'id'), [filed, unfiled],
+          reason: 'No saved post should be lost nor changed by the update');
+      expect(await database.query(tableSavedTweetFolderMember), [
+        {'folder_id': 'reading', 'tweet_id': 'filed'},
+      ], reason: 'A post should stay in its folder, and a post without folder should stay unfiled');
+    });
+
+    test('Should still date the posts saved after the update', () async {
+      final database = await databaseAt(36);
+
+      await database.insert(tableSavedTweet, {'id': 'new', 'content': '{}'});
+
+      expect((await database.query(tableSavedTweet)).single['saved_at'], isNotNull,
+          reason: 'The saved posts are listed by the date they were saved');
+    });
+  });
 }

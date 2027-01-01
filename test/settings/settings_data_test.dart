@@ -37,7 +37,7 @@ void main() {
               includeRetweets: false)
         ],
         subscriptionGroupMembers: [SubscriptionGroupMember(group: 'g1', profile: '1', kind: 'user')],
-        tweets: [SavedTweet(id: 't1', user: 'dogs', content: '{}', folderId: 'f1')],
+        tweets: [SavedTweet(id: 't1', user: 'dogs', content: '{}', folderIds: {'f1', 'f2'})],
         savedTweetFolders: [
           SavedTweetFolder(id: 'f1', name: 'Reading', position: 2, createdAt: DateTime(2026, 9, 4, 9))
         ],
@@ -87,7 +87,7 @@ void main() {
       expect(onlyRow(restored.subscriptionGroupMembers, 'group member').group, 'g1',
           reason: 'These rows are what put accounts inside a group, so they should survive. '
               'Without them every group comes back empty');
-      expect(onlyRow(restored.tweets, 'saved tweet').folderId, 'f1',
+      expect(onlyRow(restored.tweets, 'saved tweet').folderIds, {'f1', 'f2'},
           reason: 'Saved tweets and their folders are two sections, and this field is the link '
               'between them, so it should survive');
       expect(onlyRow(restored.savedTweetFolders, 'saved tweet folder').position, 2,

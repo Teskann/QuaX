@@ -15,23 +15,47 @@ class SavedTweetModel extends Store<List<SavedTweet>> {
     return state.any((e) => e.id == id);
   }
 
-  String? folderOf(String id) {
-    var match = state.where((e) => e.id == id);
-    return match.isEmpty ? null : match.first.folderId;
+  Set<String> folderIdsOf(String id) => state.where((e) => e.id == id).firstOrNull?.folderIds ?? const {};
+
+  /// Puts a post in a folder, next to the ones it is already in, and saves it first if needed.
+  Future<void> saveToFolder(String id, String? user, Map<String, dynamic> content, String folderId) async {
+    final database = await Repository.writable();
+    final encodedContent = jsonEncode(content);
+
+    final batch = database.batch()
+      ..insert(tableSavedTweet, {'id': id, 'user_id': user, 'content': encodedContent},
+          conflictAlgorithm: ConflictAlgorithm.ignore)
+      ..insert(tableSavedTweetFolderMember, {'folder_id': folderId, 'tweet_id': id},
+          conflictAlgorithm: ConflictAlgorithm.ignore);
+    await batch.commit(noResult: true);
+
+    if (isSaved(id)) {
+      _updateFolderIds(id, (folderIds) => {...folderIds, folderId});
+    } else {
+      update([SavedTweet(id: id, user: user, content: encodedContent, folderIds: {folderId}), ...state], force: true);
+    }
   }
 
-  Future<void> setFolder(String id, String? folderId) async {
-    var database = await Repository.writable();
+  Future<void> removeFromFolder(String id, String folderId) async {
+    final database = await Repository.writable();
 
-    await database.update(tableSavedTweet, {'folder_id': folderId}, where: 'id = ?', whereArgs: [id]);
+    await database.delete(tableSavedTweetFolderMember,
+        where: 'folder_id = ? AND tweet_id = ?', whereArgs: [folderId, id]);
 
-    update(state.map((e) => e.id == id ? e.copyWith(folderId: folderId) : e).toList(), force: true);
+    _updateFolderIds(id, (folderIds) => folderIds.difference({folderId}));
   }
+
+  void _updateFolderIds(String id, Set<String> Function(Set<String> folderIds) change) => update(
+      state.map((e) => e.id == id ? e.copyWith(folderIds: change(e.folderIds)) : e).toList(),
+      force: true);
 
   Future<void> deleteSavedTweet(String id) async {
     var database = await Repository.writable();
 
-    await database.delete(tableSavedTweet, where: 'id = ?', whereArgs: [id]);
+    final batch = database.batch()
+      ..delete(tableSavedTweetFolderMember, where: 'tweet_id = ?', whereArgs: [id])
+      ..delete(tableSavedTweet, where: 'id = ?', whereArgs: [id]);
+    await batch.commit(noResult: true);
     state.removeWhere((e) => e.id == id);
 
     update(state, force: true);
@@ -40,13 +64,20 @@ class SavedTweetModel extends Store<List<SavedTweet>> {
   Future<void> listSavedTweets() async {
     log.info('Listing saved tweets');
 
-    await execute(() async {
-      var database = await Repository.readOnly();
+    await execute(_readSavedTweets);
+  }
 
-      return (await database.query(tableSavedTweet, orderBy: 'saved_at DESC'))
-          .map((e) => SavedTweet.fromMap(e))
-          .toList();
-    });
+  Future<List<SavedTweet>> _readSavedTweets() async {
+    final database = await Repository.readOnly();
+
+    // A single query, as a post saved between two of them would be listed without its folders
+    final rows = await database.rawQuery('SELECT *, '
+        '(SELECT group_concat(folder_id) FROM $tableSavedTweetFolderMember WHERE tweet_id = id) AS folder_ids '
+        'FROM $tableSavedTweet ORDER BY saved_at DESC');
+
+    return rows
+        .map((row) => SavedTweet.fromMap({...row, 'folder_ids': (row['folder_ids'] as String?)?.split(',')}))
+        .toList();
   }
 
   /// Reloads without entering the loading state, so the current list stays visible
@@ -54,25 +85,19 @@ class SavedTweetModel extends Store<List<SavedTweet>> {
   Future<void> refreshSavedTweets() async {
     log.info('Refreshing saved tweets');
 
-    var database = await Repository.readOnly();
-
-    var tweets = (await database.query(tableSavedTweet, orderBy: 'saved_at DESC'))
-        .map((e) => SavedTweet.fromMap(e))
-        .toList();
-
-    update(tweets, force: true);
+    update(await _readSavedTweets(), force: true);
   }
 
-  Future<void> saveTweet(String id, String? user, Map<String, dynamic> content, {String? folderId}) async {
+  Future<void> saveTweet(String id, String? user, Map<String, dynamic> content) async {
     log.info('Saving tweet with the ID $id');
 
     var database = await Repository.writable();
     var encodedContent = jsonEncode(content);
 
-    await database.insert(tableSavedTweet, {'id': id, 'user_id': user, 'content': encodedContent, 'folder_id': folderId},
+    await database.insert(tableSavedTweet, {'id': id, 'user_id': user, 'content': encodedContent},
         conflictAlgorithm: ConflictAlgorithm.replace);
     update([
-      SavedTweet(id: id, user: user, content: encodedContent, folderId: folderId),
+      SavedTweet(id: id, user: user, content: encodedContent, folderIds: folderIdsOf(id)),
       ...state.where((e) => e.id != id)
     ], force: true);
   }

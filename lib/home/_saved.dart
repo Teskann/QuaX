@@ -88,14 +88,16 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
     );
   }
 
-  List<SavedTweet> _postsOf(String tab, List<SavedTweet> tweets) {
+  List<SavedTweet> _postsOf(String tab, List<SavedTweet> tweets, List<SavedTweetFolder> folders) {
     switch (tab) {
       case savedTabAll:
         return tweets;
       case savedTabUnfiled:
-        return tweets.where((e) => e.folderId == null).toList();
+        // A backup may restore posts without their folders, and no other tab would show them
+        final existingIds = folders.map((folder) => folder.id).toSet();
+        return tweets.where((e) => e.folderIds.intersection(existingIds).isEmpty).toList();
       default:
-        return tweets.where((e) => e.folderId == tab).toList();
+        return tweets.where((e) => e.folderIds.contains(tab)).toList();
     }
   }
 
@@ -113,7 +115,7 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
         return Column(
           children: [
             _buildTabStrip(folders, visibleTabs, shownTab),
-            Expanded(child: shownTab == savedTabFavorites ? _likedPosts() : _savedPosts(shownTab)),
+            Expanded(child: shownTab == savedTabFavorites ? _likedPosts() : _savedPosts(shownTab, folders)),
           ],
         );
       },
@@ -220,13 +222,13 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
     );
   }
 
-  Widget _savedPosts(String tab) {
+  Widget _savedPosts(String tab, List<SavedTweetFolder> folders) {
     final model = context.read<SavedTweetModel>();
     return _posts<SavedTweetModel, SavedTweet>(
       model,
       tab: tab,
       onRetry: model.listSavedTweets,
-      tilesOf: (tweets) => [for (final tweet in _postsOf(tab, tweets)) (id: tweet.id, content: tweet.content)],
+      tilesOf: (tweets) => [for (final tweet in _postsOf(tab, tweets, folders)) (id: tweet.id, content: tweet.content)],
     );
   }
 

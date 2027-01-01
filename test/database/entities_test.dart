@@ -4,7 +4,12 @@ import 'package:quax/database/entities.dart';
 import 'package:quax/group/group_model.dart' show defaultGroupIcon;
 
 void main() {
-  final tweet = SavedTweet(id: '1', user: 'dogs', content: '{}', folderId: 'reading', savedAt: DateTime.utc(2026, 9, 4, 13, 37, 5));
+  final tweet = SavedTweet(
+      id: '1',
+      user: 'dogs',
+      content: '{}',
+      folderIds: {'reading', 'dogs'},
+      savedAt: DateTime.utc(2026, 9, 4, 13, 37, 5));
 
   group('SavedTweet.fromMap()', () {
     test('Should keep every field written by toMap', () {
@@ -19,31 +24,31 @@ void main() {
       expect(restored.content, tweet.content,
           reason: 'The content holds the whole saved tweet as JSON and is what the offline screen '
               'shows, so it should come back byte for byte');
-      expect(restored.folderId, tweet.folderId,
-          reason: 'The saved tweets screen groups by folder, so the folder should survive');
+      expect(restored.folderIds, tweet.folderIds,
+          reason: 'The saved tweets screen groups by folder, so every folder should survive');
       expect(restored.savedAt, tweet.savedAt,
           reason: 'Saved posts are listed by the date they were saved, so a backup should keep it. Without it every '
               'post of a restored backup gets the date of the import');
     });
+
+    for (final (folderId, folderIds) in [('reading', {'reading'}), (null, <String>{})]) {
+      test('Should read the folder "$folderId" of a backup made when a post had a single one', () {
+        final restored = SavedTweet.fromMap({'id': '1', 'user_id': 'dogs', 'content': '{}', 'folder_id': folderId});
+
+        expect(restored.folderIds, folderIds, reason: 'An old backup should restore the posts where they were');
+      });
+    }
   });
 
   group('SavedTweet.copyWith()', () {
-    test('Should keep the folder when it is not passed', () {
-      expect(tweet.copyWith(content: 'new').folderId, 'reading',
-          reason: 'Changing another field should leave the folder alone, not move the tweet out '
-              'of it');
+    test('Should keep the folders when they are not passed', () {
+      expect(tweet.copyWith(content: 'new').folderIds, {'reading', 'dogs'},
+          reason: 'Changing another field should leave the folders alone, not move the tweet out of them');
     });
 
-    test('Should change the folder when a new one is passed', () {
-      expect(tweet.copyWith(folderId: 'later').folderId, 'later',
-          reason: 'Moving a tweet to another folder is the normal use of copyWith here, so the '
-              'new folder should win');
-    });
-
-    test('Should remove the folder when null is passed', () {
-      expect(tweet.copyWith(folderId: null).folderId, isNull,
-          reason: 'A null folder is a real value here, it means "no folder". The _unset marker '
-              'should let callers clear the folder, rather than null meaning "do not change"');
+    test('Should remove the folders when an empty set is passed', () {
+      expect(tweet.copyWith(folderIds: {}).folderIds, isEmpty,
+          reason: 'An empty set means "unfiled", not "do not change"');
     });
   });
 

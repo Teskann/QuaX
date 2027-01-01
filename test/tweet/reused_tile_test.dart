@@ -35,7 +35,7 @@ class _RecordedSaves extends SavedTweetModel {
   final saved = <String>[];
 
   @override
-  Future<void> saveTweet(String id, String? user, Map<String, dynamic> content, {String? folderId}) async =>
+  Future<void> saveTweet(String id, String? user, Map<String, dynamic> content) async =>
       saved.add(id);
 }
 

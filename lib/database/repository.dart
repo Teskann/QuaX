@@ -18,6 +18,7 @@ const String tableFeedGroupCursor = 'feed_group_cursor';
 
 const String tableSavedTweet = 'saved_tweet';
 const String tableSavedTweetFolder = 'saved_tweet_folder';
+const String tableSavedTweetFolderMember = 'saved_tweet_folder_member';
 const String tableLikedTweet = 'liked_tweet';
 const String tableSearchSubscription = 'search_subscription';
 const String tableCommunitySubscription = 'community_subscription';
@@ -32,7 +33,7 @@ const String tableAccounts = 'accounts';
 
 const String tableInstalledVersion = 'installed_version';
 
-const int databaseVersion = 35;
+const int databaseVersion = 36;
 
 class Repository {
   static final log = Logger('Repository');
@@ -339,6 +340,20 @@ class Repository {
             'SELECT hash, loaded_at, loaded_at FROM ('
             "SELECT hash, strftime('%s', MAX(created_at)) * 1000 AS loaded_at "
             'FROM $tableFeedGroupChunk GROUP BY hash)'),
+      ],
+      36: [
+        // A saved post can be in several folders, or in none ("unfiled")
+        SqlMigration('CREATE TABLE $tableSavedTweetFolderMember ('
+            'tweet_id VARCHAR NOT NULL, folder_id VARCHAR NOT NULL, PRIMARY KEY (tweet_id, folder_id))'),
+        SqlMigration('INSERT INTO $tableSavedTweetFolderMember (folder_id, tweet_id) '
+            'SELECT folder_id, id FROM $tableSavedTweet WHERE folder_id IS NOT NULL'),
+        // Older SQLite versions on Android cannot drop a column, so the table is rebuilt
+        SqlMigration('ALTER TABLE $tableSavedTweet RENAME TO ${tableSavedTweet}_old'),
+        SqlMigration(
+            'CREATE TABLE $tableSavedTweet (id VARCHAR PRIMARY KEY, content TEXT NOT NULL, user_id VARCHAR DEFAULT NULL, saved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)'),
+        SqlMigration('INSERT INTO $tableSavedTweet (id, content, user_id, saved_at) '
+            'SELECT id, content, user_id, saved_at FROM ${tableSavedTweet}_old'),
+        SqlMigration('DROP TABLE ${tableSavedTweet}_old'),
       ],
     });
   }

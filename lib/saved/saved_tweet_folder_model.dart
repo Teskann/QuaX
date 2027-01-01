@@ -41,12 +41,14 @@ class SavedTweetFolderModel extends Store<List<SavedTweetFolder>> {
     update(state.map((e) => e.id == id ? e.copyWith(name: name) : e).toList(), force: true);
   }
 
-  /// Deletes a folder and moves its posts back to "unfiled" (folder_id = NULL).
+  /// Deletes a folder. Its posts stay saved, and become "unfiled" when they are in no other folder.
   Future<void> deleteFolder(String id) async {
     var database = await Repository.writable();
 
-    await database.update(tableSavedTweet, {'folder_id': null}, where: 'folder_id = ?', whereArgs: [id]);
-    await database.delete(tableSavedTweetFolder, where: 'id = ?', whereArgs: [id]);
+    final batch = database.batch()
+      ..delete(tableSavedTweetFolderMember, where: 'folder_id = ?', whereArgs: [id])
+      ..delete(tableSavedTweetFolder, where: 'id = ?', whereArgs: [id]);
+    await batch.commit(noResult: true);
 
     update(state.where((e) => e.id != id).toList(), force: true);
   }

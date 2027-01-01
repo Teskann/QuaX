@@ -150,6 +150,24 @@ void main() {
         reason: 'A post found in both backups should keep the date it was first saved');
   });
 
+  testWidgets('Should put a post in its folders of every backup restored', (tester) async {
+    late SavedTweetModel savedTweets;
+    File backupIn(Set<String> folderIds) =>
+        backupFile(tweets: [SavedTweet(id: 'post', user: 'dogs', content: '{}', folderIds: folderIds)]);
+    final backups = [backupIn({'cats', 'dogs'}), backupIn({'dogs', 'birds'})];
+    await pumpRestorer(tester, const Text('saved'), onModels: (_, model) => savedTweets = model);
+
+    final context = tester.element(find.text('saved'));
+    await tester.runAsync(() async {
+      for (final backup in backups) {
+        await importFromFile(context, backup);
+      }
+    });
+
+    expect(savedTweets.folderIdsOf('post'), {'cats', 'dogs', 'birds'},
+        reason: 'Restoring a backup should add the post to its folders, without taking it out of the others');
+  });
+
   group('A backup with encrypted accounts', () {
     final account = Account(id: 'a1', authHeader: '{"Cookie":"auth_token=secret"}', screenName: 'me');
     late SubscriptionsModel subscriptions;

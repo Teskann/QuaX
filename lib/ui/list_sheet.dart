@@ -4,6 +4,9 @@ import 'package:quax/ui/app_theme.dart';
 /// The padding of a row that ends with a checkbox, whose own margin puts it as far from the edge as the start.
 const checkboxRowPadding = EdgeInsetsDirectional.only(start: 16, end: 5);
 
+/// The same in a [ListSheet], whose rows start further from the edge.
+const checkboxSheetRowPadding = EdgeInsetsDirectional.only(start: 20, end: 9);
+
 Future<T?> showListSheet<T>(BuildContext context, WidgetBuilder builder, {bool useRootNavigator = false}) =>
     showModalBottomSheet<T>(
       context: context,

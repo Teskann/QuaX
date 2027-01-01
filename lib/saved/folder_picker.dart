@@ -12,12 +12,11 @@ import 'package:quax/saved/saved_tweet_model.dart';
 import 'package:quax/ui/confirm.dart';
 import 'package:quax/ui/list_sheet.dart';
 
-/// Opens the "save to folder" bottom sheet for a post, saving it first if needed.
+/// Opens the sheet that picks the folders of a post. Checking a folder saves the post if needed.
 Future<void> showSaveToFolderSheet(BuildContext context,
     {required String tweetId, String? userId, required Map<String, dynamic> content}) async {
   var savedModel = context.read<SavedTweetModel>();
   var folderModel = context.read<SavedTweetFolderModel>();
-  var messenger = ScaffoldMessenger.of(context);
 
   await folderModel.listFolders();
   await HapticFeedback.lightImpact();
@@ -33,8 +32,7 @@ Future<void> showSaveToFolderSheet(BuildContext context,
         userId: userId,
         content: content,
         savedModel: savedModel,
-        folderModel: folderModel,
-        messenger: messenger),
+        folderModel: folderModel),
   );
 }
 
@@ -44,80 +42,56 @@ class _SaveToFolderSheet extends StatelessWidget {
   final Map<String, dynamic> content;
   final SavedTweetModel savedModel;
   final SavedTweetFolderModel folderModel;
-  final ScaffoldMessengerState messenger;
 
   const _SaveToFolderSheet(
       {required this.tweetId,
       required this.userId,
       required this.content,
       required this.savedModel,
-      required this.folderModel,
-      required this.messenger});
+      required this.folderModel});
 
-  Future<void> _file(BuildContext context, String? folderId, String label) async {
-    Navigator.pop(context);
+  Future<void> _saveToFolder(String folderId) => savedModel.saveToFolder(tweetId, userId, content, folderId);
 
-    if (savedModel.isSaved(tweetId)) {
-      await savedModel.setFolder(tweetId, folderId);
-    } else {
-      await savedModel.saveTweet(tweetId, userId, content, folderId: folderId);
-    }
-
-    messenger.showSnackBar(SnackBar(
-      content: Text(L10n.current.saved_to_folder(label)),
-      duration: const Duration(seconds: 3),
-    ));
-  }
-
-  Future<void> _createAndFile(BuildContext context) async {
-    var folder = await showCreateFolderDialog(context, folderModel);
-    if (folder != null && context.mounted) {
-      await _file(context, folder.id, folder.name);
-    }
+  Future<void> _createFolderAndSave(BuildContext context) async {
+    final folder = await showCreateFolderDialog(context, folderModel);
+    if (folder != null) await _saveToFolder(folder.id);
   }
 
   @override
   Widget build(BuildContext context) {
     return ScopedBuilder<SavedTweetFolderModel, List<SavedTweetFolder>>(
       store: folderModel,
-      onState: (context, folders) {
-        var current = savedModel.folderOf(tweetId);
-        var ordered = foldersInTabOrder(folders, PrefService.of(context, listen: false).get(optionSavedTabOrder));
-
-        return ListSheet(
-          title: L10n.of(context).save_to_folder,
-          footer: ListTile(
-            leading: const Icon(Icons.create_new_folder_outlined),
-            title: Text(L10n.of(context).create_new_folder),
-            onTap: () => _createAndFile(context),
+      onState: (context, folders) => ListSheet(
+        title: L10n.of(context).save_to_folder,
+        footer: ListTile(
+          leading: const Icon(Icons.create_new_folder_outlined),
+          title: Text(L10n.of(context).create_new_folder),
+          onTap: () => _createFolderAndSave(context),
+        ),
+        children: [
+          ScopedBuilder<SavedTweetModel, List<SavedTweet>>(
+            store: savedModel,
+            onState: (context, _) => _folderRows(
+                foldersInTabOrder(folders, PrefService.of(context, listen: false).get(optionSavedTabOrder))),
           ),
-          children: [
-            _FolderTile(
-                label: L10n.of(context).unfiled,
-                selected: current == null,
-                onTap: () => _file(context, null, L10n.of(context).unfiled)),
-            ...ordered.map((f) =>
-                _FolderTile(label: f.name, selected: current == f.id, onTap: () => _file(context, f.id, f.name))),
-          ],
-        );
-      },
+        ],
+      ),
     );
   }
-}
 
-class _FolderTile extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _FolderTile({required this.label, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      title: Text(label),
-      trailing: selected ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary) : null,
-      onTap: onTap,
+  Widget _folderRows(List<SavedTweetFolder> folders) {
+    final checkedIds = savedModel.folderIdsOf(tweetId);
+    return Column(
+      children: [
+        for (final folder in folders)
+          CheckboxListTile(
+            contentPadding: checkboxSheetRowPadding,
+            title: Text(folder.name),
+            value: checkedIds.contains(folder.id),
+            onChanged: (checked) =>
+                checked! ? _saveToFolder(folder.id) : savedModel.removeFromFolder(tweetId, folder.id),
+          ),
+      ],
     );
   }
 }
@@ -130,8 +104,7 @@ Future<SavedTweetFolder?> showCreateFolderDialog(BuildContext context, SavedTwee
   );
 }
 
-/// Confirms deletion of [folder]; on confirm, deletes it (its posts return to
-/// "unfiled") and reloads the saved list.
+/// Confirms deletion of [folder]; on confirm, deletes it and reloads the saved list.
 Future<void> showDeleteFolderDialog(
     BuildContext context, SavedTweetFolderModel folderModel, SavedTweetFolder folder) async {
   var savedModel = context.read<SavedTweetModel>();

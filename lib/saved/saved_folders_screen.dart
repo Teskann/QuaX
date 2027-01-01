@@ -30,7 +30,7 @@ class _SavedFoldersScreenState extends State<SavedFoldersScreen> {
   SavedTweetFolderModel get _folderModel => context.read<SavedTweetFolderModel>();
 
   int _countIn(String folderId) =>
-      context.read<SavedTweetModel>().state.where((e) => e.folderId == folderId).length;
+      context.read<SavedTweetModel>().state.where((e) => e.folderIds.contains(folderId)).length;
 
   Future<void> _rename(SavedTweetFolder folder) async {
     await showCreateFolderDialog(context, _folderModel, existing: folder);
