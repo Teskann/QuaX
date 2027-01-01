@@ -139,8 +139,9 @@ the app's on-device database and are never sent to X.
 
 - Liked posts appear under the **Likes** filter of the *Saved* tab.
 - **Saved posts** work the same way and can be organised into **folders** you
-  create locally. The *Saved* tab lets you filter by folder, and you can reorder,
-  rename, hide or delete these tabs as you like. It opens on the first tab shown.
+  create locally: long-press the bookmark of a post to pick one or several. The
+  *Saved* tab lets you filter by folder, and you can reorder, rename, hide or
+  delete these tabs as you like. It opens on the first tab shown.
 
 Because this data lives on the device, it stays private — but it is also tied to
 your QuaX installation. You can carry it between devices with the backup

@@ -36,12 +36,16 @@ class ImportDataModel extends ChangeNotifier {
     batch.update(tableSubscriptionGroup, row, where: 'id = ?', whereArgs: [group.id]);
   }
 
-  // A post already saved, or saved in several backups, keeps the earliest date it was saved
+  // A post already saved, or saved in several backups, keeps all its folders and the earliest date it was saved
   void _importSavedTweet(Batch batch, SavedTweet tweet) {
     final row = tweet.toMap();
     batch.rawInsert(
-        'INSERT OR REPLACE INTO $tableSavedTweet (id, content, user_id, folder_id, saved_at) VALUES (?, ?, ?, ?, '
+        'INSERT OR REPLACE INTO $tableSavedTweet (id, content, user_id, saved_at) VALUES (?, ?, ?, '
         'MIN(COALESCE(?, CURRENT_TIMESTAMP), COALESCE((SELECT saved_at FROM $tableSavedTweet WHERE id = ?), CURRENT_TIMESTAMP)))',
-        [row['id'], row['content'], row['user_id'], row['folder_id'], row['saved_at'], row['id']]);
+        [row['id'], row['content'], row['user_id'], row['saved_at'], row['id']]);
+    for (final folderId in tweet.folderIds) {
+      batch.insert(tableSavedTweetFolderMember, {'folder_id': folderId, 'tweet_id': tweet.id},
+          conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
   }
 }

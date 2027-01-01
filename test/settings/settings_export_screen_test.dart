@@ -53,7 +53,7 @@ Future<void> _openWithData(WidgetTester tester) async {
       'Pets',
     );
     final folder = await SavedTweetFolderModel().createFolder('Reading');
-    await SavedTweetModel().saveTweet('1', 'dogs', const {'id_str': '1'}, folderId: folder.id);
+    await SavedTweetModel().saveToFolder('1', 'dogs', const {'id_str': '1'}, folder.id);
     await LikedTweetModel().likeTweet('2', 'dogs', const {'id_str': '2'});
   });
   await pumpInApp(
@@ -121,6 +121,8 @@ void main() {
     expect(file.subscriptionGroupMembers, hasLength(1), reason: 'The members of the groups are picked');
     expect(file.tweets?.single.id, '1', reason: 'The saved posts are picked');
     expect(file.savedTweetFolders?.single.name, 'Reading', reason: 'The folders are picked');
+    expect(file.tweets?.single.folderIds, {file.savedTweetFolders?.single.id},
+        reason: 'The saved posts should go back to their folders');
     expect(file.likedTweets?.single.id, '2', reason: 'The liked posts are picked');
     expect(file.encryptedAccounts, isNull, reason: 'The accounts are not picked');
   });

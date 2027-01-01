@@ -15,17 +15,22 @@ class SavedTweet with ToMappable {
   final String id;
   final String? user;
   final String? content;
-  final String? folderId;
+  final Set<String> folderIds;
   final DateTime? savedAt;
 
-  SavedTweet({required this.id, required this.user, required this.content, this.folderId, this.savedAt});
+  SavedTweet({required this.id, required this.user, required this.content, this.folderIds = const {}, this.savedAt});
 
   factory SavedTweet.fromMap(Map<String, Object?> map) {
     return SavedTweet(
         id: map['id'] as String,
         user: map['user_id'] as String?,
         content: map['content'] as String?,
-        folderId: map['folder_id'] as String?,
+        folderIds: switch (map) {
+          {'folder_ids': List folderIds} => {...folderIds.cast<String>()},
+          // Backups made when a post had a single folder
+          {'folder_id': String folderId} => {folderId},
+          _ => const {},
+        },
         savedAt: switch (map['saved_at']) {
           // SQLite's CURRENT_TIMESTAMP is in UTC
           String savedAt => sqliteDateFormat.tryParseUtc(savedAt),
@@ -33,16 +38,12 @@ class SavedTweet with ToMappable {
         });
   }
 
-  // `folderId` is nullable and null is meaningful ("unfiled"), so the sentinel lets
-  // callers distinguish "leave unchanged" from "clear the folder".
-  static const _unset = Object();
-
-  SavedTweet copyWith({String? id, String? user, String? content, Object? folderId = _unset}) {
+  SavedTweet copyWith({String? id, String? user, String? content, Set<String>? folderIds}) {
     return SavedTweet(
         id: id ?? this.id,
         user: user ?? this.user,
         content: content ?? this.content,
-        folderId: identical(folderId, _unset) ? this.folderId : folderId as String?,
+        folderIds: folderIds ?? this.folderIds,
         savedAt: savedAt);
   }
 
@@ -53,7 +54,7 @@ class SavedTweet with ToMappable {
       'id': id,
       'content': content,
       'user_id': user,
-      'folder_id': folderId,
+      'folder_ids': folderIds.toList(),
       if (savedAt != null) 'saved_at': sqliteDateFormat.format(savedAt.toUtc()),
     };
   }

@@ -78,20 +78,52 @@ void main() {
     expect(_openTab(tester), 'All', reason: '"All" is the first tab by default');
   });
 
+  /// Saves a post by id, each in its folders.
+  Future<void> savePosts(WidgetTester tester, Map<String, List<String>> folderIdsByPost) => tester.runAsync(() async {
+        final post =
+            Twitter.parseTweetDetail(fixture('TweetDetail', '2095921351106146703').body).chains.first.tweets.first;
+        final database = await Repository.writable();
+        for (final MapEntry(key: id, value: folderIds) in folderIdsByPost.entries) {
+          await database.insert(tableSavedTweet, {'id': id, 'content': jsonEncode(post.toJson())});
+          for (final folderId in folderIds) {
+            await database.insert(tableSavedTweetFolderMember, {'folder_id': folderId, 'tweet_id': id});
+          }
+        }
+      });
+
+  Iterable<String> shownPosts(WidgetTester tester) =>
+      tester.widgetList<SavedTweetTile>(find.byType(SavedTweetTile)).map((tile) => tile.id);
+
+  testWidgets('Should show a post in each of its folders, and not in "Unfiled"', (tester) async {
+    await savePosts(tester, {'of both': ['cats', 'dogs']});
+    await _openSavedScreen(tester);
+    await pumpUntilFound(tester, find.byType(SavedTweetTile));
+
+    for (final (tab, posts) in [('Cats', ['of both']), ('Dogs', ['of both']), ('Unfiled', <String>[])]) {
+      await tester.tap(find.widgetWithText(ChoiceChip, tab));
+      await tester.pump();
+      expect(shownPosts(tester), posts, reason: 'The tab "$tab" should follow the folders of the post');
+    }
+  });
+
+  testWidgets('Should show a post in "Unfiled" while its folder is not restored', (tester) async {
+    await savePosts(tester, {'restored alone': ['restored later']});
+    await _openSavedScreen(tester);
+    await pumpUntilFound(tester, find.byType(SavedTweetTile));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Unfiled'));
+    await tester.pump();
+
+    expect(shownPosts(tester), ['restored alone'], reason: 'The post would otherwise show in no tab but "All"');
+  });
+
   testWidgets('Should open on the folder the user put first', (tester) async {
-    final post = Twitter.parseTweetDetail(fixture('TweetDetail', '2095921351106146703').body).chains.first.tweets.first;
-    await tester.runAsync(() async {
-      final database = await Repository.writable();
-      for (final (id, folder) in [('of dogs', 'dogs'), ('unfiled', null)]) {
-        await database.insert(tableSavedTweet, {'id': id, 'content': jsonEncode(post.toJson()), 'folder_id': folder});
-      }
-    });
+    await savePosts(tester, {'of dogs': ['dogs'], 'unfiled': []});
 
     await _openSavedScreen(tester, prefs: dogsFirst);
     await pumpUntilFound(tester, find.byType(SavedTweetTile));
 
     expect(_openTab(tester), 'Dogs', reason: 'The first tab of Manage folders is the one to open on');
-    expect(tester.widgetList<SavedTweetTile>(find.byType(SavedTweetTile)).map((tile) => tile.id), ['of dogs'],
+    expect(shownPosts(tester), ['of dogs'],
         reason: 'The posts shown should be those of the folder');
   });
 
