@@ -342,7 +342,7 @@ void main() {
     final onPhone = backupFile(
       subscriptions: [account('cats'), search],
       groups: [group('pets')],
-      tweets: [SavedTweet(id: 'post', user: 'cats', content: '{}', folderId: 'reading', savedAt: DateTime(2026))],
+      tweets: [SavedTweet(id: 'post', user: 'cats', content: '{}', folderIds: const {'reading'}, savedAt: DateTime(2026))],
       folders: [SavedTweetFolder(id: 'reading', name: 'Reading', position: 0, createdAt: DateTime(2026))],
     );
 
@@ -394,26 +394,54 @@ void main() {
       });
     });
 
-    testWidgets('Should take the saved posts out of a folder that is gone', (tester) async {
+    final work = SavedTweetFolder(id: 'work', name: 'Work', position: 1, createdAt: DateTime(2026));
+    final postInWork =
+        SavedTweet(id: 'post', user: 'cats', content: '{}', folderIds: const {'work'}, savedAt: DateTime(2026));
+
+    testWidgets('Should take the saved posts out of the folders that are gone only', (tester) async {
       final context = await pumpPhone(tester);
 
       await tester.runAsync(() async {
-        await importFromFile(context, backupFile(folders: []), {BackupPart.savedFolders: ImportMode.replace});
+        await importFromFile(context, backupFile(tweets: [postInWork]));
+        if (!context.mounted) return;
+        await importFromFile(context, backupFile(folders: [work]), {BackupPart.savedFolders: ImportMode.replace});
 
-        expect(await _column(tableSavedTweet, 'folder_id'), [null],
-            reason: 'The post should show with those that have no folder');
+        expect(await _column(tableSavedTweet, 'id'), ['post'], reason: 'The post should stay saved');
+        expect(await _column(tableSavedTweetFolderMember, 'folder_id'), ['work'],
+            reason: 'The post should leave the folder that is gone, and stay in the one of the backup');
+      });
+    });
+
+    testWidgets('Should take the folders of the saved posts from the backup that replaces them', (tester) async {
+      final context = await pumpPhone(tester);
+
+      await tester.runAsync(() async {
+        await importFromFile(
+            context, backupFile(tweets: [postInWork], folders: [work]), {BackupPart.savedPosts: ImportMode.replace});
+
+        expect(await _column(tableSavedTweetFolderMember, 'folder_id'), ['work'],
+            reason: 'The post should leave the folder it was in before it was replaced');
       });
     });
 
     testWidgets('Should keep the folder of a post merged before the folders', (tester) async {
       final context = await pumpPhone(tester);
-      final post = SavedTweet(id: 'post', user: 'cats', content: '{}', folderId: 'work', savedAt: DateTime(2026));
 
       await tester.runAsync(() async {
-        await importFromFile(context, backupFile(tweets: [post]));
+        await importFromFile(context, backupFile(tweets: [postInWork]));
 
-        expect(await _column(tableSavedTweet, 'folder_id'), ['work'],
+        expect(await _column(tableSavedTweetFolderMember, 'folder_id'), ['reading', 'work'],
             reason: 'The folders can come later, from another backup');
+
+        if (!context.mounted) return;
+        await importFromFile(context, backupFile(subscriptions: []), {BackupPart.subscriptions: ImportMode.replace});
+        expect(await _column(tableSavedTweetFolderMember, 'folder_id'), ['reading', 'work'],
+            reason: 'Replacing the subscriptions should not touch the folders of the saved posts');
+
+        if (!context.mounted) return;
+        await importFromFile(context, backupFile(tweets: [postInWork]), {BackupPart.savedPosts: ImportMode.replace});
+        expect(await _column(tableSavedTweetFolderMember, 'folder_id'), ['work'],
+            reason: 'The folders of the replaced posts can come later too');
       });
     });
 

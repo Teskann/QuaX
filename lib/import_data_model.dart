@@ -19,6 +19,7 @@ class ImportDataModel extends ChangeNotifier {
       // The main feed is never in a backup
       final isGroups = table == tableSubscriptionGroup;
       batch.delete(table, where: isGroups ? 'id != ?' : null, whereArgs: isGroups ? [followingFeedId] : null);
+      if (table == tableSavedTweet) batch.delete(tableSavedTweetFolderMember);
     }
 
     for (var pair in data.entries) {
@@ -35,20 +36,22 @@ class ImportDataModel extends ChangeNotifier {
       log.info('Imported data into ${pair.key}');
     }
 
-    if (replacedTables.isNotEmpty) _deleteBrokenLinks(batch);
+    if (replacedTables.isNotEmpty) _deleteBrokenLinks(batch, replacedTables);
 
     await batch.commit();
   }
 
   /// Takes the subscriptions that are gone out of the groups, and the saved posts out of the folders that are gone.
-  void _deleteBrokenLinks(Batch batch) {
+  void _deleteBrokenLinks(Batch batch, Set<String> replacedTables) {
     batch.delete(tableSubscriptionGroupMember, where: 'group_id NOT IN (SELECT id FROM $tableSubscriptionGroup)');
     for (final kind in SubscriptionKind.values) {
       batch.delete(tableSubscriptionGroupMember,
           where: 'kind = ? AND profile_id NOT IN (SELECT id FROM ${kind.table})', whereArgs: [kind.name]);
     }
-    batch.update(tableSavedTweet, {'folder_id': null},
-        where: 'folder_id NOT IN (SELECT id FROM $tableSavedTweetFolder)');
+    // Otherwise, a missing folder can still come from another backup
+    if (replacedTables.contains(tableSavedTweetFolder)) {
+      batch.delete(tableSavedTweetFolderMember, where: 'folder_id NOT IN (SELECT id FROM $tableSavedTweetFolder)');
+    }
   }
 
   // A group already there keeps what a backup does not hold, such as the position in its feed
