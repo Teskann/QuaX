@@ -55,15 +55,16 @@ class UserMentionEntity extends Entity {
 
 class UrlEntity extends Entity {
   final Url url;
+  final String? text;
   final Function onTap;
   final VoidCallback? onLongPress;
 
-  UrlEntity(this.url, this.onTap, this.onLongPress) : super(url.indices);
+  UrlEntity(this.url, this.onTap, this.onLongPress, {required this.text}) : super(url.indices);
 
   @override
   InlineSpan getContent() {
     return TextSpan(
-        text: url.displayUrl,
+        text: text,
         recognizer: LinkGestureRecognizer()
           ..onTap = () {
             onTap();

@@ -128,7 +128,8 @@ Future<void> pumpScreen(WidgetTester tester, Widget screen,
     {required Object arguments,
     required Map<String, Fixture> fixtures,
     List<String>? requested,
-    List<Uri>? requestedUris}) async {
+    List<Uri>? requestedUris,
+    Map<String, dynamic> prefs = const {}}) async {
   Twitter.client = FixtureTwitterClient(fixtures, requested: requested, requestedUris: requestedUris);
   tester.view
     ..physicalSize = const Size(1080, 2400)
@@ -140,7 +141,8 @@ Future<void> pumpScreen(WidgetTester tester, Widget screen,
         onGenerateRoute: (_) =>
             MaterialPageRoute(builder: (_) => screen, settings: RouteSettings(arguments: arguments)),
       )),
-      settle: false);
+      settle: false,
+      prefs: prefs);
   await pumpUntilLoaded(tester);
 }
 

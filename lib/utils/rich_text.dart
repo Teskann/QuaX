@@ -8,6 +8,7 @@ import 'package:quax/generated/l10n.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/search/search.dart';
 import 'package:quax/utils/clipboard.dart';
+import 'package:quax/utils/link_text.dart';
 import 'package:quax/utils/urls.dart';
 import 'package:quax/utils/iterables.dart';
 import 'package:quax/utils/_entities.dart';
@@ -43,7 +44,7 @@ List<InlineSpan> displayRichText(List<RichTextPart> richText, TextStyle linkStyl
 // [cardUrl], the link a card was made from, is dropped when the card shows what it leads to, such as a Grok conversation
 // or a space, and when it ends the text of a post whose card is a preview of the link ([cardPreviewsLink])
 List<RichTextPart> buildRichText(BuildContext context, String rawText, Object? rawEntities,
-    {String? cardUrl, bool cardPreviewsLink = false}) {
+    {String? cardUrl, bool cardPreviewsLink = false, required bool showFullLinks}) {
   Runes runes = Runes(rawText);
   Iterable<int> runesAsIterable = runes.getRange(0, runes.length);
 
@@ -54,6 +55,7 @@ List<RichTextPart> buildRichText(BuildContext context, String rawText, Object? r
       rawEntities,
       cardUrl: cardUrl,
       dropCardUrl: cardPreviewsLink && cardUrl != null && rawText.trimRight().endsWith(cardUrl),
+      showFullLinks: showFullLinks,
     );
   }
   List<RichTextPart> richTextParts = [];
@@ -176,7 +178,8 @@ String? _convertRunesToText(Iterable<int> runes, int start, [int? end]) {
 
 final _shownByItsCard = RegExp(r'^https?://(x|twitter)\.com/i/(grok/share|spaces|communities)/');
 
-List<Entity> _parseEntities(BuildContext context, dynamic newEntities, {String? cardUrl, bool dropCardUrl = false}) {
+List<Entity> _parseEntities(BuildContext context, dynamic newEntities,
+    {String? cardUrl, bool dropCardUrl = false, required bool showFullLinks}) {
   List<Entity> entities = [];
   if (newEntities == null) return entities;
 
@@ -228,7 +231,7 @@ List<Entity> _parseEntities(BuildContext context, dynamic newEntities, {String? 
         return;
       }
       await openUri(context, uri);
-    }, _copyLink(context, url.expandedUrl ?? url.url)));
+    }, _copyLink(context, url.expandedUrl ?? url.url), text: linkText(url, full: showFullLinks)));
   }
 
   entities.sort((a, b) => a.getEntityStart().compareTo(b.getEntityStart()));

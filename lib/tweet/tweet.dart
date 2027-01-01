@@ -32,6 +32,7 @@ import 'package:quax/article/article_widget.dart';
 import 'package:quax/ui/app_theme.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/ui/link_style.dart';
+import 'package:quax/utils/link_text.dart';
 import 'package:quax/utils/rich_text.dart';
 import 'package:quax/utils/clipboard.dart';
 import 'package:quax/utils/urls.dart';
@@ -91,10 +92,13 @@ class TweetTileState extends State<TweetTile> {
   TranslationStatus _translationStatus = TranslationStatus.original;
 
   List<RichTextPart> _originalParts = [];
-  List<RichTextPart> _displayParts = [];
   List<RichTextPart> _translatedParts = [];
+  List<RichTextPart> get _displayParts =>
+      _translationStatus == TranslationStatus.translated ? _translatedParts : _originalParts;
 
-  bool _isInitialized = false;
+  ({String text, dynamic entities})? _translation;
+
+  bool? _showFullLinks;
 
   final GlobalKey _globalKey = GlobalKey(); // needed for "share tweet as image"
 
@@ -104,11 +108,17 @@ class TweetTileState extends State<TweetTile> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    if (!_isInitialized) {
-      _originalParts = _displayParts = _tweetParts();
-      _isInitialized = true;
-    }
+    final enabled = fullLinksEnabled(context);
+    if (enabled == _showFullLinks) return;
+    _showFullLinks = enabled;
+    _originalParts = _tweetParts();
+    _translatedParts = _translationParts();
   }
+
+  List<RichTextPart> _translationParts() => switch (_translation) {
+    (:final text, :final entities) => _richText(text, entities),
+    null => [],
+  };
 
   List<RichTextPart> _tweetParts() {
     // An unavailable post is drawn as such, often without any text to prepare
@@ -134,14 +144,14 @@ class TweetTileState extends State<TweetTile> {
       entities,
       cardUrl: card?['url'] as String?,
       cardPreviewsLink: isLinkPreview(card?['name']),
+      showFullLinks: _showFullLinks!,
     );
   }
 
   Future<void> onClickTranslate(BuildContext context, Locale locale) async {
     // If we've already translated this text before, use those results instead of translating again
-    if (_translatedParts.isNotEmpty) {
+    if (_translation != null) {
       return setState(() {
-        _displayParts = _translatedParts;
         _translationStatus = TranslationStatus.translated;
       });
     }
@@ -154,12 +164,11 @@ class TweetTileState extends State<TweetTile> {
     var res = await TranslationAPI.translate(locale, tweet.idStr!, originalText, tweet.lang ?? "");
     if (res.success) {
       if (!context.mounted) return;
-      final translatedParts = _richText(res.body['result']['text'], res.body['result']['entities']);
 
-      // We cache the translated parts in a property in case the user swaps back and forth
+      // We cache the translation in a property in case the user swaps back and forth
       return setState(() {
-        _displayParts = translatedParts;
-        _translatedParts = translatedParts;
+        _translation = (text: res.body['result']['text'], entities: res.body['result']['entities']);
+        _translatedParts = _translationParts();
         _translationStatus = TranslationStatus.translated;
       });
     } else {
@@ -177,7 +186,6 @@ class TweetTileState extends State<TweetTile> {
 
   Future<void> onClickShowOriginal() async {
     setState(() {
-      _displayParts = _originalParts;
       _translationStatus = TranslationStatus.original;
     });
   }

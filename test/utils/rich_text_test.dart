@@ -15,11 +15,14 @@ TweetWithCard _spaceTweet() => TweetWithCard.fromGraphqlJson(fixturesOf('AudioSp
     .firstWhere((post) => (post['legacy']?['entities']?['urls'] as List? ?? const [])
         .any((url) => '${url['expanded_url']}'.contains('/i/spaces/'))));
 
-Future<String> _shownText(WidgetTester tester, TweetWithCard tweet, {required bool hideCardUrls, bool preview = false}) async {
+Future<String> _shownText(WidgetTester tester, TweetWithCard tweet,
+    {required bool hideCardUrls, bool preview = false, bool fullLinks = false}) async {
   late List<RichTextPart> parts;
   await tester.pumpWidget(Builder(builder: (context) {
     parts = buildRichText(context, tweet.fullText!, tweet.entities,
-        cardUrl: hideCardUrls ? (tweet.card?['url'] as String?) : null, cardPreviewsLink: preview);
+        cardUrl: hideCardUrls ? (tweet.card?['url'] as String?) : null,
+        cardPreviewsLink: preview,
+        showFullLinks: fullLinks);
     return const SizedBox();
   }));
   return TextSpan(children: displayRichText(parts, const TextStyle())).toPlainText();
@@ -116,5 +119,13 @@ void main() {
 
     expect(await _shownText(tester, tweet, hideCardUrls: true), isEmpty,
         reason: 'The card says it all, so the post should not keep an empty line above it');
+  });
+
+  testWidgets('Should show a long link in full only when asked to', (tester) async {
+    expect(await _shownText(tester, grok, hideCardUrls: false), contains('x.com/i/grok/share/9…'),
+        reason: 'By default, the link should stay cut off as X sends it');
+    expect(await _shownText(tester, grok, hideCardUrls: false, fullLinks: true),
+        allOf(contains('x.com/i/grok/share/96b0a07447744eb79d03cbcaaf76e19f'), isNot(contains('…'))),
+        reason: 'The end that X cut off should be back');
   });
 }

@@ -1579,7 +1579,7 @@ class TweetWithCard extends Tweet {
     final url = entity['ref']['url'] as String;
     return {
       'display_url': text.substring(entity['fromIndex'] as int, entity['toIndex'] as int),
-      'expanded_url': url,
+      'expanded_url': entity['ref']['expandedUrl'] as String? ?? url,
       'url': url,
       'indices': [entity['fromIndex'], entity['toIndex']],
     };

@@ -274,6 +274,7 @@ Future<void> main() async {
     optionSavedFolderHintShown: false,
     optionLikedFirstToastShown: false,
     optionUseAbsoluteTimestamp: false,
+    optionShowFullLinks: false,
     optionDefaultProfileTab: profileTabs[0].id.name,
     optionUserTrendsLocations: jsonEncode({
       'active': {'name': 'Worldwide', 'woeid': 1},

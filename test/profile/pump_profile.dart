@@ -27,7 +27,8 @@ List<TweetChain> profileTimeline(String operation, String name, {bool unstable =
 /// parts and overflows by a pixel with the test font: layout is not what these
 /// tests check, so overflow reports are dropped while the profile is drawn.
 Future<void> openProfile(WidgetTester tester, String fixtureName, String screenName, String timeline,
-    {Map<String, Fixture> more = const {}, bool unstable = false, Fixture? profile, List<String>? requested}) async {
+    {Map<String, Fixture> more = const {}, bool unstable = false, Fixture? profile, List<String>? requested,
+    Map<String, dynamic> prefs = const {}}) async {
   await ignoringOverflow(
     () => pumpScreen(
       tester,
@@ -39,6 +40,7 @@ Future<void> openProfile(WidgetTester tester, String fixtureName, String screenN
         ...more,
       },
       requested: requested,
+      prefs: prefs,
     ),
   );
 }

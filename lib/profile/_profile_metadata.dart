@@ -6,6 +6,7 @@ import 'package:quax/ui/link_style.dart';
 import 'package:quax/ui/locale_fallback.dart';
 import 'package:quax/ui/users_screen.dart';
 import 'package:quax/user.dart';
+import 'package:quax/utils/link_text.dart';
 import 'package:quax/utils/urls.dart';
 
 const _textStyle = TextStyle(fontSize: 12.5);
@@ -19,7 +20,7 @@ class ProfileMetadata extends StatelessWidget {
   Widget? _link(BuildContext context) {
     final link = user.entities?.url?.urls?.where((link) => link.url == user.url).firstOrNull;
     if (link == null) return null;
-    final shown = link.displayUrl ?? link.url;
+    final shown = linkText(link, full: fullLinksEnabled(context)) ?? link.url;
     final target = link.expandedUrl ?? link.url;
     if (shown == null || target == null) {
       return Text(L10n.of(context).unsupported_url, style: _textStyle.copyWith(color: Theme.of(context).hintColor));

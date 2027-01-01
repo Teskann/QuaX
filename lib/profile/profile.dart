@@ -24,6 +24,7 @@ import 'package:quax/ui/skeleton_builder.dart';
 import 'package:quax/user.dart';
 import 'package:quax/utils/urls.dart';
 import 'package:quax/ui/link_style.dart';
+import 'package:quax/utils/link_text.dart';
 import 'package:quax/utils/rich_text.dart';
 import 'package:measure_size/measure_size.dart';
 import 'package:pref/pref.dart';
@@ -291,7 +292,8 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
 
     List<RichTextPart> descParts = [];
     if (user.description != null && user.description!.isNotEmpty) {
-      descParts = buildRichText(context, user.description!, user.entities?.description);
+      descParts = buildRichText(context, user.description!, user.entities?.description,
+          showFullLinks: fullLinksEnabled(context));
     }
 
     return Scaffold(
