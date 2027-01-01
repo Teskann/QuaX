@@ -61,6 +61,7 @@ const optionThemeMode = 'theme.mode';
 const optionThemeColor = 'theme.color';
 const optionThemeTrueBlack = 'theme.true_black';
 const optionShowNavigationLabels = 'theme.show_navigation_labels';
+const optionShowFullLinks = 'option.show_full_links';
 const optionUseAbsoluteTimestamp = "option.absolute_timestamp";
 
 const twitterBlue = Color(0xFF1D9BF0);

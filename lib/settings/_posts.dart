@@ -49,6 +49,13 @@ class SettingsPostsFragment extends StatelessWidget {
           ),
           LabeledPref(
             child: PrefSwitch(
+              title: Text(L10n.of(context).show_full_links),
+              subtitle: Text(L10n.of(context).show_full_links_description),
+              pref: optionShowFullLinks,
+            ),
+          ),
+          LabeledPref(
+            child: PrefSwitch(
               title: Text(L10n.of(context).activate_non_confirmation_bias_mode_label),
               pref: optionNonConfirmationBiasMode,
               subtitle: Text(L10n.of(context).activate_non_confirmation_bias_mode_description),
