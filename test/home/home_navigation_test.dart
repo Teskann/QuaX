@@ -12,7 +12,8 @@ import '../ui/pump_app.dart';
 final _backInterceptors = BackInterceptors();
 var _shownFeedId = ShownFeedId();
 
-Future<Map<int, FocusNode>> pumpNavigation(WidgetTester tester, List<NavigationPage> pages) async {
+Future<Map<int, FocusNode>> pumpNavigation(WidgetTester tester, List<NavigationPage> pages,
+    {Widget Function(NavigationPage page)? pageOf}) async {
   var focusNodes = <int, FocusNode>{};
   await pumpInApp(
     tester,
@@ -23,7 +24,7 @@ Future<Map<int, FocusNode>> pumpNavigation(WidgetTester tester, List<NavigationP
         initialPage: 0,
         builder: (scrollControllers, nodes) {
           focusNodes = Map.of(nodes);
-          return pages.map((page) => Text(page.id)).toList();
+          return pages.map(pageOf ?? (page) => Text(page.id)).toList();
         },
       ),
     ),
@@ -77,6 +78,25 @@ void main() {
 
     expect(_backInterceptors.shownPage, subscriptions.id,
         reason: 'A search left open in the subscriptions tab should close on back once that tab shows');
+  });
+
+  testWidgets('Should give the back button to the tab that takes the place of the one on screen', (tester) async {
+    await pumpNavigation(tester, [feed, subscriptions]);
+    await pumpNavigation(tester, [subscriptions, feed]);
+
+    expect(_backInterceptors.shownPage, subscriptions.id,
+        reason: 'Back would close the app rather than the search of the tab on screen');
+  });
+
+  testWidgets('Should close the keyboard when another tab opens', (tester) async {
+    await pumpNavigation(tester, [feed, subscriptions], pageOf: (page) => TextField(key: Key(page.id)));
+    await tester.tap(find.byKey(Key(feed.id)));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue, reason: 'A tap on a field should open the keyboard');
+
+    await tester.tap(find.text('Subscriptions'));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse, reason: 'The field is no longer on screen');
   });
 
   group('F22 the shown feed', () {

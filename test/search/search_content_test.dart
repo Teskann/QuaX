@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/search/search.dart';
 import 'package:quax/search/search_filter_chips.dart';
-import 'package:quax/search/search_filters_button.dart';
+import 'package:quax/ui/filters_button.dart';
 import 'package:quax/tweet/conversation.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/user.dart';
@@ -85,7 +85,7 @@ void main() {
 
     expect(sent.where((variables) => variables['product'] == 'People').map((variables) => variables['rawQuery']),
         ['quax'], reason: 'X ignores the filters when it searches accounts, so only the words are sent');
-    expect(find.byType(SearchFiltersButton), findsNothing, reason: 'The filters would change nothing to the people found');
+    expect(find.byType(FiltersButton), findsNothing, reason: 'The filters would change nothing to the people found');
   });
 
   testWidgets('Should scroll the results at the speed of the finger while the filter chips hide', (tester) async {

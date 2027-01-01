@@ -8,7 +8,7 @@ import 'package:quax/community/community_screen.dart';
 import 'package:quax/community/community_tile.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/search/search.dart';
-import 'package:quax/search/search_filters_button.dart';
+import 'package:quax/ui/filters_button.dart';
 import 'package:quax/ui/paged_results.dart';
 
 import '../tweet/pump_tweets.dart';
@@ -80,12 +80,12 @@ void main() {
 
   testWidgets('Should hide the filters, which only apply to posts, on the Communities tab', (tester) async {
     await _search(tester, _recordedQuery, tab: SearchTab.top);
-    expect(find.byType(SearchFiltersButton), findsOneWidget, reason: 'The Top tab offers the filters');
+    expect(find.byType(FiltersButton), findsOneWidget, reason: 'The Top tab offers the filters');
 
     await tapTab(tester, 'Communities');
     await pumpTransition(tester);
 
-    expect(find.byType(SearchFiltersButton), findsNothing,
+    expect(find.byType(FiltersButton), findsNothing,
         reason: 'The filters would not change the communities found');
   });
 }

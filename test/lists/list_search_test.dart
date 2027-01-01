@@ -7,7 +7,7 @@ import 'package:quax/lists/x_list.dart';
 import 'package:quax/lists/x_list_screen.dart';
 import 'package:quax/lists/x_list_tile.dart';
 import 'package:quax/search/search.dart';
-import 'package:quax/search/search_filters_button.dart';
+import 'package:quax/ui/filters_button.dart';
 import 'package:quax/ui/paged_results.dart';
 
 import '../tweet/pump_tweets.dart';
@@ -87,11 +87,11 @@ void main() {
 
   testWidgets('Should hide the filters, which only apply to posts, on the Lists tab', (tester) async {
     await pumpSearch(tester, _recordedQuery, SearchTab.top);
-    expect(find.byType(SearchFiltersButton), findsOneWidget, reason: 'The Top tab offers the filters');
+    expect(find.byType(FiltersButton), findsOneWidget, reason: 'The Top tab offers the filters');
 
     await tapTab(tester, 'Lists');
     await pumpTransition(tester);
 
-    expect(find.byType(SearchFiltersButton), findsNothing, reason: 'The filters would not change the lists found');
+    expect(find.byType(FiltersButton), findsNothing, reason: 'The filters would not change the lists found');
   });
 }

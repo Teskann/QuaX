@@ -11,7 +11,10 @@ class BackInterceptors {
 
   void add(String pageId, bool Function() interceptor) => _byPage[pageId] = interceptor;
 
-  void remove(String pageId) => _byPage.remove(pageId);
+  /// Keeps the interceptor of a page built again before this one was disposed.
+  void remove(String pageId, bool Function() interceptor) {
+    if (_byPage[pageId] == interceptor) _byPage.remove(pageId);
+  }
 
   /// Whether the page on screen used the back button.
   bool handleBack() => _byPage[shownPage]?.call() ?? false;

@@ -9,6 +9,7 @@ import 'package:quax/search/search_filter_labels.dart';
 import 'package:quax/search/search_filters.dart';
 
 import '../ui/pump_app.dart';
+import 'package:quax/utils/content_filter.dart';
 
 void main() {
   // A tap that hits nothing would otherwise pass unnoticed

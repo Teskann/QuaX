@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/search/search_filter_labels.dart';
 import 'package:quax/search/search_filters.dart';
+import 'package:quax/ui/active_filter_chips.dart';
 
-/// The active filters of a search, each removable from its chip.
 class SearchFilterChips extends StatelessWidget {
   final SearchFilters filters;
   final ValueChanged<ActiveFilter> onRemoved;
@@ -12,31 +12,9 @@ class SearchFilterChips extends StatelessWidget {
   const SearchFilterChips({super.key, required this.filters, required this.onRemoved, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = L10n.of(context);
-    final active = filters.active;
-
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: Row(
-          spacing: 8,
-          children: active
-              .map(
-                (filter) => InputChip(
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  labelStyle: Theme.of(context).textTheme.labelMedium,
-                  label: Text(activeFilterLabel(l10n, filter)),
-                  onPressed: onTap,
-                  onDeleted: () => onRemoved(filter),
-                ),
-              )
-              .toList(),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ActiveFilterChips(
+    labels: {for (final filter in filters.active) filter: activeFilterLabel(L10n.of(context), filter)},
+    onRemoved: onRemoved,
+    onTap: onTap,
+  );
 }

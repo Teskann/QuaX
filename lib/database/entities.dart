@@ -4,6 +4,7 @@ import 'package:quax/user.dart';
 import 'package:intl/intl.dart';
 import 'package:quax/community/community.dart';
 import 'package:quax/lists/x_list.dart';
+import 'package:quax/saved/stored_post.dart';
 
 final DateFormat sqliteDateFormat = DateFormat('yyyy-MM-dd HH:mm:ss', 'en_US');
 
@@ -11,9 +12,11 @@ mixin ToMappable {
   Map<String, dynamic> toMap();
 }
 
-class SavedTweet with ToMappable {
+class SavedTweet with ToMappable, StoredPost {
+  @override
   final String id;
   final String? user;
+  @override
   final String? content;
   final Set<String> folderIds;
   final DateTime? savedAt;
@@ -60,9 +63,11 @@ class SavedTweet with ToMappable {
   }
 }
 
-class LikedTweet with ToMappable {
+class LikedTweet with ToMappable, StoredPost {
+  @override
   final String id;
   final String? user;
+  @override
   final String? content;
   final String? likedAt;
 

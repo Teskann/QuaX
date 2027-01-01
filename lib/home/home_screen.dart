@@ -36,7 +36,7 @@ final List<NavigationPage> defaultHomePages = [
       const Icon(Icons.people)),
   NavigationPage('trending', (c) => L10n.of(c).search, const Icon(Icons.search_outlined), const Icon(Icons.search)),
   NavigationPage(
-      'saved', (c) => L10n.of(c).saved, const Icon(Icons.bookmark_border_outlined), const Icon(Icons.bookmark)),
+      savedPageId, (c) => L10n.of(c).saved, const Icon(Icons.bookmark_border_outlined), const Icon(Icons.bookmark)),
 ];
 
 class HomeScreen extends StatelessWidget {
@@ -126,7 +126,7 @@ class _HomeScreenState extends State<_HomeScreen> {
                     scrollController: scrollControllers[index]!,
                     focusNode: focusNodes[index]!,
                   );
-                case 'saved':
+                case savedPageId:
                   return SavedScreen(
                     scrollController: scrollControllers[index]!,
                   );
@@ -160,14 +160,6 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
   final Map<int, FeedScrollController> _scrollControllers = {};
   final Map<int, FocusNode> _focusNodes = {};
 
-  void unfocusOtherPages(){
-    _focusNodes.forEach((index, focusNode) {
-      if(index != _currentPage) {
-        focusNode.unfocus();
-      }
-    });
-  }
-
   @override
   void initState() {
     super.initState();
@@ -178,8 +170,18 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
 
   void _showPage(int index) {
     _currentPage = index;
-    context.read<BackInterceptors>().shownPage = widget.pages[index].id;
-    context.read<ShownFeedId?>()?.showHomePage(widget.pages[index].id);
+    _publishShownPage(widget.pages[index].id);
+  }
+
+  void _publishShownPage(String id) {
+    context.read<BackInterceptors>().shownPage = id;
+    context.read<ShownFeedId?>()?.showHomePage(id);
+  }
+
+  void _leaveForPage(int index) {
+    // The page left stays alive, and its search bar would keep the keyboard open
+    if (index != _currentPage) FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _showPage(index));
   }
 
   void _fitControllersToPages() {
@@ -202,7 +204,7 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
       _fitControllersToPages();
     }
     final page = widget.pages.elementAtOrNull(_currentPage);
-    if (page != null) context.read<ShownFeedId?>()?.showHomePage(page.id);
+    if (page != null) _publishShownPage(page.id);
   }
 
   @override
@@ -213,9 +215,7 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
     return Scaffold(
       body: PageView(
         controller: _pageController,
-        onPageChanged: (page) {
-          setState(() => _showPage(page));
-        },
+        onPageChanged: _leaveForPage,
         children: widget.builder(_scrollControllers, _focusNodes),
       ),
       bottomNavigationBar: NavigationBar(
@@ -249,10 +249,9 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
               _focusNodes[_currentPage]!.requestFocus();
             }
           }
-          unfocusOtherPages();
           _pageController.jumpToPage(index);
           // A PageView that just got more pages reports a wrong page after the jump
-          setState(() => _showPage(index));
+          _leaveForPage(index);
         },
       ),
     );

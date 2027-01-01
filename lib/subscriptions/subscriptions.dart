@@ -48,7 +48,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
 
   @override
   void dispose() {
-    _backInterceptors.remove(subscriptionsPageId);
+    _backInterceptors.remove(subscriptionsPageId, _onBack);
     _searchController.dispose();
     _pageModel.destroy();
     super.dispose();

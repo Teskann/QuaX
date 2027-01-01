@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/search/search_filters.dart';
 import 'package:quax/ui/locale_fallback.dart';
+import 'package:quax/utils/content_filter.dart';
 
 /// The languages X can filter on, by the code `lang:` takes.
 const searchLanguages = [

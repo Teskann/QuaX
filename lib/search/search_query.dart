@@ -1,4 +1,5 @@
 import 'package:quax/search/search_filters.dart';
+import 'package:quax/utils/content_filter.dart';
 
 /// A search as the app shows it: the [text] left in the search bar, and the [filters] moved to the filters page.
 class SearchQuery {

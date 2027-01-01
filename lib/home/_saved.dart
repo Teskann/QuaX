@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 
@@ -14,18 +15,30 @@ import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/saved/folder_picker.dart';
 import 'package:quax/saved/liked_tweet_model.dart';
+import 'package:quax/saved/saved_filters.dart';
+import 'package:quax/saved/saved_filters_screen.dart';
+import 'package:quax/saved/saved_search_model.dart';
+import 'package:quax/saved/saved_order.dart';
 import 'package:quax/saved/saved_tab_order.dart';
 import 'package:quax/saved/saved_tweet_folder_model.dart';
 import 'package:quax/saved/saved_tweet_model.dart';
+import 'package:quax/saved/stored_post.dart';
 import 'package:quax/tweet/tweet.dart';
 import 'package:quax/tweet/tweet_skeleton.dart';
+import 'package:quax/ui/back_interceptors.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/filters_button.dart';
+import 'package:quax/ui/active_filter_chips.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/ui/pills.dart';
 import 'package:quax/ui/system_bar_fade.dart';
 import 'package:quax/ui/skeleton.dart';
 import 'package:quax/ui/skeleton_builder.dart';
+import 'package:quax/ui/search_field.dart';
+
+/// The id of the saved page among the pages of the home screen.
+const savedPageId = 'saved';
 
 class SavedScreen extends StatefulWidget {
   final ScrollController scrollController;
@@ -40,6 +53,9 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
   /// The tab the user tapped, null until then
   String? _pickedTab;
   late final Future<void> _firstFoldersLoad;
+  final _searchModel = SavedSearchModel();
+  final _searchController = TextEditingController();
+  late final BackInterceptors _backInterceptors = context.read<BackInterceptors>();
 
   @override
   bool get wantKeepAlive => true;
@@ -51,6 +67,33 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
     context.read<SavedTweetModel>().listSavedTweets();
     _firstFoldersLoad = context.read<SavedTweetFolderModel>().listFolders();
     context.read<LikedTweetModel>().listLikedTweets();
+    _backInterceptors.add(savedPageId, _onBack);
+  }
+
+  @override
+  void dispose() {
+    _backInterceptors.remove(savedPageId, _onBack);
+    _searchController.dispose();
+    _searchModel.destroy();
+    super.dispose();
+  }
+
+  bool _onBack() {
+    if (!_searchModel.state.isOpen) return false;
+    _closeSearch();
+    return true;
+  }
+
+  void _closeSearch() {
+    _searchController.clear();
+    _changeSearch(_searchModel.close);
+  }
+
+  /// Runs [change], then goes back to the top if it gives other results.
+  void _changeSearch(VoidCallback change) {
+    final before = _searchModel.state.criteria;
+    change();
+    if (_searchModel.state.criteria != before) widget.scrollController.jumpTo(0);
   }
 
   String _shownTab(List<String> visibleTabs) {
@@ -70,7 +113,18 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
     }
   }
 
-  Widget _buildEmptyState(String tab) {
+  Future<void> _openFilters() async {
+    final prefs = PrefService.of(context, listen: false);
+    final draft = (filters: _searchModel.state.filters, order: SavedOrder.parse(prefs.get(optionSavedOrder)));
+    final edited = await SavedFiltersScreen.open(context, draft);
+    if (edited == null || !mounted) return;
+    _changeSearch(() => _searchModel.filter(edited.filters));
+    if (edited.order == draft.order) return;
+    widget.scrollController.jumpTo(0);
+    await prefs.set(optionSavedOrder, edited.order.prefValue);
+  }
+
+  Widget _buildEmptyState(String tab, {required bool filtering}) {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -78,6 +132,7 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: Center(
             child: Text(switch (tab) {
+              _ when filtering => L10n.of(context).no_results,
               savedTabAll => L10n.of(context).you_have_not_saved_any_tweets_yet,
               savedTabFavorites => L10n.of(context).no_liked_posts_yet,
               _ => L10n.of(context).folder_is_empty,
@@ -88,7 +143,7 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
     );
   }
 
-  List<SavedTweet> _postsOf(String tab, List<SavedTweet> tweets, List<SavedTweetFolder> folders) {
+  List<SavedTweet> _postsInTab(String tab, List<SavedTweet> tweets, List<SavedTweetFolder> folders) {
     switch (tab) {
       case savedTabAll:
         return tweets;
@@ -152,6 +207,7 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
   void _openTab(String tab) {
     // The header may float over the posts, and would hide the first one of a shorter tab
     widget.scrollController.jumpTo(0);
+    FocusScope.of(context).unfocus();
     setState(() => _pickedTab = tab);
   }
 
@@ -207,23 +263,23 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
     );
   }
 
-  Widget _savedPosts(String tab, List<SavedTweetFolder> folders) {
+  Widget _buildSavedPosts(String tab, List<SavedTweetFolder> folders) {
     final model = context.read<SavedTweetModel>();
-    return _posts<SavedTweetModel, SavedTweet>(
+    return _buildPosts<SavedTweetModel, SavedTweet>(
       model,
       tab: tab,
       onRetry: model.listSavedTweets,
-      tilesOf: (tweets) => [for (final tweet in _postsOf(tab, tweets, folders)) (id: tweet.id, content: tweet.content)],
+      postsOfTab: (tweets) => _postsInTab(tab, tweets, folders),
     );
   }
 
-  Widget _likedPosts() {
+  Widget _buildLikedPosts() {
     final model = context.read<LikedTweetModel>();
-    return _posts<LikedTweetModel, LikedTweet>(
+    return _buildPosts<LikedTweetModel, LikedTweet>(
       model,
       tab: savedTabFavorites,
       onRetry: model.listLikedTweets,
-      tilesOf: (tweets) => [for (final tweet in tweets) (id: tweet.id, content: tweet.content)],
+      postsOfTab: (tweets) => tweets,
     );
   }
 
@@ -234,30 +290,69 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
     onRetry: onRetry,
   );
 
-  Widget _posts<S extends Store<List<T>>, T>(
+  Widget _buildPosts<S extends Store<List<T>>, T extends StoredPost>(
     S store, {
     required String tab,
     required VoidCallback onRetry,
-    required List<({String id, String? content})> Function(List<T> posts) tilesOf,
+    required List<T> Function(List<T> posts) postsOfTab,
   }) => SkeletonBuilder<S, List<T>>(
     store: store,
     onError: (_, error) => _loadError(error, onRetry: onRetry),
     onLoading: (_) => const TweetsSkeletonPage(),
-    onState: (context, posts) {
-      final tiles = tilesOf(posts);
-      return RefreshIndicator(
-        onRefresh: () => _refresh(tab),
-        child: tiles.isEmpty
-            ? _buildEmptyState(tab)
-            : ListView.separated(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.only(top: 4, bottom: MediaQuery.paddingOf(context).bottom),
-                itemCount: tiles.length,
-                separatorBuilder: (_, _) => const TweetSeparator(),
-                itemBuilder: (_, index) => SavedTweetTile(id: tiles[index].id, content: tiles[index].content),
-              ),
-      );
-    },
+    onState: (context, posts) => ScopedBuilder<SavedSearchModel, SavedSearch>(
+      store: _searchModel,
+      onState: (context, search) => _buildPostList(postsOfTab(posts), tab: tab, search: search),
+    ),
+  );
+
+  Widget _buildPostList<T extends StoredPost>(List<T> posts, {required String tab, required SavedSearch search}) {
+    final order = SavedOrder.parse(PrefService.of(context).get(optionSavedOrder));
+    final shown = order.apply(search.apply(posts));
+    return RefreshIndicator(
+      onRefresh: () => _refresh(tab),
+      child: shown.isEmpty
+          ? _buildEmptyState(tab, filtering: search.isFiltering)
+          : ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.only(top: 4, bottom: MediaQuery.paddingOf(context).bottom),
+              itemCount: shown.length,
+              separatorBuilder: (_, _) => const TweetSeparator(),
+              itemBuilder: (_, index) => SavedTweetTile(id: shown[index].id, content: shown[index].content),
+            ),
+    );
+  }
+
+  Widget _searchAppBar(SavedSearch search) => AppBar(
+    automaticallyImplyLeading: false,
+    titleSpacing: 12,
+    title: SearchField(
+      controller: _searchController,
+      hint: L10n.of(context).search_your_saved_posts,
+      autofocus: true,
+      onChanged: (query) => _changeSearch(() => _searchModel.search(query)),
+      onBack: _closeSearch,
+      trailing: FiltersButton(count: search.filters.active.length, onPressed: _openFilters),
+    ),
+    actions: const [SettingsButton()],
+  );
+
+  Widget _titleAppBar() {
+    final l10n = L10n.of(context);
+    return AppBar(
+      automaticallyImplyLeading: false,
+      title: HomePageTitle(l10n.saved),
+      actions: [
+        DiscButton(icon: Icons.search, label: l10n.search_your_saved_posts, onPressed: _searchModel.open),
+        DiscButton(icon: Icons.folder_copy_outlined, label: l10n.manage_folders, onPressed: _manageFolders),
+        const SettingsButton(),
+      ],
+    );
+  }
+
+  Widget _filterChips(SavedFilters filters) => ActiveFilterChips(
+    labels: {for (final filter in filters.active) filter: savedFilterLabel(L10n.of(context), filter)},
+    onRemoved: (filter) => _changeSearch(() => _searchModel.filter(filters.without(filter))),
+    onTap: _openFilters,
   );
 
   @override
@@ -295,7 +390,13 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
         body: TweetContextScope(
           child: FadeFromSkeleton(
             loading: foldersLoading,
-            child: foldersLoading ? const TweetsSkeletonPage() : _postsOrError(shownTab, folders, foldersError),
+            // Otherwise the search bar keeps the focus, and the keyboard comes back after a post is opened
+            child: foldersLoading
+                ? const TweetsSkeletonPage()
+                : Listener(
+                    onPointerDown: (_) => FocusScope.of(context).unfocus(),
+                    child: _postsOrError(shownTab, folders, foldersError),
+                  ),
           ),
         ),
       ),
@@ -306,20 +407,17 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
   Widget _header({required Widget? tabStrip}) => SliverFloatingHeader(
     child: Material(
       color: Theme.of(context).colorScheme.surface,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppBar(
-            automaticallyImplyLeading: false,
-            title: HomePageTitle(L10n.current.saved),
-            actions: [
-              DiscButton(icon: Icons.folder_copy_outlined, label: L10n.current.manage_folders, onPressed: _manageFolders),
-              const SettingsButton(),
-            ],
-          ),
-          ?tabStrip,
-        ],
+      child: ScopedBuilder<SavedSearchModel, SavedSearch>(
+        store: _searchModel,
+        onState: (_, search) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            search.isOpen ? _KeepsScrollPosition(child: _searchAppBar(search)) : _titleAppBar(),
+            ?tabStrip,
+            if (search.filters != SavedFilters.none) _filterChips(search.filters),
+          ],
+        ),
       ),
     ),
   );
@@ -328,8 +426,26 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
     if (foldersError != null) {
       return _loadError(foldersError, onRetry: context.read<SavedTweetFolderModel>().listFolders);
     }
-    return shownTab == savedTabFavorites ? _likedPosts() : _savedPosts(shownTab, folders);
+    return shownTab == savedTabFavorites ? _buildLikedPosts() : _buildSavedPosts(shownTab, folders);
   }
+}
+
+/// Stops the text field of [child] from scrolling the page back to the top to show its cursor.
+class _KeepsScrollPosition extends SingleChildRenderObjectWidget {
+  const _KeepsScrollPosition({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderKeepsScrollPosition();
+}
+
+class _RenderKeepsScrollPosition extends RenderProxyBox {
+  @override
+  void showOnScreen({
+    RenderObject? descendant,
+    Rect? rect,
+    Duration duration = Duration.zero,
+    Curve curve = Curves.ease,
+  }) {}
 }
 
 class SavedTweetTile extends StatelessWidget {

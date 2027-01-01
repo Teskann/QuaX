@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quax/search/search_filters.dart';
 import 'package:quax/search/search_model.dart';
 import 'package:quax/search/search_query.dart';
+import 'package:quax/utils/content_filter.dart';
 
 const _appLanguage = 'fr';
 

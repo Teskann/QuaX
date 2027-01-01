@@ -5,6 +5,7 @@ import 'package:quax/search/search_filters.dart';
 import 'package:quax/search/search_filters_screen.dart';
 
 import '../ui/pump_app.dart';
+import 'package:quax/utils/content_filter.dart';
 
 /// What the filters page gave back once closed: null when closed without asking for the results.
 class _Page {

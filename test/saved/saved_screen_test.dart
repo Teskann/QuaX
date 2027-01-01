@@ -11,18 +11,70 @@ import 'package:quax/home/_saved.dart';
 import 'package:quax/saved/saved_tab_order.dart';
 import 'package:quax/saved/saved_tweet_folder_model.dart';
 import 'package:quax/tweet/tweet_skeleton.dart';
+import 'package:quax/ui/back_interceptors.dart';
 import 'package:quax/ui/errors.dart';
+import 'package:quax/ui/filters_button.dart';
+import 'package:quax/ui/filters_page.dart';
+import 'package:quax/ui/search_field.dart';
 
 import '../fixtures.dart';
 import '../group/open_feed.dart';
-import '../subscriptions/fixtures.dart' show pumpUntil, pumpUntilFound, pumpUntilGone;
+import '../subscriptions/fixtures.dart' show pumpUntil, pumpUntilFound, pumpUntilGone, useTallScreen;
 import '../tweet/pump_tweets.dart';
 import '../ui/fake_images.dart';
 import '../ui/pump_app.dart';
+import 'saved_posts.dart';
 
 Finder get _selectedTab => find.byWidgetPredicate((widget) => widget is ChoiceChip && widget.selected);
 
 String? _openTab(WidgetTester tester) => (tester.widget<ChoiceChip>(_selectedTab).label as Text).data;
+
+List<String> _shownPosts(WidgetTester tester) =>
+    tester.widgetList<SavedTweetTile>(find.byType(SavedTweetTile)).map((tile) => tile.id).toList();
+
+/// Opens the page on the [saved] posts, the last one saved last.
+Future<void> _openWithPosts(WidgetTester tester, List<String> saved, {Map<String, dynamic> prefs = const {}}) async {
+  useTallScreen(tester);
+  await tester.runAsync(() => saveRecordedPosts(saved));
+  await _openSavedScreen(tester, prefs: {optionMediaDisableAutoload: true, ...prefs});
+  await pumpUntilFound(tester, find.byType(SavedTweetTile));
+}
+
+Future<void> _openSearch(WidgetTester tester) async {
+  await tester.tap(find.bySemanticsLabel('Search your saved posts'));
+  await tester.pump();
+}
+
+Future<void> _search(WidgetTester tester, String query) async {
+  await _openSearch(tester);
+  await tester.enterText(find.byType(SearchField), query);
+  await tester.pump();
+}
+
+Finder get _filterChoices => find.byWidgetPredicate((widget) => widget is FilterChoices);
+
+/// Picks [choices] in the filters page, then asks for the results.
+Future<void> _filter(WidgetTester tester, List<String> choices) async {
+  await tester.tap(find.byType(FiltersButton));
+  await _pumpTransition(tester);
+  for (final choice in choices) {
+    await tester.tap(find.descendant(of: _filterChoices, matching: find.text(choice)));
+    await tester.pump();
+  }
+  await tester.tap(find.text('Show results'));
+  await _pumpTransition(tester);
+}
+
+Future<void> _closeChip(WidgetTester tester, String label) async {
+  await tester.tap(find.descendant(of: find.widgetWithText(InputChip, label), matching: find.byIcon(Icons.clear)));
+  await tester.pump();
+}
+
+/// Images never finish loading in tests, so the page cannot settle.
+Future<void> _pumpTransition(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
 
 class _FailingOnceFolders extends SavedTweetFolderModel {
   bool _failed = false;
@@ -39,10 +91,19 @@ Future<void> _pumpSavedScreen(WidgetTester tester, SavedTweetFolderModel folders
         {Map<String, dynamic> prefs = const {}}) =>
     pumpInApp(
       tester,
-      withAppModels(SavedScreen(scrollController: ScrollController())),
+      BackInterceptorsScope(
+        onBackNotUsed: (_) {},
+        child: withAppModels(SavedScreen(scrollController: ScrollController())),
+      ),
       settle: false,
       prefs: prefs,
-      aboveApp: (app) => Provider<SavedTweetFolderModel>.value(value: folders, child: app),
+      aboveApp: (app) => MultiProvider(
+        providers: [
+          Provider<SavedTweetFolderModel>.value(value: folders),
+          Provider(create: (_) => BackInterceptors()..shownPage = savedPageId),
+        ],
+        child: app,
+      ),
     );
 
 Future<SavedTweetFolderModel> _openSavedScreen(WidgetTester tester, {Map<String, dynamic> prefs = const {}}) async {
@@ -91,9 +152,6 @@ void main() {
         }
       });
 
-  Iterable<String> shownPosts(WidgetTester tester) =>
-      tester.widgetList<SavedTweetTile>(find.byType(SavedTweetTile)).map((tile) => tile.id);
-
   testWidgets('Should show a post in each of its folders, and not in "Unfiled"', (tester) async {
     await savePosts(tester, {'of both': ['cats', 'dogs']});
     await _openSavedScreen(tester);
@@ -102,7 +160,7 @@ void main() {
     for (final (tab, posts) in [('Cats', ['of both']), ('Dogs', ['of both']), ('Unfiled', <String>[])]) {
       await tester.tap(find.widgetWithText(ChoiceChip, tab));
       await tester.pump();
-      expect(shownPosts(tester), posts, reason: 'The tab "$tab" should follow the folders of the post');
+      expect(_shownPosts(tester), posts, reason: 'The tab "$tab" should follow the folders of the post');
     }
   });
 
@@ -113,7 +171,7 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'Unfiled'));
     await tester.pump();
 
-    expect(shownPosts(tester), ['restored alone'], reason: 'The post would otherwise show in no tab but "All"');
+    expect(_shownPosts(tester), ['restored alone'], reason: 'The post would otherwise show in no tab but "All"');
   });
 
   testWidgets('Should open on the folder the user put first', (tester) async {
@@ -123,7 +181,7 @@ void main() {
     await pumpUntilFound(tester, find.byType(SavedTweetTile));
 
     expect(_openTab(tester), 'Dogs', reason: 'The first tab of Manage folders is the one to open on');
-    expect(shownPosts(tester), ['of dogs'],
+    expect(_shownPosts(tester), ['of dogs'],
         reason: 'The posts shown should be those of the folder');
   });
 
@@ -165,6 +223,197 @@ void main() {
     await tester.runAsync(() => folders.deleteFolder('cats'));
     await pumpUntilGone(tester, find.text('Cats'));
     expect(_openTab(tester), 'Dogs', reason: 'Without the folder it was on, the page should show its first tab');
+  });
+
+  testWidgets('Should hide the search bar and its filters until the search is opened', (tester) async {
+    await _openWithPosts(tester, [photoPost]);
+    expect(find.byType(SearchField), findsNothing, reason: 'The page should open on its title');
+    expect(find.byType(FiltersButton), findsNothing, reason: 'The filters belong to the search');
+
+    await _openSearch(tester);
+    expect(find.byType(SearchField), findsOneWidget, reason: 'The search button should open the search bar');
+    expect(find.byType(FiltersButton), findsOneWidget, reason: 'The bar should hold the filters button');
+  });
+
+  testWidgets('Should show only the posts matching the search, then all of them once it is closed', (tester) async {
+    await _openWithPosts(tester, [photoPost, gifPost]);
+
+    await _search(tester, 'gif');
+    expect(_shownPosts(tester), [gifPost], reason: 'Only the post with the word should show');
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pump();
+    expect(_shownPosts(tester), [gifPost, photoPost], reason: 'Closing the search should bring every post back');
+    expect(find.byType(SearchField), findsNothing, reason: 'The arrow should close the search bar');
+  });
+
+  testWidgets('Should filter by media on top of the search', (tester) async {
+    await _openWithPosts(tester, [photoPost, gifPost, photosAndVideosPost]);
+
+    await _search(tester, 'photo');
+    await _filter(tester, ['GIFs']);
+    expect(_shownPosts(tester), isEmpty, reason: 'No post has both the word and a GIF');
+    expect(find.text('No results'), findsOneWidget, reason: 'The page should not claim that nothing was saved');
+
+    await _filter(tester, ['Images']);
+    expect(_shownPosts(tester), [photoPost], reason: 'Only the post with the word and an image should show');
+  });
+
+  testWidgets('Should show the media filter as a chip that removes it', (tester) async {
+    await _openWithPosts(tester, [photoPost, gifPost]);
+    await _openSearch(tester);
+    await _filter(tester, ['GIFs']);
+    expect(_shownPosts(tester), [gifPost], reason: 'Only the GIF should show');
+
+    await _closeChip(tester, 'GIFs');
+    expect(_shownPosts(tester), [gifPost, photoPost], reason: 'Without the filter, every post should show');
+    expect(find.byType(InputChip), findsNothing, reason: 'The chip should go with its filter');
+  });
+
+  testWidgets('Should combine the filters, and remove only the one of the chip closed', (tester) async {
+    final article = savedArticle().id;
+    await tester.runAsync(saveArticle);
+    await _openWithPosts(tester, [photoPost, gifPost]);
+    expect(_shownPosts(tester), [gifPost, photoPost, article], reason: 'Without a filter, every post should show');
+
+    await _openSearch(tester);
+    await _filter(tester, ['Exclude']);
+    expect(_shownPosts(tester), [gifPost, photoPost], reason: 'The article should be hidden');
+    await _filter(tester, ['GIFs']);
+    expect(_shownPosts(tester), [gifPost], reason: 'Both filters should apply');
+
+    await _closeChip(tester, 'GIFs');
+    expect(_shownPosts(tester), [gifPost, photoPost], reason: 'The articles should still be hidden');
+    await _closeChip(tester, 'Without articles');
+    expect(_shownPosts(tester), [gifPost, photoPost, article], reason: 'No filter should be left');
+  });
+
+  testWidgets('Should drop the filters once the search is closed', (tester) async {
+    await _openWithPosts(tester, [photoPost, gifPost]);
+    await _openSearch(tester);
+    await _filter(tester, ['GIFs']);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pump();
+    expect(_shownPosts(tester), [gifPost, photoPost], reason: 'A filter with no button left would hide posts');
+  });
+
+  testWidgets('Should reset the filters and the order with "Clear all"', (tester) async {
+    await _openWithPosts(tester, [photosAndVideosPost, gifPost, photoPost], prefs: {optionSavedOrder: 'posted.oldest_first'});
+    await _openSearch(tester);
+    await _filter(tester, ['GIFs']);
+
+    await tester.tap(find.byType(FiltersButton));
+    await _pumpTransition(tester);
+    await tester.tap(find.text('Clear all'));
+    await tester.pump();
+    await tester.tap(find.text('Show results'));
+    await _pumpTransition(tester);
+    expect(_shownPosts(tester), [photoPost, gifPost, photosAndVideosPost],
+        reason: 'Every post should show, the last saved first');
+  });
+
+  testWidgets('Should change nothing when the filters page is closed with its cross', (tester) async {
+    await _openWithPosts(tester, [photoPost, gifPost]);
+    await _openSearch(tester);
+
+    await tester.tap(find.byType(FiltersButton));
+    await _pumpTransition(tester);
+    for (final choice in ['GIFs', 'Oldest first']) {
+      await tester.tap(find.text(choice));
+      await tester.pump();
+    }
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await _pumpTransition(tester);
+    expect(_shownPosts(tester), [gifPost, photoPost], reason: 'Only "Show results" should apply the choices');
+  });
+
+  testWidgets('Should close the keyboard once the results are touched', (tester) async {
+    await _openWithPosts(tester, [photoPost]);
+    await _openSearch(tester);
+
+    final gesture = await tester.startGesture(tester.getCenter(find.byType(SavedTweetTile)));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isFalse, reason: 'It would come back after the post is opened and closed');
+    await gesture.cancel();
+  });
+
+  testWidgets('Should bring back the search bar and the tabs swiped away from an empty result', (tester) async {
+    await _openWithPosts(tester, [photoPost]);
+    await _search(tester, 'nothing like this');
+
+    for (final (by, found) in [(-200.0, findsNothing), (200.0, findsOneWidget)]) {
+      await tester.dragFrom(const Offset(400, 500), Offset(0, by));
+      await _pumpTransition(tester);
+      for (final finder in [find.byType(SearchField), find.text('Cats')]) {
+        expect(finder.hitTestable(), found, reason: 'The header should follow the finger both ways');
+      }
+    }
+  });
+
+  testWidgets('Should keep the keyboard closed on the results after the filters', (tester) async {
+    await _openWithPosts(tester, [photoPost, gifPost]);
+    await _openSearch(tester);
+    expect(tester.testTextInput.isVisible, isTrue, reason: 'The search should open ready to type');
+
+    await _filter(tester, ['GIFs']);
+    expect(tester.testTextInput.isVisible, isFalse, reason: 'The keyboard would cover the results');
+  });
+
+  testWidgets('Should search the folder on screen only', (tester) async {
+    await tester.runAsync(() => saveRecordedPosts([gifPost], folder: 'cats'));
+    await _openWithPosts(tester, [photoPost]);
+
+    await _search(tester, 'quax_tests');
+    expect(_shownPosts(tester), unorderedEquals([gifPost, photoPost]), reason: '"All" should search every post');
+
+    await tester.tap(find.text('Cats'));
+    await tester.pump();
+    expect(_shownPosts(tester), [gifPost], reason: 'The search should now apply to the folder');
+  });
+
+  testWidgets('Should search the liked posts too', (tester) async {
+    await tester.runAsync(() async {
+      await likePost(gifPost);
+      await likePost(linkPost);
+    });
+    await _openWithPosts(tester, [photoPost]);
+
+    await tester.tap(find.text('Likes'));
+    await pumpUntilFound(tester, find.byType(SavedTweetTile));
+    await _search(tester, 'gif');
+    expect(_shownPosts(tester), [gifPost], reason: 'Only the liked post with the word should show');
+  });
+
+  testWidgets('Should close the search with the back button', (tester) async {
+    await _openWithPosts(tester, [photoPost]);
+    await _search(tester, 'nothing like this');
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.byType(SearchField), findsNothing, reason: 'Back should close the search before the app');
+    expect(_shownPosts(tester), [photoPost], reason: 'The posts should be back');
+  });
+
+  testWidgets('Should sort by the date posted once it is picked', (tester) async {
+    // From the newest to the oldest
+    const byDatePosted = [photosAndVideosPost, photoPost, gifPost];
+    await _openWithPosts(tester, [photosAndVideosPost, gifPost, photoPost]);
+    expect(_shownPosts(tester), [photoPost, gifPost, photosAndVideosPost], reason: 'The last saved comes first');
+
+    await _openSearch(tester);
+    await _filter(tester, ['Date posted']);
+    expect(_shownPosts(tester), byDatePosted, reason: 'The newest post should come first');
+
+    await _filter(tester, ['Oldest first']);
+    expect(_shownPosts(tester), byDatePosted.reversed, reason: 'The oldest post should now come first');
+  });
+
+  testWidgets('Should open with the sort picked before', (tester) async {
+    await _openWithPosts(tester, [photosAndVideosPost, gifPost, photoPost], prefs: {optionSavedOrder: 'posted.oldest_first'});
+
+    expect(_shownPosts(tester), [gifPost, photoPost, photosAndVideosPost],
+        reason: 'The sort and its direction should be remembered');
   });
 
   group('With enough posts to scroll', () {
@@ -257,6 +506,32 @@ void main() {
       final bottomOfTabs = tester.getBottomLeft(visibleTabs.first).dy;
       expect(tester.getTopLeft(find.byType(SavedTweetTile).first).dy, greaterThanOrEqualTo(bottomOfTabs),
           reason: 'The first post of the folder should start below the tabs');
+    });
+
+    testWidgets('Should keep the place of the user until the results change', (tester) async {
+      double scrolled() => tester.widget<SavedScreen>(find.byType(SavedScreen)).scrollController.offset;
+      SavedTweetTile firstShown() => tester
+          .widgetList<SavedTweetTile>(find.byType(SavedTweetTile))
+          .firstWhere((tile) => tester.getBottomLeft(find.byWidget(tile)).dy > middleOfPosts.dy);
+      await openSavedScreenWithManyPosts(tester);
+      await dragVertically(tester, from: middleOfPosts, by: -250);
+      await dragVertically(tester, from: middleOfPosts, by: -250);
+      await dragVertically(tester, from: middleOfPosts, by: 40);
+      final before = firstShown().id;
+
+      await _openSearch(tester);
+      await pumpSnap(tester);
+      expect(firstShown().id, before, reason: 'Opening the search should not lose the place of the user');
+      await tester.enterText(find.byType(SearchField), ' ');
+      await pumpSnap(tester);
+      expect(firstShown().id, before, reason: 'A space searches for nothing');
+
+      await tester.enterText(find.byType(SearchField), 'quax_tests');
+      await pumpSnap(tester);
+      expect(scrolled(), 0, reason: 'New results should show from the top');
+      expect(tester.getTopLeft(find.byType(SavedTweetTile).first).dy,
+          greaterThanOrEqualTo(tester.getBottomLeft(visibleTabs.first).dy),
+          reason: 'The first result should start below the tabs');
     });
 
     testWidgets('Should still refresh the posts with a pull', (tester) async {
