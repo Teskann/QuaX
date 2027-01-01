@@ -12,7 +12,7 @@ import 'package:quax/lists/x_list_tile.dart';
 import 'package:quax/search/search_filter_chips.dart';
 import 'package:quax/search/search_filter_labels.dart';
 import 'package:quax/search/search_filters.dart';
-import 'package:quax/search/search_filters_button.dart';
+import 'package:quax/ui/filters_button.dart';
 import 'package:quax/search/search_filters_screen.dart';
 import 'package:quax/search/search_media_grid.dart';
 import 'package:quax/search/search_model.dart';
@@ -205,7 +205,7 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
   Widget _filtersButton() {
     return ScopedBuilder<SearchFiltersModel, SearchFilters>(
       store: _filters,
-      onState: (_, filters) => SearchFiltersButton(count: filters.active.length, onPressed: _openFilters),
+      onState: (_, filters) => FiltersButton(count: filters.active.length, onPressed: _openFilters),
     );
   }
 

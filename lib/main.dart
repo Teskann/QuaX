@@ -39,6 +39,7 @@ import 'package:quax/release_notes/release_notes_model.dart';
 import 'package:quax/saved/liked_tweet_model.dart';
 import 'package:quax/saved/saved_folders_screen.dart';
 import 'package:quax/saved/saved_tweet_folder_model.dart';
+import 'package:quax/saved/saved_order.dart';
 import 'package:quax/saved/saved_tweet_model.dart';
 import 'package:quax/search/search.dart';
 import 'package:quax/search/search_model.dart';
@@ -271,6 +272,7 @@ Future<void> main() async {
     optionSavedShowUnfiledTab: true,
     optionSavedShowFavoritesTab: true,
     optionSavedTabOrder: '',
+    optionSavedOrder: const SavedOrder().prefValue,
     optionSavedFolderHintShown: false,
     optionLikedFirstToastShown: false,
     optionUseAbsoluteTimestamp: false,

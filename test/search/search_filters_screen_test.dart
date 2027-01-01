@@ -121,6 +121,17 @@ void main() {
     expect(_latestQueries(uris).last, 'flutter -filter:replies', reason: 'The filter should be searched');
   });
 
+  testWidgets('Should keep the keyboard closed on the results after the filters', (tester) async {
+    await _openSearch(tester, query: 'flutter');
+    await tester.tap(find.byType(SearchBar));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue, reason: 'A tap on the bar should open the keyboard');
+
+    await _openFiltersPage(tester);
+    await _showResults(tester);
+    expect(tester.testTextInput.isVisible, isFalse, reason: 'The keyboard would cover the results');
+  });
+
   testWidgets('Should search in the app language when My language is picked', (tester) async {
     final uris = await _openSearch(tester, query: 'flutter');
     await _openFiltersPage(tester);

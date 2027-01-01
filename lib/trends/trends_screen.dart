@@ -5,7 +5,7 @@ import 'package:quax/generated/l10n.dart';
 import 'package:quax/search/search.dart';
 import 'package:quax/search/search_filter_labels.dart';
 import 'package:quax/search/search_filters.dart';
-import 'package:quax/search/search_filters_button.dart';
+import 'package:quax/ui/filters_button.dart';
 import 'package:quax/search/search_filters_screen.dart';
 import 'package:quax/search/search_query.dart';
 import 'package:quax/trends/_list.dart';
@@ -53,7 +53,7 @@ class _TrendsScreenState extends State<TrendsScreen> with AutomaticKeepAliveClie
     controller: _queryController,
     focusNode: widget.focusNode,
     onSubmitted: _openResults,
-    trailing: SearchFiltersButton(count: 0, onPressed: _openFilters),
+    trailing: FiltersButton(count: 0, onPressed: _openFilters),
   );
 
   @override

@@ -1,4 +1,4 @@
-enum ContentFilter { include, only, exclude }
+import 'package:quax/utils/content_filter.dart';
 
 enum MediaFilter { all, images, videos }
 
