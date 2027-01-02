@@ -101,27 +101,6 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
     }
   }
 
-  Widget _buildTabsAndPosts() {
-    final folderModel = context.read<SavedTweetFolderModel>();
-    return ScopedBuilder<SavedTweetFolderModel, List<SavedTweetFolder>>(
-      store: folderModel,
-      onState: (context, folders) {
-        final error = folderModel.triple.error;
-        if (error != null) return _loadError(error, onRetry: folderModel.listFolders);
-
-        final visibleTabs = visibleSavedTabs(folders, PrefService.of(context, listen: false));
-        final shownTab = _shownTab(visibleTabs);
-
-        return Column(
-          children: [
-            _buildTabStrip(folders, visibleTabs, shownTab),
-            Expanded(child: shownTab == savedTabFavorites ? _likedPosts() : _savedPosts(shownTab, folders)),
-          ],
-        );
-      },
-    );
-  }
-
   Widget _buildTabStrip(List<SavedTweetFolder> folders, List<String> visibleTabs, String shownTab) {
     final onlyAll = visibleTabs.every((tab) => tab == savedTabAll);
     if (onlyAll) {
@@ -163,11 +142,17 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
           child: ChoiceChip(
             label: Text(label),
             selected: selected,
-            onSelected: (_) => setState(() => _pickedTab = tab),
+            onSelected: (_) => _openTab(tab),
           ),
         ),
       ),
     );
+  }
+
+  void _openTab(String tab) {
+    // The header may float over the posts, and would hide the first one of a shorter tab
+    widget.scrollController.jumpTo(0);
+    setState(() => _pickedTab = tab);
   }
 
   Future<void> _manageFolders() async {
@@ -265,7 +250,6 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
         child: tiles.isEmpty
             ? _buildEmptyState(tab)
             : ListView.separated(
-                controller: widget.scrollController,
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.only(top: 4, bottom: MediaQuery.paddingOf(context).bottom),
                 itemCount: tiles.length,
@@ -280,42 +264,71 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
   Widget build(BuildContext context) {
     super.build(context);
 
+    final folderModel = context.read<SavedTweetFolderModel>();
+    // The folders tell which tab to open on. Only their first load shows the skeleton: they are listed again
+    // elsewhere, which must not hide the posts.
+    return FutureBuilder(
+      future: _firstFoldersLoad,
+      builder: (_, load) => ScopedBuilder<SavedTweetFolderModel, List<SavedTweetFolder>>(
+        store: folderModel,
+        onState: (_, folders) => _page(
+          folders,
+          foldersLoading: load.connectionState != ConnectionState.done,
+          foldersError: folderModel.triple.error,
+        ),
+      ),
+    );
+  }
+
+  Widget _page(List<SavedTweetFolder> folders, {required bool foldersLoading, required Object? foldersError}) {
+    final visibleTabs = visibleSavedTabs(folders, PrefService.of(context, listen: false));
+    final shownTab = _shownTab(visibleTabs);
+    final foldersReady = !foldersLoading && foldersError == null;
+
     return StatusBarCover(
       child: NestedScrollView(
         controller: widget.scrollController,
-        headerSliverBuilder: (context, innerBoxIsScrolled) {
-          return [
-            SliverAppBar(
-              pinned: false,
-              snap: true,
-              floating: true,
-              title: HomePageTitle(L10n.current.saved),
-              actions: [
-                DiscButton(
-                    icon: Icons.folder_copy_outlined,
-                    label: L10n.current.manage_folders,
-                    onPressed: _manageFolders),
-                const SettingsButton(),
-              ],
-            )
-          ];
-        },
+        floatHeaderSlivers: true,
+        headerSliverBuilder: (_, _) => [
+          _header(tabStrip: foldersReady ? _buildTabStrip(folders, visibleTabs, shownTab) : null),
+        ],
         body: TweetContextScope(
-          // The folders tell which tab to open on. Only their first load shows the skeleton: they are listed again
-          // elsewhere, which must not hide the posts.
-          child: FutureBuilder(
-            future: _firstFoldersLoad,
-            builder: (_, load) {
-              final loading = load.connectionState != ConnectionState.done;
-              return FadeFromSkeleton(
-                loading: loading,
-                child: loading ? const TweetsSkeletonPage() : _buildTabsAndPosts(),
-              );
-            },
+          child: FadeFromSkeleton(
+            loading: foldersLoading,
+            child: foldersLoading ? const TweetsSkeletonPage() : _postsOrError(shownTab, folders, foldersError),
           ),
         ),
       ),
     );
+  }
+
+  // Unlike the SliverAppBar of the feeds, it needs no fixed height: that of the tabs follows the text size
+  Widget _header({required Widget? tabStrip}) => SliverFloatingHeader(
+    child: Material(
+      color: Theme.of(context).colorScheme.surface,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppBar(
+            automaticallyImplyLeading: false,
+            title: HomePageTitle(L10n.current.saved),
+            actions: [
+              DiscButton(icon: Icons.folder_copy_outlined, label: L10n.current.manage_folders, onPressed: _manageFolders),
+              const SettingsButton(),
+            ],
+          ),
+          ?tabStrip,
+        ],
+      ),
+    ),
+  );
+
+  Widget _postsOrError(String shownTab, List<SavedTweetFolder> folders, Object? foldersError) {
+    if (foldersError != null) {
+      return _loadError(foldersError, onRetry: context.read<SavedTweetFolderModel>().listFolders);
+    }
+    return shownTab == savedTabFavorites ? _likedPosts() : _savedPosts(shownTab, folders);
   }
 }
 
