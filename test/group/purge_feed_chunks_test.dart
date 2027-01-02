@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pref/pref.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/database/repository.dart';
 import 'package:quax/group/feed_cache.dart';
@@ -67,7 +68,7 @@ void main() {
     test('Should tell that the chunks changed when the groups reload', () async {
       final changes = changesTold();
 
-      await GroupsModel().reloadGroups();
+      await GroupsModel(PrefServiceCache()).reloadGroups();
       await pumpEventQueue();
 
       expect(changes, isNotEmpty, reason: 'A group may have new members, so its chunks may have changed');

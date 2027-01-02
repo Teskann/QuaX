@@ -176,7 +176,7 @@ void main() {
     });
     PackageInfo.setMockInitialValues(
         appName: 'QuaX', packageName: 'quax', version: '4.24.5', buildNumber: '1', buildSignature: '');
-    final groups = GroupsModel()
+    final groups = GroupsModel(PrefServiceCache())
       ..update([
         SubscriptionGroup(
             id: 'g1', name: 'Secret', icon: 'rss', color: null, numberOfMembers: 12, createdAt: DateTime(2026)),

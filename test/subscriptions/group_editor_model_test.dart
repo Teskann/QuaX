@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pref/pref.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/subscriptions/group_editor_model.dart';
 
@@ -8,7 +9,7 @@ void main() {
   useFreshDatabase();
 
   test('Should create a single group when Save is pressed twice', () async {
-    final groups = GroupsModel();
+    final groups = GroupsModel(PrefServiceCache());
     final editor = GroupEditorModel(groups);
     await editor.load(null, const {}, const []);
     editor.rename('Tech');

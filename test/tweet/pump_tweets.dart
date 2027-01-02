@@ -33,7 +33,7 @@ Widget withAppModels(Widget child, {List<Subscription> followed = const []}) => 
         Provider(create: (_) => LikedTweetModel()),
         Provider(create: (_) => SavedTweetModel()),
         Provider(create: (_) => VideoControllerPool(maxSize: 2)),
-        Provider(create: (context) => GroupsModel()),
+        Provider(create: (context) => GroupsModel(PrefService.of(context, listen: false))),
         Provider(create: (_) => FeedCache(Repository.writable)),
         Provider(create: (_) => ShownFeedHolder()),
         Provider(

@@ -39,7 +39,7 @@ Future<void> follow(List<Subscription> subscriptions) async {
 
 /// Returns the id of the new group.
 Future<String> createGroup(String name, Iterable<Subscription> members, {Color? color}) async {
-  await GroupsModel().saveGroup(
+  await GroupsModel(PrefServiceCache()).saveGroup(
     GroupDraft(id: null, name: name, icon: defaultGroupIcon, color: color, members: members.map(refOf).toSet()),
     name,
   );
@@ -59,7 +59,7 @@ Future<Set<SubscriptionRef>> membersOf(WidgetTester tester, String groupId) asyn
 Widget Function(Widget) withSubscriptionModels() =>
     (app) => MultiProvider(
       providers: [
-        Provider(create: (_) => GroupsModel()..reloadGroups()),
+        Provider(create: (context) => GroupsModel(PrefService.of(context, listen: false))..reloadGroups()),
         Provider(lazy: false, create: (context) => GroupMembershipsModel(context.read<GroupsModel>())),
         Provider(
           lazy: false,

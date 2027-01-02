@@ -41,6 +41,13 @@ const optionDisableWarningsForUnrelatedPostsInFeed = 'disable_warnings_for_unrel
 const optionKeepFeedOffset = 'keep_feed_offset';
 const optionFeedAutoRefreshMinutes = 'feed.auto_refresh_minutes';
 
+const optionNewGroupsIncludeReplies = 'new_groups.include_replies';
+const optionNewGroupsIncludeRetweets = 'new_groups.include_retweets';
+const newGroupsPrefDefaults = <String, bool>{
+  optionNewGroupsIncludeReplies: true,
+  optionNewGroupsIncludeRetweets: true,
+};
+
 const alwaysShowFullTweetContents = 'always_show_full_tweet_contents';
 
 const optionSubscriptionOrderByAscending = 'subscription.order_by.ascending';

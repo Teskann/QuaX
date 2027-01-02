@@ -3,6 +3,7 @@ import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:pref/pref.dart';
 import 'package:quax/group/refresh/refresh_interval.dart';
+import 'package:quax/settings/_new_group_filters.dart';
 import 'package:quax/settings/_tweet_actions.dart';
 import 'package:quax/tweet/tweet_actions.dart';
 import 'package:quax/ui/choice_pref.dart';
@@ -85,6 +86,11 @@ class SettingsPostsFragment extends StatelessWidget {
               for (final minutes in refreshIntervalMinutes) minutes: L10n.of(context).minutes_short(minutes),
               neverRefreshMinutes: L10n.of(context).feed_auto_refresh_never,
             },
+          ),
+          ListTile(
+            title: Text(L10n.of(context).new_group_filters),
+            subtitle: Text(L10n.of(context).new_group_filters_description),
+            onTap: () => showNewGroupFilters(context),
           ),
         ]),
       ),
