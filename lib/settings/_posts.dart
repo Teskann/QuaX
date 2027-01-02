@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:pref/pref.dart';
+import 'package:quax/group/refresh/refresh_interval.dart';
 import 'package:quax/settings/_tweet_actions.dart';
 import 'package:quax/tweet/tweet_actions.dart';
+import 'package:quax/ui/choice_pref.dart';
 import 'package:quax/ui/labeled_pref.dart';
 
 class SettingsPostsFragment extends StatelessWidget {
@@ -74,6 +76,15 @@ class SettingsPostsFragment extends StatelessWidget {
               subtitle: Text(L10n.of(context).keep_feed_position_description),
               pref: optionKeepFeedOffset,
             ),
+          ),
+          ChoicePref<int>(
+            title: L10n.of(context).feed_auto_refresh,
+            subtitle: L10n.of(context).feed_auto_refresh_description,
+            pref: optionFeedAutoRefreshMinutes,
+            choices: {
+              for (final minutes in refreshIntervalMinutes) minutes: L10n.of(context).minutes_short(minutes),
+              neverRefreshMinutes: L10n.of(context).feed_auto_refresh_never,
+            },
           ),
         ]),
       ),

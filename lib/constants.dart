@@ -39,6 +39,7 @@ const optionOnboardingDone = 'onboarding.done';
 
 const optionDisableWarningsForUnrelatedPostsInFeed = 'disable_warnings_for_unrelated_posts_in_feed';
 const optionKeepFeedOffset = 'keep_feed_offset';
+const optionFeedAutoRefreshMinutes = 'feed.auto_refresh_minutes';
 
 const alwaysShowFullTweetContents = 'always_show_full_tweet_contents';
 

@@ -36,6 +36,7 @@ RefreshState _state({
   accounts: accounts ?? [_alice],
   endpointStatus: status ?? AccountEndpointStatus(),
   regulator: regulator ?? RequestRegulator.unthrottled(),
+  interval: normalRhythmFloor,
   now: now ?? _now,
 );
 
