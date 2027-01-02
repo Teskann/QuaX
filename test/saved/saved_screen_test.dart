@@ -15,7 +15,7 @@ import 'package:quax/ui/errors.dart';
 
 import '../fixtures.dart';
 import '../group/open_feed.dart';
-import '../subscriptions/fixtures.dart' show pumpUntilFound, pumpUntilGone;
+import '../subscriptions/fixtures.dart' show pumpUntil, pumpUntilFound, pumpUntilGone;
 import '../tweet/pump_tweets.dart';
 import '../ui/fake_images.dart';
 import '../ui/pump_app.dart';
@@ -165,5 +165,108 @@ void main() {
     await tester.runAsync(() => folders.deleteFolder('cats'));
     await pumpUntilGone(tester, find.text('Cats'));
     expect(_openTab(tester), 'Dogs', reason: 'Without the folder it was on, the page should show its first tab');
+  });
+
+  group('With enough posts to scroll', () {
+    const statusBarHeight = 40.0;
+    const middleOfPosts = Offset(400, 300);
+    final visibleTitle = find.text('Saved').hitTestable();
+    final visibleTabs = find.byType(ChoiceChip).hitTestable();
+
+    Future<void> openSavedScreenWithManyPosts(WidgetTester tester) async {
+      tester.view.padding = FakeViewPadding(top: statusBarHeight * tester.view.devicePixelRatio);
+      addTearDown(tester.view.reset);
+      await savePosts(tester, {for (var i = 0; i < 12; i++) 'post $i': [], 'of dogs': ['dogs']});
+      await _openSavedScreen(tester);
+      await pumpUntilFound(tester, find.byType(SavedTweetTile));
+    }
+
+    // The images never finish loading, so the page never settles
+    Future<void> pumpSnap(WidgetTester tester) async {
+      for (var frame = 0; frame < 20; frame++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    Future<void> dragVertically(WidgetTester tester, {required Offset from, required double by}) async {
+      await tester.dragFrom(from, Offset(0, by));
+      await pumpSnap(tester);
+    }
+
+    void expectTitleAndTabs(WidgetTester tester, {required bool shown, required String reason}) {
+      expect(visibleTitle, shown ? findsOneWidget : findsNothing, reason: 'Title: $reason');
+      expect(visibleTabs, shown ? findsWidgets : findsNothing, reason: 'Tabs: $reason');
+      if (shown) {
+        expect(tester.getTopLeft(visibleTitle).dy, greaterThanOrEqualTo(statusBarHeight),
+            reason: 'The title should be under the status bar, not behind it');
+      }
+    }
+
+    testWidgets('Should hide the title and the tabs while going down, and show them on the way up', (tester) async {
+      await openSavedScreenWithManyPosts(tester);
+      expectTitleAndTabs(tester, shown: true, reason: 'should show when the page opens');
+
+      await dragVertically(tester, from: middleOfPosts, by: -250);
+      await dragVertically(tester, from: middleOfPosts, by: -250);
+      expectTitleAndTabs(tester, shown: false, reason: 'should leave the room to the posts');
+
+      await dragVertically(tester, from: middleOfPosts, by: 100);
+      expectTitleAndTabs(tester, shown: true, reason: 'should be back on the way up');
+      expect(tester.widget<SavedScreen>(find.byType(SavedScreen)).scrollController.offset, greaterThan(0),
+          reason: 'They should be back before the top of the page');
+    });
+
+    testWidgets('Should move the title and the tabs together', (tester) async {
+      double gap() =>
+          tester.getTopLeft(find.byType(ChoiceChip).first).dy - tester.getTopLeft(find.text('Saved')).dy;
+      await openSavedScreenWithManyPosts(tester);
+      final gapAtRest = gap();
+      final tabsAtRest = tester.getTopLeft(find.byType(ChoiceChip).first).dy;
+
+      final finger = await tester.startGesture(middleOfPosts);
+      await finger.moveBy(const Offset(0, -30));
+      await finger.moveBy(const Offset(0, -30));
+      await tester.pump();
+
+      expect(tester.getTopLeft(find.byType(ChoiceChip).first).dy, lessThan(tabsAtRest),
+          reason: 'The tabs should follow the finger');
+      expect(gap(), gapAtRest, reason: 'The title should move with the tabs');
+      await finger.up();
+      await pumpSnap(tester);
+    });
+
+    testWidgets('Should bring back the tabs pushed up by a drag on them', (tester) async {
+      await openSavedScreenWithManyPosts(tester);
+
+      await dragVertically(tester, from: tester.getCenter(visibleTabs.first), by: -140);
+      expectTitleAndTabs(tester, shown: false, reason: 'should follow the finger');
+
+      await dragVertically(tester, from: middleOfPosts, by: 80);
+      expectTitleAndTabs(tester, shown: true, reason: 'should never stay stuck behind the status bar');
+    });
+
+    testWidgets('Should open a tab on its first post, not hidden by the title and the tabs', (tester) async {
+      await openSavedScreenWithManyPosts(tester);
+      await dragVertically(tester, from: middleOfPosts, by: -250);
+      await dragVertically(tester, from: middleOfPosts, by: -250);
+      await dragVertically(tester, from: middleOfPosts, by: 40);
+
+      await tester.tap(find.text('Dogs'));
+      await pumpSnap(tester);
+
+      final bottomOfTabs = tester.getBottomLeft(visibleTabs.first).dy;
+      expect(tester.getTopLeft(find.byType(SavedTweetTile).first).dy, greaterThanOrEqualTo(bottomOfTabs),
+          reason: 'The first post of the folder should start below the tabs');
+    });
+
+    testWidgets('Should still refresh the posts with a pull', (tester) async {
+      await openSavedScreenWithManyPosts(tester);
+      await tester.runAsync(() async => (await Repository.writable()).delete(tableSavedTweet));
+
+      await dragVertically(tester, from: middleOfPosts, by: 250);
+
+      await pumpUntil(tester, () => find.byType(SavedTweetTile).evaluate().isEmpty,
+          reason: 'The pull should read the saved posts again');
+    });
   });
 }
