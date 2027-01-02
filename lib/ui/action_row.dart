@@ -39,9 +39,10 @@ class ActionRow extends StatelessWidget {
 class IconActionRow extends StatelessWidget {
   final IconData icon;
   final String title;
+  final String? subtitle;
   final VoidCallback onTap;
 
-  const IconActionRow({super.key, required this.icon, required this.title, required this.onTap});
+  const IconActionRow({super.key, required this.icon, required this.title, this.subtitle, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +54,7 @@ class IconActionRow extends StatelessWidget {
         child: Icon(icon, color: colors.onSurface),
       ),
       title: title,
+      subtitle: subtitle,
       trailing: Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
       onTap: onTap,
     );

@@ -119,6 +119,7 @@ class _SettingsAccountFragment extends State<SettingsAccountFragment> {
   Widget _addRow(L10n l10n) => IconActionRow(
     icon: Icons.add,
     title: l10n.add_account,
+    subtitle: l10n.add_account_warning,
     onTap: () => _openThenReload(() => widget.logIn(context)),
   );
 }

@@ -33,6 +33,10 @@
   "@activate_non_confirmation_bias_mode_label": {},
   "add_account": "Add account",
   "@add_account": {},
+  "add_account_warning": "Don't use your main account, 𝕏 may suspend the account you use",
+  "@add_account_warning": {
+    "description": "Under the button add_account"
+  },
   "add_location": "Add location",
   "@add_location": {
     "description": "Accessibility label of the button that adds a location to the trends tabs"
@@ -585,10 +589,6 @@
   "@log_out": {
     "description": "Button removing the X account the user just logged in with from QuaX"
   },
-  "logging_in_quax": "Logging in QuaX",
-  "@logging_in_quax": {},
-  "logging_in_quax_information": "The account you're logged in doesn't change your experience. Subscriptions, groups and saved posts are local to the app and don't affect your real account. The authentication is needed to actually fetch data from 𝕏, and doesn't enable support for interacting with posts (like, repost, ...). You can login with several accounts: in this case, QuaX will choose one of them randomly for each request it makes to x.com (search, show a profile, display feed, ...). This might help reducing \"Too many requests\" errors.",
-  "@logging_in_quax_information": {},
   "login": "Login",
   "@login": {},
   "long_press_folder_hint": "Tip: long-press to file into a folder",
@@ -597,6 +597,10 @@
   "@loop_videos": {},
   "loop_videos_description": "If enabled, videos will loop after completing",
   "@loop_videos_description": {},
+  "main_account_warning_details": "𝕏 doesn't allow apps like QuaX and may suspend your account. Create one just for QuaX. You can import the subscriptions of your main account later.",
+  "@main_account_warning_details": {},
+  "main_account_warning_title": "Don't use your main account",
+  "@main_account_warning_title": {},
   "manage_folders": "Manage folders",
   "@manage_folders": {},
   "media": "Media",
@@ -745,11 +749,15 @@
   "@note_due_to_a_twitter_limitation_not_all_tweets_may_be_included": {},
   "numberFormat_format_total_votes": "{num, plural, zero{No votes} one{One vote} two{Two votes} few{{numFormatted} votes} many{{numFormatted} vote} other{{numFormatted} votes}}",
   "@numberFormat_format_total_votes": {},
-  "ok": "OK",
-  "@ok": {},
   "oldest_first": "Oldest first",
   "@oldest_first": {
     "description": "Order of a list of posts sorted by date"
+  },
+  "onboarding_account_usage_text": "Your subscriptions, groups and saved posts are stored in the app, whichever account you use. Logging in is only needed to load content from 𝕏.\n\nYou can add several accounts. QuaX then picks one at random for each request, which increases your usage quotas.",
+  "@onboarding_account_usage_text": {},
+  "onboarding_account_usage_title": "How does QuaX use your account?",
+  "@onboarding_account_usage_title": {
+    "description": "Title of an expandable section explaining what the X account is used for, and that several can be added"
   },
   "onboarding_all_set_title": "You're all set!",
   "@onboarding_all_set_title": {},
@@ -770,10 +778,6 @@
   },
   "onboarding_logged_in_title": "You're logged in",
   "@onboarding_logged_in_title": {},
-  "onboarding_login_details": "Which account should I use?",
-  "@onboarding_login_details": {
-    "description": "Title of an expandable section explaining that any X account can be used to log in, and that several can be added"
-  },
   "onboarding_login_text": "𝕏 only shows its content to logged-in users. QuaX never posts, likes or follows for you.",
   "@onboarding_login_text": {},
   "onboarding_login_title": "Log in to 𝕏",

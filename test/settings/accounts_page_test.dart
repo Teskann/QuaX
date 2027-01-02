@@ -119,6 +119,13 @@ void main() {
     expect(await getAccounts(), hasLength(1), reason: 'Logging in again takes time, so a slip must not delete it');
   });
 
+  testWidgets('Should advise against adding the main account', (tester) async {
+    await pumpAccounts(tester, [_account('alice', name: 'Alice')]);
+
+    expect(find.text("Don't use your main account, 𝕏 may suspend the account you use"), findsOneWidget,
+        reason: 'The user should know the risk before picking an account');
+  });
+
   testWidgets('Should show an account as soon as its login is over', (tester) async {
     await pumpAccounts(tester, [_account('alice', name: 'Alice')],
         logIn: () => saveAccount(_account('bob', name: 'Bob')));
