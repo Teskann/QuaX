@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:pref/pref.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/repository.dart';
 import 'package:quax/group/group_model.dart';
@@ -48,7 +49,7 @@ Future<void> _openWithData(WidgetTester tester) async {
   await tester.runAsync(() async {
     final dogs = account('dogs');
     await follow([dogs]);
-    await GroupsModel().saveGroup(
+    await GroupsModel(PrefServiceCache()).saveGroup(
       GroupDraft(id: null, name: 'Pets', icon: defaultGroupIcon, color: null, members: {refOf(dogs)}),
       'Pets',
     );

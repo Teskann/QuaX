@@ -76,7 +76,7 @@ Future<void> pumpRestorer(WidgetTester tester, Widget body,
       aboveApp: (app) => MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => ImportDataModel()),
-          Provider(create: (c) => GroupsModel()),
+          Provider(create: (c) => GroupsModel(PrefService.of(c, listen: false))),
           Provider(create: (_) => SavedTweetModel()),
           Provider(
             lazy: false,

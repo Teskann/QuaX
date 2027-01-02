@@ -36,7 +36,7 @@ void main() {
     test('Should read the profile once, however many pages the import takes', () async {
       final x = FollowedAccountsClient(pageCount: 3);
       Twitter.client = x;
-      final groups = GroupsModel();
+      final groups = GroupsModel(PrefServiceCache());
       final subscriptions = SubscriptionsModel(PrefServiceCache(defaults: subscriptionPrefDefaults), groups);
       final model = SubscriptionImportModel(SubscriptionImporter(ImportDataModel(), groups, subscriptions));
 
@@ -61,7 +61,7 @@ void main() {
         inFeed: false,
       );
       await follow([hidden]);
-      final groups = GroupsModel();
+      final groups = GroupsModel(PrefServiceCache());
       final subscriptions = SubscriptionsModel(PrefServiceCache(defaults: subscriptionPrefDefaults), groups);
       await subscriptions.reloadSubscriptions();
 
@@ -75,7 +75,7 @@ void main() {
 
     test('Should show the accounts imported before X stopped the import', () async {
       Twitter.client = _LimitedClient();
-      final groups = GroupsModel();
+      final groups = GroupsModel(PrefServiceCache());
       final subscriptions = SubscriptionsModel(PrefServiceCache(defaults: subscriptionPrefDefaults), groups);
 
       await expectLater(

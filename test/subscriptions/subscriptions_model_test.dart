@@ -17,7 +17,7 @@ void main() {
 
   test('Should keep the custom order set in an older version', () async {
     final prefs = _prefs(legacyCustomOrder: 'flutter,FlutterDev');
-    final subscriptions = SubscriptionsModel(prefs, GroupsModel());
+    final subscriptions = SubscriptionsModel(prefs, GroupsModel(prefs));
     await follow([flutterDev, _search]);
 
     await subscriptions.reloadSubscriptions();

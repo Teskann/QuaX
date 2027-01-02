@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_iconpicker/flutter_iconpicker.dart';
 import 'package:flutter_triple/flutter_triple.dart';
+import 'package:pref/pref.dart';
+import 'package:quax/constants.dart';
 import 'package:quax/group/feed_chunks_changed.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/database/repository.dart';
@@ -157,9 +159,10 @@ class GroupDraft {
 class GroupsModel extends Store<List<SubscriptionGroup>> {
   static final log = Logger('GroupModel');
 
+  final BasePrefService prefs;
   final Map<String, VoidCallback> _onGroupsReloaded = {};
 
-  GroupsModel() : super([]);
+  GroupsModel(this.prefs) : super([]);
 
   void addReloadListener(String key, VoidCallback callback) {
     _onGroupsReloaded[key] = callback;
@@ -231,7 +234,7 @@ class GroupsModel extends Store<List<SubscriptionGroup>> {
     final details = {'name': name, 'color': draft.color?.toARGB32(), 'icon': draft.icon};
     final batch = database.batch();
     if (draft.id == null) {
-      batch.insert(tableSubscriptionGroup, {'id': id, ...details});
+      batch.insert(tableSubscriptionGroup, {'id': id, ...details, ..._newGroupFilters()});
     } else {
       batch.update(tableSubscriptionGroup, details, where: 'id = ?', whereArgs: [id]);
     }
@@ -242,6 +245,20 @@ class GroupsModel extends Store<List<SubscriptionGroup>> {
     await batch.commit(noResult: true);
     await reloadGroups();
   }
+
+  /// Replaces the filters of every group, except the main feed, with those set for new groups.
+  Future<void> applyNewGroupFiltersToAllGroups() async {
+    final database = await Repository.writable();
+    await database.update(tableSubscriptionGroup, _newGroupFilters(), where: "id != '-1'");
+    await reloadGroups();
+  }
+
+  Map<String, Object> _newGroupFilters() => {
+        'include_replies': _newGroupFilter(optionNewGroupsIncludeReplies),
+        'include_retweets': _newGroupFilter(optionNewGroupsIncludeRetweets),
+      };
+
+  int _newGroupFilter(String option) => (prefs.get<bool>(option) ?? newGroupsPrefDefaults[option]!) ? 1 : 0;
 }
 
 Map<String, Object> memberRow(String groupId, SubscriptionRef member) =>

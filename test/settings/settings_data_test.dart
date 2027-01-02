@@ -169,7 +169,7 @@ void main() {
       final restored = SettingsData.fromJson(jsonDecode(jsonEncode(backup)));
 
       await prefs.fromMap(restored.settings!);
-      final home = HomeModel(prefs, GroupsModel()..update(restored.subscriptionGroups!));
+      final home = HomeModel(prefs, GroupsModel(prefs)..update(restored.subscriptionGroups!));
       await home.loadPages();
 
       expect(home.state.where((page) => page.selected).map((page) => page.id), ['group-g1', 'feed', 'saved'],

@@ -264,6 +264,7 @@ Future<void> main() async {
     optionDisableWarningsForUnrelatedPostsInFeed: false,
     optionKeepFeedOffset: false,
     optionFeedAutoRefreshMinutes: defaultRefreshMinutes,
+    ...newGroupsPrefDefaults,
     alwaysShowFullTweetContents: false,
     ...subscriptionPrefDefaults,
     optionThemeMode: 'system',
@@ -303,7 +304,7 @@ Future<void> main() async {
 
     var importDataModel = ImportDataModel();
 
-    var groupsModel = GroupsModel();
+    var groupsModel = GroupsModel(prefService);
     var groupMembershipsModel = GroupMembershipsModel(groupsModel);
     // The memberships reload with the groups
     await groupsModel.reloadGroups();
