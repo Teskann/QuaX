@@ -185,6 +185,26 @@ void main() {
     expect(find.text('True Black?'), findsNothing, reason: 'True black only changes the dark mode');
   });
 
+  testWidgets('Should warn against using the main account before logging in', (tester) async {
+    await pumpWizard(tester);
+
+    await reachLogin(tester);
+
+    expect(find.text("Don't use your main account"), findsOneWidget,
+        reason: 'X may suspend the account, so the user should know before picking one');
+    expect(find.textContaining('may suspend your account'), findsOneWidget,
+        reason: 'The warning should say what the risk is');
+    expect(find.textContaining('import the subscriptions of your main account later'), findsOneWidget,
+        reason: 'Using another account should not feel like losing the subscriptions');
+    expectNoPopup();
+
+    await tapText(tester, 'Login');
+    await tapBack(tester);
+    expect(find.text("You're logged in"), findsOneWidget, reason: 'Back should return to the login step');
+    expect(find.text("Don't use your main account"), findsNothing,
+        reason: 'The warning is of no use once the account is chosen');
+  });
+
   testWidgets('Should warn on a page and not in a popup when the user does not log in', (tester) async {
     await pumpWizard(tester);
     await reachLogin(tester);

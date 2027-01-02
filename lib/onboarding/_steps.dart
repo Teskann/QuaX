@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/onboarding/_entrance.dart';
+import 'package:quax/onboarding/_main_account_warning.dart';
 import 'package:quax/onboarding/_on_device_animation.dart';
 import 'package:quax/onboarding/_page.dart';
 import 'package:quax/onboarding/onboarding_model.dart';
@@ -95,6 +96,8 @@ class LoginStep extends StatelessWidget {
       text: Text(l10n.onboarding_login_text),
       content: [
         if (model.error != null) ErrorCard(error: model.error, stackTrace: null, prefix: (l10n) => l10n.login),
+        const MainAccountWarning(),
+        const SizedBox(height: 12),
         Card(
           margin: EdgeInsets.zero,
           clipBehavior: Clip.antiAlias,
@@ -102,9 +105,9 @@ class LoginStep extends StatelessWidget {
             shape: const Border(),
             tilePadding: const EdgeInsets.symmetric(horizontal: 14),
             leading: const Icon(Icons.help_outline),
-            title: Text(l10n.onboarding_login_details, style: rowTitleStyle),
+            title: Text(l10n.onboarding_account_usage_title, style: rowTitleStyle),
             childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-            children: [Text(l10n.logging_in_quax_information)],
+            children: [Text(l10n.onboarding_account_usage_text)],
           ),
         ),
       ],

@@ -123,8 +123,6 @@ void main() {
                 MaterialPageRoute(builder: (_) => const TwitterLoginWebview()),
               ]));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
       await test(() async {
         views.reach(const UrlChange(url: 'https://x.com/home'));
         await _letXAnswer(tester);

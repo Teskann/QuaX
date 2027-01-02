@@ -17,8 +17,8 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 final _log = Logger('login_webview');
 
-/// Logs in to X, then closes with the account. When [guided], another screen already explained the login and offers
-/// the next steps, so no dialog is shown.
+/// Logs in to X, then closes with the account. Unless [guided] by another screen, which has its own next steps, it then
+/// offers to import the subscriptions of the account.
 class TwitterLoginWebview extends StatefulWidget {
   final bool guided;
 
@@ -42,26 +42,6 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
   void initState() {
     super.initState();
     unawaited(_setUpWebview());
-    if (widget.guided) {
-      return;
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(L10n.of(context).logging_in_quax),
-          content: Text(L10n.of(context).logging_in_quax_information),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text(L10n.of(context).ok),
-            ),
-          ],
-        ),
-      );
-    });
   }
 
   @override
