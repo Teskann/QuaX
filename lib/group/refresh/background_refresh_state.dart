@@ -11,8 +11,12 @@ class BackgroundRefreshState {
   /// The error of the search tried as a guest when there is no account.
   final Object? guestError;
 
-  /// The chunks X never answered that can still load. Null until the refresh read the chunks of the feeds.
+  /// The chunks X never answered that are loading, or soon will by themselves. Null until the refresh read the chunks
+  /// of the feeds.
   final Set<String>? toLoad;
+
+  /// The chunks X never answered that wait for the user to pull the feed.
+  final Set<String> awaitingPull;
 
   /// The chunks whose failed request the user sends again.
   final Set<String> retrying;
@@ -22,6 +26,7 @@ class BackgroundRefreshState {
     this.chunkErrors = const {},
     this.guestError,
     this.toLoad,
+    this.awaitingPull = const {},
     this.retrying = const {},
   });
 }

@@ -29,7 +29,8 @@ import 'package:quax/utils/iterables.dart';
 const idleAfter = Duration(minutes: 2);
 
 /// Refreshes the shown feed, one chunk at a time: when the user pulls it, when it opens late, and, for a feed of
-/// several chunks, in a slow loop while the user reads it. Tells what failed.
+/// several chunks, in a slow loop while the user reads it. Without an interval, only a pull or a retry searches. Tells
+/// what failed.
 class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
   static final _log = Logger('BackgroundRefreshModel');
 
@@ -39,6 +40,9 @@ class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
   final Stream<void> accountsChanged;
   final Future<Map<String, List<FeedChunk>>> Function() feeds;
   final ShownFeedId shownFeed;
+
+  /// How often the loop refreshes, null when nothing is sent without a gesture of the user.
+  final Duration? Function() refreshInterval;
   final void Function(Iterable<UserWithExtra> authors) onAuthors;
   final Random random;
 
@@ -62,8 +66,8 @@ class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
   bool _running = false;
   // The last touch of the screen: the loop sends nothing once the user left the app on screen alone
   DateTime? _lastActivity;
-  // The loop waits for a minute after a search of a gesture, whatever the account
-  DateTime? _loopOpensAt;
+  // The loop waits its interval from this time, whatever the account
+  DateTime? _loopWaitsFrom;
   Timer? _timer;
   // The login of each account, by account key, to tell a new login from a deletion
   Map<String, String> _logins = {};
@@ -77,6 +81,7 @@ class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
     required this.accountsChanged,
     required this.feeds,
     required this.shownFeed,
+    required this.refreshInterval,
     required this.onAuthors,
     required this.random,
   }) : super(const BackgroundRefreshState());
@@ -125,6 +130,15 @@ class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
     if (!(_timer?.isActive ?? false)) _scheduleLoop();
   }
 
+  /// Follows the new [refreshInterval] at once.
+  void refreshIntervalChanged() => _planAgain();
+
+  /// Whether a search may leave without a gesture of the user.
+  bool get _mayRefreshAlone => _running && refreshInterval() != null;
+
+  /// Whether the loop would sleep before its next search, unless the user touches the screen meanwhile.
+  bool get _nextSearchIsFar => (refreshInterval() ?? idleAfter) >= idleAfter;
+
   bool _isIdle(DateTime now) => _lastActivity == null || now.difference(_lastActivity!) >= idleAfter;
 
   Future<void> _reloadChunks() => _reloading = _readChunks();
@@ -148,15 +162,15 @@ class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
     _errors.keepChunks(_chunksByHash.keys.toSet());
     if (_loaded) return _planAgain();
     _loaded = true;
-    _loopOpensAt = _minuteAfterLastSearch();
+    _loopWaitsFrom = _lastSearch();
     _onFeedShown();
   }
 
-  /// When the loop may start in an app launched again: closing it does not reset the pace of its searches.
-  DateTime? _minuteAfterLastSearch() {
+  /// The last search before the app was launched again: closing it does not reset the pace of the loop.
+  DateTime? _lastSearch() {
     final now = _now();
     final past = _times.values.map((times) => times.attemptedAt).where((time) => !time.isAfter(now));
-    return past.sorted((a, b) => b.compareTo(a)).firstOrNull?.add(normalRhythmFloor);
+    return past.sorted((a, b) => b.compareTo(a)).firstOrNull;
   }
 
   /// Refreshes the feed that just showed when it is late. An edit of the feed waits for the loop instead.
@@ -178,7 +192,7 @@ class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
   /// waits for the user to pull it, once it loaded.
   void _refreshIfLate() {
     final shown = _shownChunks.toList();
-    if (!_running || accounts().isEmpty || !shown.any(_canLoad)) return;
+    if (!_mayRefreshAlone || accounts().isEmpty || !shown.any(_canLoad)) return;
     if (shown.length == 1 && _times[shown.single.hash]?.refreshedAt != null) return;
     if (shown.any((chunk) => _searches.containsKey(chunk.hash) || !isLate(_times[chunk.hash], _now()))) return;
     unawaited(_searchForUser(chunksByPriority(shown, _times, _now()).first.hash));
@@ -250,7 +264,7 @@ class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
 
   void _searchAsGuestOnce() {
     final chunk = _chunksByHash[_shownChunks.firstOrNull?.hash];
-    if (!_running || !_guestSearchDue || accounts().isNotEmpty || chunk == null) return;
+    if (!_mayRefreshAlone || !_guestSearchDue || accounts().isNotEmpty || chunk == null) return;
     _guestSearchDue = false;
     if (!_searches.containsKey(chunk.hash)) unawaited(_searchAsGuest(chunk));
   }
@@ -272,7 +286,7 @@ class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
   Future<bool> _search(Account account, FeedChunk chunk, RequestOrigin origin) => _track(chunk, () async {
     var sent = fetch.lastSent;
     var reachedX = false;
-    if (origin == RequestOrigin.gesture) _loopOpensAt = _now().add(normalRhythmFloor);
+    if (origin == RequestOrigin.gesture) _loopWaitsFrom = _now();
     try {
       final page = await _firstPageOf(chunk, (uri) async {
         final response = await fetch.sendAs(account, uri, origin, onSent: (number) => sent = number);
@@ -301,6 +315,7 @@ class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
   Future<bool> _track(FeedChunk chunk, Future<bool> Function() search) {
     final running = search();
     _searches[chunk.hash] = running;
+    _publish();
     // The search took its turn before its first await: the loop now waits after it
     _scheduleLoop();
     return running.whenComplete(() {
@@ -378,14 +393,15 @@ class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
   /// Plans the next request of the loop, unless the user would be idle by then: the next touch plans it again.
   void _scheduleLoop() {
     _timer?.cancel();
-    if (!_running || !_loaded) return;
-    final plan = planNextRefresh(_refreshState(), random);
+    final interval = refreshInterval();
+    if (!_mayRefreshAlone || !_loaded || interval == null) return;
+    final plan = planNextRefresh(_refreshState(interval), random);
     if (plan == null || _isIdle(plan.start)) return;
     final wait = plan.start.difference(_now());
     _timer = Timer(wait.isNegative ? Duration.zero : wait, () => _sendPlanned(plan));
   }
 
-  RefreshState _refreshState() => RefreshState(
+  RefreshState _refreshState(Duration interval) => RefreshState(
     chunks: _chunks,
     times: _times,
     chunksInFlight: _searches.keys.toSet(),
@@ -393,7 +409,8 @@ class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
     accounts: accounts(),
     endpointStatus: fetch.status,
     regulator: fetch.regulator,
-    opensAt: _loopOpensAt,
+    waitsFrom: _loopWaitsFrom,
+    interval: interval,
     now: _now(),
   );
 
@@ -413,9 +430,11 @@ class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
   }
 
   void _publish() {
-    final toLoad = _chunks
-        .where((chunk) => _times[chunk.hash]?.refreshedAt == null)
-        .where((chunk) => _searches.containsKey(chunk.hash) || _canLoad(chunk));
+    final neverLoaded = _chunks.where((chunk) => _times[chunk.hash]?.refreshedAt == null);
+    final inFlight = neverLoaded.where((chunk) => _searches.containsKey(chunk.hash));
+    final waiting = neverLoaded.where((chunk) => !_searches.containsKey(chunk.hash));
+    final toLoad = [...inFlight, if (!_nextSearchIsFar) ...waiting.where(_canLoad)];
+    final awaitingPull = [if (_nextSearchIsFar) ...waiting];
     update(
       BackgroundRefreshState(
         accountErrors: _errors.byAccount,
@@ -423,6 +442,7 @@ class BackgroundRefreshModel extends Store<BackgroundRefreshState> {
         retrying: Set.of(_retrying),
         guestError: _guestError,
         toLoad: _loaded ? toLoad.map((chunk) => chunk.hash).toSet() : null,
+        awaitingPull: _loaded ? awaitingPull.map((chunk) => chunk.hash).toSet() : const {},
       ),
     );
   }

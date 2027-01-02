@@ -42,8 +42,10 @@ class RefreshState {
   final AccountEndpointStatus endpointStatus;
   final RequestRegulator regulator;
 
-  /// When the loop may send again after a search of a gesture, whatever the account.
-  final DateTime? opensAt;
+  /// The loop waits its interval from this time, whatever the account.
+  final DateTime? waitsFrom;
+
+  final Duration interval;
   final DateTime now;
 
   const RefreshState({
@@ -54,7 +56,8 @@ class RefreshState {
     required this.accounts,
     required this.endpointStatus,
     required this.regulator,
-    this.opensAt,
+    this.waitsFrom,
+    required this.interval,
     required this.now,
   });
 }
@@ -107,11 +110,11 @@ BackgroundOption _optionFor(Account account, RefreshChunk chunk, RefreshState st
   final accountEndpoint = _accountEndpointOf(account, chunk);
   final limit = state.endpointStatus.limitOf(accountEndpoint, state.now);
   final last = state.regulator.lastFeedSearch(accountEndpoint.account);
-  final paced = normalRhythmStart(last: last, limit: limit, now: state.now);
+  final paced = normalRhythmStart(last: last, limit: limit, interval: state.interval, now: state.now);
   final regulated = state.regulator.earliestStart(accountEndpoint, RequestOrigin.background, state.now);
   return (
     account: account,
-    start: [paced, regulated, state.opensAt].nonNulls.reduce((a, b) => a.isAfter(b) ? a : b),
+    start: [paced, regulated, state.waitsFrom?.add(state.interval)].nonNulls.reduce((a, b) => a.isAfter(b) ? a : b),
     credits: limit?.remaining ?? _unknownCredits,
     hasCredit: backgroundMayUseCredit(limit),
   );

@@ -28,6 +28,7 @@ import 'package:quax/group/feed_source.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/group/group_screen.dart';
 import 'package:quax/group/refresh/background_refresh_model.dart';
+import 'package:quax/group/refresh/refresh_interval.dart';
 import 'package:quax/group/refresh/shown_feed_id.dart';
 import 'package:quax/home/home_feeds.dart';
 import 'package:quax/home/home_model.dart';
@@ -203,6 +204,7 @@ BackgroundRefreshModel _backgroundRefresh(
   FeedCache feedCache,
   ShownFeedId shownFeedId,
   SubscriptionsModel subscriptionsModel,
+  BasePrefService prefs,
 ) {
   return BackgroundRefreshModel(
     cache: feedCache,
@@ -211,6 +213,7 @@ BackgroundRefreshModel _backgroundRefresh(
     accountsChanged: accountsChanged,
     feeds: () async => readFeedChunks(await Repository.readOnly()),
     shownFeed: shownFeedId,
+    refreshInterval: () => refreshIntervalOf(prefs.get<int>(optionFeedAutoRefreshMinutes)!),
     onAuthors: (authors) => unawaited(subscriptionsModel.refreshSubscriptions(authors)),
     random: Random(),
   );
@@ -260,6 +263,7 @@ Future<void> main() async {
     optionDiscordPopupDismissed: false,
     optionDisableWarningsForUnrelatedPostsInFeed: false,
     optionKeepFeedOffset: false,
+    optionFeedAutoRefreshMinutes: defaultRefreshMinutes,
     alwaysShowFullTweetContents: false,
     ...subscriptionPrefDefaults,
     optionThemeMode: 'system',
@@ -315,7 +319,8 @@ Future<void> main() async {
     unawaited(feedCache.purgeOrphans());
     final defaultTab = feedTabFromId(prefService.get<String>(optionHomeDefaultFeedTab));
     final shownFeedId = ShownFeedId(mainFeed: feedIdOfTab(defaultTab));
-    final backgroundRefresh = _backgroundRefresh(feedCache, shownFeedId, subscriptionsModel);
+    final backgroundRefresh = _backgroundRefresh(feedCache, shownFeedId, subscriptionsModel, prefService);
+    prefService.addKeyListener(optionFeedAutoRefreshMinutes, backgroundRefresh.refreshIntervalChanged);
     // Starts the loop once the accounts are read, without making the launch wait for them
     unawaited(
       getAccounts()

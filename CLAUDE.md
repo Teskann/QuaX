@@ -94,9 +94,10 @@ When requests fail because of the `x-client-transaction-id` header (e.g. `Couldn
 - a refresh searches one chunk only, the one never asked for or asked for longest ago (`chunksByPriority()`), never the whole feed at once;
 - a pull always sends one search, or joins the one on its way, and shows the new posts once X answered. New posts never show without a pull;
 - a feed that opens sends one search if none of its chunks was asked for 10 minutes;
-- while the user reads a feed of several chunks, a loop sends one search a minute per account, and stops after 2 minutes without a touch. It leaves the last 10 credits of a window to the user;
+- while the user reads a feed of several chunks, a loop sends one search per account at the interval of the settings (a minute by default, and at least; `refresh_interval.dart`), and stops after 2 minutes without a touch. It leaves the last 10 credits of a window to the user;
+- when the user picked Never, no feed refreshes without a pull or a retry: no loop, no search when a feed opens (the bottom of the list still loads its next page), and a feed never loaded tells to pull it (`awaitingPull`, as with any interval of 2 minutes or more);
 - a feed of one chunk has no loop once it loaded: only a pull refreshes it;
-- after a pull, an opening, a launch or an edit of the feed, the loop waits its minute: do not send a search on each of these events.
+- after a pull, an opening, a launch or an edit of the feed, the loop waits its interval: do not send a search on each of these events.
 
 `BackgroundRefreshModel` (`group/refresh/background_refresh_model.dart`) applies them to the feed on screen (`ShownFeedId`). It only writes to the cache, and publishes the errors (`RefreshErrors`), which `BackgroundRefreshErrorCards` shows above the posts without moving them. An error belongs to the account, except a 404, which belongs to the chunk (`isChunkError()`): X answers `ProductDisabled` to every search of a suspended account. An account X refused is not used by the loop anymore, until a request of the user works or it logs in again.
 

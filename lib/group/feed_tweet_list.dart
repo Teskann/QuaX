@@ -7,6 +7,7 @@ import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
+import 'package:quax/generated/l10n.dart';
 import 'package:quax/group/feed_refresh_controller.dart';
 import 'package:quax/group/feed_scroll_controller.dart';
 import 'package:quax/group/feed_chunk.dart';
@@ -304,7 +305,7 @@ class _BottomOfFeed extends StatelessWidget {
   }
 }
 
-/// An empty list: the errors of the refresh, or the loading while a chunk is still to load, or a message.
+/// An empty list: the errors of the refresh, or the loading while a chunk loads, or a message.
 class _EmptyFeed extends StatelessWidget {
   final ShownFeedView view;
   final List<FeedChunk> chunks;
@@ -329,6 +330,9 @@ class _EmptyFeed extends StatelessWidget {
     final failed =
         refresh.guestError != null || refresh.accountErrors.isNotEmpty || hashes.any(refresh.chunkErrors.containsKey);
     final loading = refresh.toLoad?.any(hashes.contains) ?? true;
+    final message = hashes.any(refresh.awaitingPull.contains)
+        ? L10n.of(context).pull_down_to_load_the_posts
+        : emptyMessage;
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
@@ -340,7 +344,7 @@ class _EmptyFeed extends StatelessWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Text(emptyMessage, textAlign: TextAlign.center),
+              child: Text(message, textAlign: TextAlign.center),
             ),
           ),
       ],

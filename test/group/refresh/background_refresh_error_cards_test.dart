@@ -45,6 +45,7 @@ Future<void> _pump(
     accountsChanged: const Stream.empty(),
     feeds: () async => const {},
     shownFeed: ShownFeedId(),
+    refreshInterval: () => null,
     onAuthors: (_) {},
     random: Random(1),
   )..update(state);

@@ -69,6 +69,7 @@ BackgroundRefreshModel _refresh(BackgroundRefreshState state) => BackgroundRefre
   accountsChanged: const Stream.empty(),
   feeds: () async => const {},
   shownFeed: ShownFeedId(),
+  refreshInterval: () => null,
   onAuthors: (_) {},
   random: Random(1),
 )..update(state);
@@ -85,6 +86,7 @@ class _PulledRefresh extends BackgroundRefreshModel {
         accountsChanged: const Stream.empty(),
         feeds: () async => const {},
         shownFeed: ShownFeedId(),
+        refreshInterval: () => null,
         onAuthors: (_) {},
         random: Random(1),
       );
@@ -324,6 +326,17 @@ void main() {
     await _show(tester, _Cache({}), refresh: const BackgroundRefreshState(toLoad: {}));
 
     expect(find.text('Nothing here'), findsOneWidget, reason: 'X answered, with no post, so nothing is cached');
+  });
+
+  testWidgets('Should tell to pull a feed never loaded when it does not load by itself', (tester) async {
+    await _show(
+      tester,
+      _Cache({}),
+      refresh: BackgroundRefreshState(toLoad: const {}, awaitingPull: {flutterDevChunk.hash}),
+    );
+
+    expect(find.text('Pull down to load the posts'), findsOneWidget, reason: 'Nothing else loads the feed');
+    expect(find.byType(TweetsSkeletonPage), findsNothing, reason: 'Nothing is loading');
   });
 
   testWidgets('F43 Should show the error of a feed that failed to load, rather than a loading', (tester) async {

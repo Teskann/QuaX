@@ -48,6 +48,7 @@ class _Loop {
   final List<UserWithExtra> authors = [];
   final accountsChanged = StreamController<void>.broadcast(sync: true);
   Map<String, List<FeedChunk>> feeds;
+  Duration? refreshInterval = normalRhythmFloor;
   // Set to answer the reads of the feeds by hand
   Future<Map<String, List<FeedChunk>>> Function()? readFeeds;
   late final BackgroundRefreshModel model = BackgroundRefreshModel(
@@ -57,6 +58,7 @@ class _Loop {
     accountsChanged: accountsChanged.stream,
     feeds: () => readFeeds?.call() ?? Future.value(feeds),
     shownFeed: shown,
+    refreshInterval: () => refreshInterval,
     onAuthors: authors.addAll,
     random: Random(1),
   );
@@ -82,6 +84,7 @@ _Loop _startLoop(
   AppLifecycleState? state = AppLifecycleState.resumed,
   List<Account>? accounts,
   bool refreshOnOpen = false,
+  Duration? refreshInterval = normalRhythmFloor,
 }) {
   final shownFeeds =
       feeds ??
@@ -99,6 +102,7 @@ _Loop _startLoop(
     ),
     refreshOnOpen ? shownFeeds : shownFeeds.map((feed, chunks) => MapEntry(feed, [...chunks, _fresh])),
   );
+  loop.refreshInterval = refreshInterval;
   loop.model.start(state);
   addTearDown(loop.model.destroy);
   async.flushMicrotasks();
@@ -1015,6 +1019,95 @@ void main() {
 
         expect(loop.model.state.accountErrors.keys, ['alice'],
             reason: 'The search of the user left before the refresh failed, so it says nothing of that failure');
+      });
+    });
+  });
+
+  group('The interval the user picked', () {
+    _Loop loadedLoop(FakeAsync async) => _startLoop(
+      async,
+      times: {_a.hash: _refreshedAgo(const Duration(minutes: 5)), _b.hash: _refreshedAgo(const Duration(minutes: 5))},
+    );
+
+    test('Should refresh at the interval while the user reads', () {
+      fakeAsync((async) {
+        final loop = loadedLoop(async)..refreshInterval = const Duration(minutes: 5);
+        loop.model.refreshIntervalChanged();
+        _elapseActive(async, loop, const Duration(minutes: 16));
+
+        expect(loop.x.sent, hasLength(3), reason: 'One search every 5 minutes, a little more with the random extra');
+        expect(_gap(loop, 0, 1), greaterThanOrEqualTo(const Duration(minutes: 5)), reason: 'Never before the interval');
+      });
+    });
+
+    test('Should drop the search already planned once the user turns the refresh off', () {
+      fakeAsync((async) {
+        final loop = loadedLoop(async);
+        _elapseActive(async, loop, const Duration(minutes: 3));
+        final sent = loop.x.sent.length;
+        expect(sent, greaterThan(0), reason: 'The loop runs by default');
+
+        loop.refreshInterval = null;
+        loop.model.refreshIntervalChanged();
+        _elapseActive(async, loop, const Duration(minutes: 30));
+
+        expect(loop.x.sent, hasLength(sent), reason: 'The feed no longer refreshes by itself');
+      });
+    });
+
+    test('Should send nothing by itself with Never, even for a feed never loaded', () {
+      fakeAsync((async) {
+        final loop = _startLoop(async, refreshOnOpen: true, refreshInterval: null);
+        _elapseActive(async, loop, const Duration(minutes: 15));
+        loop.model
+          ..lifecycleChanged(AppLifecycleState.paused)
+          ..lifecycleChanged(AppLifecycleState.resumed);
+        async.elapse(const Duration(seconds: 5));
+
+        expect(loop.x.sent, isEmpty, reason: 'Opening the feed, reading it and coming back to it are no pull');
+        expect(loop.model.state.toLoad, isEmpty, reason: 'Nothing loads, so no skeleton should show');
+        expect(loop.model.state.awaitingPull, {_a.hash, _b.hash}, reason: 'The feed should tell to pull it');
+      });
+    });
+
+    test('Should tell to pull the chunks left when the next search is minutes away', () {
+      fakeAsync((async) {
+        final loop = _startLoop(async, refreshOnOpen: true, refreshInterval: const Duration(minutes: 5));
+        async.elapse(const Duration(seconds: 5));
+
+        expect(loop.x.sent, hasLength(1), reason: 'The opening loads one chunk');
+        expect(loop.model.state.toLoad, isEmpty, reason: 'A skeleton would show for minutes');
+        expect(loop.model.state.awaitingPull, hasLength(1), reason: 'A pull loads the other chunk at once');
+      });
+    });
+
+    test('Should send no guest search by itself with Never', () {
+      fakeAsync((async) {
+        final loop = _startLoop(async, accounts: [], refreshInterval: null);
+        async.elapse(const Duration(seconds: 5));
+
+        expect(loop.x.sent, isEmpty, reason: 'Without account too, only a pull searches');
+        expect(loop.model.state.awaitingPull, contains(_a.hash), reason: 'A pull searches as a guest');
+      });
+    });
+
+    test('Should load one chunk per pull with Never, and nothing more', () {
+      fakeAsync((async) {
+        final loop = _startLoop(
+          async,
+          refreshOnOpen: true,
+          refreshInterval: null,
+          answer: (_, _) => Future.delayed(const Duration(seconds: 5), () => xResponse(200, body: _posts)),
+        );
+
+        loop.model.refreshFeed({_a.hash, _b.hash});
+        async.elapse(const Duration(seconds: 1));
+        expect(loop.model.state.toLoad, {_a.hash}, reason: 'The skeleton shows while X has not answered');
+        expect(loop.model.state.awaitingPull, {_b.hash}, reason: 'The other chunk waits for the next pull');
+
+        _elapseActive(async, loop, const Duration(minutes: 15));
+        expect(loop.x.sent, hasLength(1), reason: 'The pull does not start the loop');
+        expect(loop.model.state.toLoad, isEmpty, reason: 'Nothing loads anymore');
       });
     });
   });
